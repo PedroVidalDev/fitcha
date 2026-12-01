@@ -19,21 +19,9 @@ export function HomeFeaturedPlanSection(props: HomeFeaturedPlanSectionProps) {
         <DashboardPanel>
             <Text
                 style={{
-                    color: t.textDim,
-                    fontSize: 11,
-                    fontWeight: '700',
-                    textTransform: 'uppercase',
-                    letterSpacing: 2,
-                }}
-            >
-                {featuredPlanCopy.title}
-            </Text>
-            <Text
-                style={{
                     color: t.textPrimary,
-                    fontSize: 24,
-                    fontWeight: '900',
-                    marginTop: 8,
+                    fontSize: 17,
+                    fontWeight: '700',
                 }}
             >
                 {summary.featuredPlanDay
@@ -49,7 +37,7 @@ export function HomeFeaturedPlanSection(props: HomeFeaturedPlanSectionProps) {
                     color: t.textMuted,
                     fontSize: 13,
                     lineHeight: 19,
-                    marginTop: 6,
+                    marginTop: 4,
                 }}
             >
                 {featuredPlanCopy.subtitle}
@@ -60,11 +48,11 @@ export function HomeFeaturedPlanSection(props: HomeFeaturedPlanSectionProps) {
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={{
-                        gap: 12,
+                        gap: 10,
                         paddingRight: 4,
-                        marginTop: 18,
+                        marginTop: 14,
                     }}
-                    snapToInterval={progressCardWidth + 12}
+                    snapToInterval={progressCardWidth + 10}
                     decelerationRate='fast'
                 >
                     {summary.machineProgress.map((item) => (
@@ -78,19 +66,17 @@ export function HomeFeaturedPlanSection(props: HomeFeaturedPlanSectionProps) {
             ) : (
                 <View
                     style={{
-                        backgroundColor: t.inputBg,
-                        borderRadius: 18,
-                        padding: 16,
-                        marginTop: 18,
-                        borderWidth: 0.5,
-                        borderColor: t.border,
+                        backgroundColor: t.surface,
+                        borderRadius: 10,
+                        padding: 14,
+                        marginTop: 14,
                     }}
                 >
                     <Text
                         style={{
                             color: t.textMuted,
-                            fontSize: 14,
-                            lineHeight: 20,
+                            fontSize: 13,
+                            lineHeight: 19,
                         }}
                     >
                         {translate('home.featured.emptyPanel')}

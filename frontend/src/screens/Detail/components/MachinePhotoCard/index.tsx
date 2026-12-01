@@ -12,15 +12,15 @@ export function MachinePhotoCard(props: MachinePhotoCardProps) {
 
     return (
         <TouchableOpacity
-            activeOpacity={0.8}
+            activeOpacity={0.82}
             onPress={onPress}
             style={{
                 width: '100%',
-                height: photo ? 180 : 80,
-                borderRadius: 16,
+                height: photo ? 196 : 110,
+                borderRadius: 14,
                 marginBottom: 16,
-                backgroundColor: t.inputBg,
-                borderWidth: 0.5,
+                backgroundColor: t.card,
+                borderWidth: 1,
                 borderColor: t.border,
                 overflow: 'hidden',
                 justifyContent: 'center',
@@ -35,15 +35,26 @@ export function MachinePhotoCard(props: MachinePhotoCardProps) {
                 />
             ) : (
                 <View style={{ alignItems: 'center', gap: 6 }}>
-                    <Ionicons
-                        name='camera-outline'
-                        size={28}
-                        color={t.textDim}
-                    />
+                    <View
+                        style={{
+                            width: 42,
+                            height: 42,
+                            borderRadius: 21,
+                            backgroundColor: t.accentSoft,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        }}
+                    >
+                        <Ionicons
+                            name='camera-outline'
+                            size={20}
+                            color={t.accent}
+                        />
+                    </View>
                     <Text
                         style={{
-                            color: t.textDim,
-                            fontSize: 12,
+                            color: t.textMuted,
+                            fontSize: 13,
                             fontWeight: '600',
                         }}
                     >

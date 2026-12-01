@@ -1,32 +1,43 @@
 import { ConfirmModal } from '@/src/components/ConfirmModal'
-import { ProfileShortcutButton } from '@/src/components/ProfileShortcutButton'
+import { getCategoryByKey } from '@/src/constants/categories'
 import { HistoryEntry } from '@/src/dtos/HistoryEntry'
 import { RootStackParamList } from '@/src/router/types'
 import { useMachineDetail } from '@/src/screens/Detail/hooks/useMachineDetail'
+import { buildYouTubeTutorialUrl } from '@/src/screens/Workout/helpers'
+import { Ionicons } from '@expo/vector-icons'
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { Ionicons } from '@expo/vector-icons'
 import * as ImagePicker from 'expo-image-picker'
 import { useCallback, useLayoutEffect, useState } from 'react'
-import { Alert, ScrollView, TouchableOpacity, View } from 'react-native'
+import {
+    Alert,
+    Linking,
+    ScrollView,
+    Text,
+    TouchableOpacity,
+    View,
+    useWindowDimensions,
+} from 'react-native'
 import { useI18n } from '../../contexts/I18nContext'
 import { useTheme } from '../../contexts/ThemeContext'
-import { MachineHistorySection } from './components/MachineHistorySection'
 import { HistoryTransferModal } from './components/HistoryTransferModal'
 import { HistoryTransferTarget } from './components/HistoryTransferModal/types'
-import { MachineIntro } from './components/MachineIntro'
+import { MachineHistorySection } from './components/MachineHistorySection'
 import { MachinePhotoCard } from './components/MachinePhotoCard'
-import { MachineStatsCarousel } from './components/MachineStatsCarousel'
+import { MachineRecordCard } from './components/MachineRecordCard'
 import { PhotoModal } from './components/PhotoModal'
 import { PhotoModalState } from './components/PhotoModal/types'
+import { ProgressChartCard } from './components/ProgressChartCard'
 import { TransferHistoryScopeModal } from './components/TransferHistoryScopeModal'
 
 type Route = RouteProp<RootStackParamList, 'MachineDetail'>
 type Navigation = NativeStackNavigationProp<RootStackParamList, 'MachineDetail'>
+type DetailTab = 'summary' | 'history' | 'howto'
 
 export default function MachineDetailScreen() {
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const { width } = useWindowDimensions()
 
     const route = useRoute<Route>()
     const navigation = useNavigation<Navigation>()
@@ -48,6 +59,7 @@ export default function MachineDetailScreen() {
     } = useMachineDetail(machineId)
     const photo = machine?.photo
 
+    const [activeTab, setActiveTab] = useState<DetailTab>('summary')
     const [photoModal, setPhotoModal] = useState<PhotoModalState | null>(null)
     const [deleteTarget, setDeleteTarget] = useState<HistoryEntry | null>(null)
     const [deletingHistoryId, setDeletingHistoryId] = useState<string>()
@@ -192,10 +204,6 @@ export default function MachineDetailScreen() {
         })
     }
 
-    const handlePhotoPress = () => {
-        openPhotoActionsModal()
-    }
-
     const handleOpenTransfer = useCallback(() => {
         if (history.length === 0 || isTransferring) return
         setTransferError('')
@@ -206,43 +214,30 @@ export default function MachineDetailScreen() {
         navigation.setOptions({
             ...(machine?.name ? { title: machine.name } : {}),
             headerRight: () => (
-                <View
+                <TouchableOpacity
+                    disabled={history.length === 0 || isTransferring}
+                    accessibilityRole='button'
+                    accessibilityLabel={translate(
+                        'detail.transfer.headerAccessibilityLabel',
+                    )}
+                    onPress={handleOpenTransfer}
                     style={{
-                        flexDirection: 'row',
+                        width: 34,
+                        height: 34,
+                        borderRadius: 10,
                         alignItems: 'center',
-                        gap: 12,
+                        justifyContent: 'center',
+                        backgroundColor: t.surface,
+                        opacity:
+                            history.length === 0 || isTransferring ? 0.4 : 1,
                     }}
                 >
-                    <TouchableOpacity
-                        disabled={history.length === 0 || isTransferring}
-                        accessibilityRole='button'
-                        accessibilityLabel={translate(
-                            'detail.transfer.headerAccessibilityLabel',
-                        )}
-                        onPress={handleOpenTransfer}
-                        style={{
-                            width: 34,
-                            height: 34,
-                            borderRadius: 999,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            backgroundColor: t.inputBg,
-                            borderWidth: 0.5,
-                            borderColor: t.border,
-                            opacity:
-                                history.length === 0 || isTransferring
-                                    ? 0.4
-                                    : 1,
-                        }}
-                    >
-                        <Ionicons
-                            name='swap-horizontal-outline'
-                            size={19}
-                            color={t.accent}
-                        />
-                    </TouchableOpacity>
-                    <ProfileShortcutButton />
-                </View>
+                    <Ionicons
+                        name='swap-horizontal-outline'
+                        size={19}
+                        color={t.textPrimary}
+                    />
+                </TouchableOpacity>
             ),
         })
     }, [
@@ -251,9 +246,8 @@ export default function MachineDetailScreen() {
         isTransferring,
         machine?.name,
         navigation,
-        t.accent,
-        t.border,
-        t.inputBg,
+        t.surface,
+        t.textPrimary,
         translate,
     ])
 
@@ -315,33 +309,238 @@ export default function MachineDetailScreen() {
         }
     }
 
+    const handleOpenTutorial = async () => {
+        if (!machine) return
+        try {
+            await Linking.openURL(buildYouTubeTutorialUrl(machine.name))
+        } catch {
+            Alert.alert(
+                translate('workout.tutorial.errorTitle'),
+                translate('workout.tutorial.errorMessage'),
+            )
+        }
+    }
+
     if (!machine) return null
+
+    const category = getCategoryByKey(machine.categoryKey)
+    const chartWidth = Math.min(Math.max(width - 32, 260), 460)
+
+    const tabs: { key: DetailTab; label: string }[] = [
+        { key: 'summary', label: translate('detail.tabs.summary') },
+        { key: 'history', label: translate('detail.tabs.history') },
+        { key: 'howto', label: translate('detail.tabs.howTo') },
+    ]
 
     return (
         <>
-            <ScrollView
-                style={{ flex: 1, backgroundColor: t.bg }}
-                contentContainerStyle={{ padding: 16, paddingBottom: 60 }}
-                showsVerticalScrollIndicator={false}
-            >
-                <MachinePhotoCard photo={photo} onPress={handlePhotoPress} />
-                <MachineIntro machine={machine} />
-                <MachineStatsCarousel
-                    machine={machine}
-                    history={statsHistory}
-                />
-                <MachineHistorySection
-                    machine={machine}
-                    history={history}
-                    page={historyPage}
-                    totalPages={historyTotalPages}
-                    isLoading={isHistoryLoading}
-                    errorMessage={historyError}
-                    onChangePage={(page) => void changeHistoryPage(page)}
-                    deletingHistoryId={deletingHistoryId}
-                    onRequestDelete={setDeleteTarget}
-                />
-            </ScrollView>
+            <View style={{ flex: 1, backgroundColor: t.bg }}>
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        backgroundColor: t.headerBg,
+                        borderBottomWidth: 1,
+                        borderBottomColor: t.border,
+                    }}
+                >
+                    {tabs.map((tab) => {
+                        const isActive = activeTab === tab.key
+                        return (
+                            <TouchableOpacity
+                                key={tab.key}
+                                activeOpacity={0.75}
+                                onPress={() => setActiveTab(tab.key)}
+                                style={{
+                                    flex: 1,
+                                    alignItems: 'center',
+                                    paddingVertical: 13,
+                                    borderBottomWidth: 2,
+                                    borderBottomColor: isActive
+                                        ? t.accent
+                                        : 'transparent',
+                                }}
+                            >
+                                <Text
+                                    style={{
+                                        color: isActive
+                                            ? t.accent
+                                            : t.textMuted,
+                                        fontSize: 14,
+                                        fontWeight: isActive ? '700' : '500',
+                                    }}
+                                >
+                                    {tab.label}
+                                </Text>
+                            </TouchableOpacity>
+                        )
+                    })}
+                </View>
+
+                <ScrollView
+                    style={{ flex: 1 }}
+                    contentContainerStyle={{ padding: 16, paddingBottom: 60 }}
+                    showsVerticalScrollIndicator={false}
+                >
+                    {activeTab === 'summary' ? (
+                        <>
+                            <MachinePhotoCard
+                                photo={photo}
+                                onPress={openPhotoActionsModal}
+                            />
+
+                            <Text
+                                style={{
+                                    color: t.textPrimary,
+                                    fontSize: 22,
+                                    fontWeight: '700',
+                                }}
+                            >
+                                {machine.name}
+                            </Text>
+                            <Text
+                                style={{
+                                    color: t.textMuted,
+                                    fontSize: 13,
+                                    marginTop: 4,
+                                    marginBottom: 8,
+                                }}
+                            >
+                                {translate('detail.muscleGroup')}:{' '}
+                                {translate(category.labelKey)}
+                            </Text>
+
+                            <ProgressChartCard
+                                machine={machine}
+                                history={statsHistory}
+                                width={chartWidth}
+                            />
+
+                            <MachineRecordCard
+                                machine={machine}
+                                history={statsHistory}
+                                width={chartWidth}
+                            />
+                        </>
+                    ) : null}
+
+                    {activeTab === 'history' ? (
+                        <MachineHistorySection
+                            machine={machine}
+                            history={history}
+                            page={historyPage}
+                            totalPages={historyTotalPages}
+                            isLoading={isHistoryLoading}
+                            errorMessage={historyError}
+                            onChangePage={(page) =>
+                                void changeHistoryPage(page)
+                            }
+                            deletingHistoryId={deletingHistoryId}
+                            onRequestDelete={setDeleteTarget}
+                        />
+                    ) : null}
+
+                    {activeTab === 'howto' ? (
+                        <View style={{ gap: 14 }}>
+                            <MachinePhotoCard
+                                photo={photo}
+                                onPress={openPhotoActionsModal}
+                            />
+
+                            <View
+                                style={{
+                                    backgroundColor: t.card,
+                                    borderRadius: 14,
+                                    padding: 16,
+                                    borderWidth: 1,
+                                    borderColor: t.border,
+                                    gap: 6,
+                                }}
+                            >
+                                <Text
+                                    style={{
+                                        color: t.textPrimary,
+                                        fontSize: 16,
+                                        fontWeight: '700',
+                                    }}
+                                >
+                                    {machine.name}
+                                </Text>
+                                <Text
+                                    style={{
+                                        color: t.textMuted,
+                                        fontSize: 14,
+                                        lineHeight: 21,
+                                    }}
+                                >
+                                    {machine.description?.trim() ||
+                                        translate(
+                                            'detail.howTo.emptyDescription',
+                                        )}
+                                </Text>
+                            </View>
+
+                            <TouchableOpacity
+                                activeOpacity={0.8}
+                                onPress={() => void handleOpenTutorial()}
+                                style={{
+                                    backgroundColor: t.card,
+                                    borderRadius: 14,
+                                    padding: 16,
+                                    borderWidth: 1,
+                                    borderColor: t.border,
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: 14,
+                                }}
+                            >
+                                <View
+                                    style={{
+                                        width: 44,
+                                        height: 44,
+                                        borderRadius: 12,
+                                        backgroundColor: '#FF003318',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    <Ionicons
+                                        name='logo-youtube'
+                                        size={24}
+                                        color='#FF0033'
+                                    />
+                                </View>
+                                <View style={{ flex: 1 }}>
+                                    <Text
+                                        style={{
+                                            color: t.textPrimary,
+                                            fontSize: 15,
+                                            fontWeight: '700',
+                                        }}
+                                    >
+                                        {translate('detail.howTo.watchVideo')}
+                                    </Text>
+                                    <Text
+                                        style={{
+                                            color: t.textMuted,
+                                            fontSize: 12,
+                                            marginTop: 2,
+                                        }}
+                                    >
+                                        {translate(
+                                            'detail.howTo.watchVideoSubtitle',
+                                        )}
+                                    </Text>
+                                </View>
+                                <Ionicons
+                                    name='open-outline'
+                                    size={18}
+                                    color={t.textDim}
+                                />
+                            </TouchableOpacity>
+                        </View>
+                    ) : null}
+                </ScrollView>
+            </View>
 
             <PhotoModal
                 photoModal={photoModal}

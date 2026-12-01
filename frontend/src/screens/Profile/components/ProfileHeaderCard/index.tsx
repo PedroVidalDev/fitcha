@@ -14,55 +14,60 @@ export function ProfileHeaderCard(props: ProfileHeaderCardProps) {
         <ProfileCard>
             <View
                 style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 999,
-                    backgroundColor: theme.accent,
-                    justifyContent: 'center',
+                    flexDirection: 'row',
                     alignItems: 'center',
-                    marginBottom: 16,
+                    gap: 14,
+                    marginBottom: 12,
                 }}
             >
-                <Text
+                <View
                     style={{
-                        color: theme.btnColor,
-                        fontSize: 20,
-                        fontWeight: '900',
+                        width: 52,
+                        height: 52,
+                        borderRadius: 26,
+                        backgroundColor: theme.accent,
+                        justifyContent: 'center',
+                        alignItems: 'center',
                     }}
                 >
-                    {getUserInitial(name)}
-                </Text>
+                    <Text
+                        style={{
+                            color: theme.btnColor,
+                            fontSize: 19,
+                            fontWeight: '700',
+                        }}
+                    >
+                        {getUserInitial(name)}
+                    </Text>
+                </View>
+
+                <View style={{ flex: 1 }}>
+                    <Text
+                        style={{
+                            color: theme.textPrimary,
+                            fontSize: 20,
+                            fontWeight: '700',
+                        }}
+                    >
+                        {name}
+                    </Text>
+                    <Text
+                        style={{
+                            color: theme.textMuted,
+                            fontSize: 13,
+                            marginTop: 2,
+                        }}
+                    >
+                        {t('navigation.profile')}
+                    </Text>
+                </View>
             </View>
 
             <Text
                 style={{
-                    color: theme.textDim,
-                    fontSize: 11,
-                    fontWeight: '700',
-                    textTransform: 'uppercase',
-                    letterSpacing: 2,
-                    marginBottom: 8,
-                }}
-            >
-                {t('profile.kicker')}
-            </Text>
-
-            <Text
-                style={{
-                    color: theme.textPrimary,
-                    fontSize: 28,
-                    fontWeight: '900',
-                    marginBottom: 8,
-                }}
-            >
-                {name}
-            </Text>
-
-            <Text
-                style={{
                     color: theme.textMuted,
-                    fontSize: 14,
-                    lineHeight: 21,
+                    fontSize: 13,
+                    lineHeight: 19,
                 }}
             >
                 {t('profile.header.description')}

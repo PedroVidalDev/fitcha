@@ -4,65 +4,69 @@ import { Text, View } from 'react-native'
 import { type StatCardProps } from './types'
 
 export function StatCard(props: StatCardProps) {
-    const { index, title, value, hint, icon } = props
+    const { title, value, hint, icon } = props
     const { t } = useTheme()
-    const backgroundColor = t.home.background[index] ?? t.home.background[0]
-    const borderColor = t.home.border[index] ?? t.home.border[0]
-    const iconBackgroundColor = t.home.iconBg[index] ?? t.home.iconBg[0]
-    const iconColor = t.home.iconColor[index] ?? t.home.iconColor[0]
 
     return (
         <View
             style={{
                 flex: 1,
                 minWidth: 0,
-                backgroundColor,
-                borderRadius: 18,
+                backgroundColor: t.card,
+                borderRadius: 14,
                 padding: 14,
                 borderWidth: 1,
-                borderColor,
+                borderColor: t.border,
             }}
         >
             <View
                 style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 12,
-                    backgroundColor: iconBackgroundColor,
-                    justifyContent: 'center',
+                    flexDirection: 'row',
                     alignItems: 'center',
-                    marginBottom: 12,
+                    justifyContent: 'space-between',
+                    marginBottom: 8,
                 }}
             >
-                <Ionicons name={icon} size={18} color={iconColor} />
+                <Text
+                    numberOfLines={1}
+                    style={{
+                        color: t.textMuted,
+                        fontSize: 12,
+                        fontWeight: '600',
+                        flex: 1,
+                    }}
+                >
+                    {title}
+                </Text>
+                <View
+                    style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 8,
+                        backgroundColor: t.accentSoft,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                    }}
+                >
+                    <Ionicons name={icon} size={15} color={t.accent} />
+                </View>
             </View>
             <Text
                 style={{
-                    color: t.textDim,
-                    fontSize: 11,
-                    fontWeight: '700',
-                    textTransform: 'uppercase',
-                    letterSpacing: 1.6,
-                }}
-            >
-                {title}
-            </Text>
-            <Text
-                style={{
                     color: t.textPrimary,
-                    fontSize: 23,
-                    fontWeight: '900',
-                    marginTop: 6,
+                    fontSize: 22,
+                    fontWeight: '700',
                 }}
             >
                 {value}
             </Text>
             <Text
+                numberOfLines={2}
                 style={{
-                    color: t.textMuted,
+                    color: t.textDim,
                     fontSize: 12,
-                    lineHeight: 17,
-                    marginTop: 4,
+                    lineHeight: 16,
+                    marginTop: 3,
                 }}
             >
                 {hint}

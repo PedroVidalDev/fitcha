@@ -1,4 +1,7 @@
 export type WorkoutRestTimerCardProps = {
     restStartedAt: number | null
-    restElapsed: number
+    targetSeconds: number
+    remainingSeconds: number
+    onAdjust: (deltaSeconds: number) => void
+    onSkip: () => void
 }

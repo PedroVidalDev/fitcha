@@ -3,7 +3,13 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Alert, Linking, View } from 'react-native'
+import {
+    ActivityIndicator,
+    Alert,
+    Linking,
+    TouchableOpacity,
+    View,
+} from 'react-native'
 
 import { ConfirmModal } from '../components/ConfirmModal'
 import { ProfileShortcutButton } from '../components/ProfileShortcutButton'
@@ -34,27 +40,67 @@ const Stack = createNativeStackNavigator<RootStackParamList>()
 const Tab = createBottomTabNavigator<MainTabParamList>()
 
 function MainTabsNavigator() {
-    const { t } = useTheme()
+    const { t, toggle } = useTheme()
     const { t: translate } = useI18n()
+
+    const renderThemeToggle = () => (
+        <TouchableOpacity
+            onPress={toggle}
+            activeOpacity={0.7}
+            accessibilityRole='button'
+            accessibilityLabel={translate('profile.theme.title')}
+            style={{
+                marginRight: 16,
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                backgroundColor: t.surface,
+                alignItems: 'center',
+                justifyContent: 'center',
+            }}
+        >
+            <Ionicons
+                name={t.mode === 'dark' ? 'sunny-outline' : 'moon-outline'}
+                size={18}
+                color={t.textPrimary}
+            />
+        </TouchableOpacity>
+    )
 
     return (
         <Tab.Navigator
             screenOptions={({ route }) => ({
-                headerStyle: { backgroundColor: t.headerBg },
-                headerTintColor: t.accent,
-                headerTitleStyle: { fontWeight: '800', fontSize: 20 },
+                headerStyle: {
+                    backgroundColor: t.headerBg,
+                    borderBottomColor: t.border,
+                    borderBottomWidth: 1,
+                },
+                headerTintColor: t.textPrimary,
+                headerTitleStyle: {
+                    fontWeight: '700',
+                    fontSize: 17,
+                    color: t.textPrimary,
+                },
+                headerTitleAlign: 'center',
                 headerShadowVisible: false,
+                headerRight: renderThemeToggle,
                 sceneStyle: { backgroundColor: t.bg },
-                tabBarShowLabel: false,
+                tabBarShowLabel: true,
                 tabBarHideOnKeyboard: true,
                 tabBarActiveTintColor: t.accent,
                 tabBarInactiveTintColor: t.textDim,
+                tabBarLabelStyle: {
+                    fontSize: 11,
+                    fontWeight: '600',
+                    marginTop: 2,
+                },
                 tabBarStyle: {
                     backgroundColor: t.headerBg,
                     borderTopColor: t.border,
                     borderTopWidth: 1,
-                    paddingTop: 7,
-                    paddingBottom: 7,
+                    paddingTop: 6,
+                    paddingBottom: 8,
+                    height: 62,
                 },
                 tabBarIcon: ({ color, focused }) => {
                     const icon = TAB_ICONS[route.name]
@@ -62,7 +108,7 @@ function MainTabsNavigator() {
                     return (
                         <Ionicons
                             name={focused ? icon.active : icon.inactive}
-                            size={focused ? 25 : 24}
+                            size={22}
                             color={color}
                         />
                     )
@@ -74,6 +120,7 @@ function MainTabsNavigator() {
                 component={HomeScreen}
                 options={{
                     title: 'Fitcha',
+                    tabBarLabel: translate('navigation.home'),
                     tabBarAccessibilityLabel: translate('navigation.home'),
                 }}
             />
@@ -82,6 +129,7 @@ function MainTabsNavigator() {
                 component={WeekScreen}
                 options={{
                     title: translate('navigation.workouts'),
+                    tabBarLabel: translate('navigation.workouts'),
                     tabBarAccessibilityLabel: translate('navigation.workouts'),
                 }}
             />
@@ -90,6 +138,7 @@ function MainTabsNavigator() {
                 component={CustomMachinesScreen}
                 options={{
                     title: translate('navigation.machines'),
+                    tabBarLabel: translate('navigation.machines'),
                     tabBarAccessibilityLabel: translate('navigation.machines'),
                 }}
             />
@@ -97,7 +146,8 @@ function MainTabsNavigator() {
                 name='Profile'
                 component={ProfileScreen}
                 options={{
-                    title: translate('navigation.account'),
+                    title: translate('navigation.profile'),
+                    tabBarLabel: translate('navigation.profile'),
                     tabBarAccessibilityLabel: translate('navigation.account'),
                 }}
             />
@@ -272,8 +322,14 @@ export function AppNavigator() {
                 <Stack.Navigator
                     screenOptions={{
                         headerStyle: { backgroundColor: t.headerBg },
-                        headerTintColor: t.accent,
-                        headerTitleStyle: { fontWeight: '800', fontSize: 20 },
+                        headerTintColor: t.textPrimary,
+                        headerTitleStyle: {
+                            fontWeight: '700',
+                            fontSize: 17,
+                            color: t.textPrimary,
+                        },
+                        headerTitleAlign: 'center',
+                        headerShadowVisible: false,
                         contentStyle: { backgroundColor: t.bg },
                         animation: 'slide_from_right',
                     }}

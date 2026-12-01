@@ -8,10 +8,10 @@ export function ProfileCard({ children }: ProfileCardProps) {
     return (
         <View
             style={{
-                backgroundColor: theme.inputBg,
-                borderRadius: 24,
-                padding: 20,
-                borderWidth: 0.5,
+                backgroundColor: theme.card,
+                borderRadius: 14,
+                padding: 18,
+                borderWidth: 1,
                 borderColor: theme.border,
             }}
         >

@@ -30,7 +30,6 @@ import {
     useNavigation,
 } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
     ActivityIndicator,
@@ -163,50 +162,6 @@ export default function CustomMachinesScreen() {
                 keyboardShouldPersistTaps='handled'
                 contentContainerStyle={{ padding: 16, paddingBottom: 42 }}
             >
-                <LinearGradient
-                    colors={t.gradientHero}
-                    style={{
-                        borderRadius: 22,
-                        padding: 18,
-                        borderWidth: 1,
-                        borderColor: t.border,
-                        overflow: 'hidden',
-                        marginBottom: 14,
-                    }}
-                >
-                    <View
-                        style={{
-                            position: 'absolute',
-                            right: -18,
-                            top: -24,
-                            width: 92,
-                            height: 92,
-                            borderRadius: 999,
-                            backgroundColor: t.chipBg,
-                        }}
-                    />
-                    <Text
-                        style={{
-                            color: t.accent,
-                            fontSize: 23,
-                            fontWeight: '900',
-                        }}
-                    >
-                        {translate('customMachines.title')}
-                    </Text>
-                    <Text
-                        style={{
-                            color: t.textMuted,
-                            fontSize: 13,
-                            lineHeight: 19,
-                            marginTop: 7,
-                            maxWidth: '82%',
-                        }}
-                    >
-                        {translate('customMachines.summary')}
-                    </Text>
-                </LinearGradient>
-
                 <AddMachineSourceFilters
                     sourceFilter={source}
                     onSelectFilter={(nextSource) => {
@@ -217,36 +172,29 @@ export default function CustomMachinesScreen() {
 
                 {isCustomSource && (
                     <TouchableOpacity
-                        activeOpacity={0.8}
+                        activeOpacity={0.82}
                         onPress={() => setFormMachine(null)}
-                        style={{ marginBottom: 16 }}
+                        style={{
+                            marginBottom: 14,
+                            backgroundColor: t.accent,
+                            borderRadius: 10,
+                            paddingVertical: 12,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 8,
+                        }}
                     >
-                        <LinearGradient
-                            colors={t.gradientAccent}
+                        <Ionicons name='add' size={20} color={t.btnColor} />
+                        <Text
                             style={{
-                                borderRadius: 15,
-                                paddingVertical: 14,
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: 9,
+                                color: t.btnColor,
+                                fontSize: 15,
+                                fontWeight: '700',
                             }}
                         >
-                            <Ionicons
-                                name='add-circle'
-                                size={21}
-                                color={t.btnColor}
-                            />
-                            <Text
-                                style={{
-                                    color: t.btnColor,
-                                    fontSize: 15,
-                                    fontWeight: '900',
-                                }}
-                            >
-                                {translate('customMachines.createAction')}
-                            </Text>
-                        </LinearGradient>
+                            {translate('customMachines.createAction')}
+                        </Text>
                     </TouchableOpacity>
                 )}
 
