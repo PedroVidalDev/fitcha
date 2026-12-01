@@ -25,7 +25,7 @@ export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
                 position: 'absolute',
                 left: 16,
                 right: 16,
-                bottom: Math.max(insets.bottom, 16),
+                bottom: Math.max(insets.bottom, 14) + 72,
                 backgroundColor: t.card,
                 borderRadius: 14,
                 borderWidth: 1,
@@ -48,7 +48,7 @@ export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     paddingHorizontal: 14,
-                    paddingVertical: 12,
+                    paddingVertical: 11,
                     gap: 10,
                 }}
             >
@@ -112,7 +112,7 @@ export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
                     style={{
                         backgroundColor: t.accent,
                         paddingHorizontal: 18,
-                        paddingVertical: 9,
+                        paddingVertical: 8,
                         borderRadius: 9,
                         marginLeft: 4,
                     }}

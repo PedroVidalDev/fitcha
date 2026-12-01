@@ -1,47 +1,56 @@
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Text, TouchableOpacity, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { type WorkoutFooterActionsProps } from './types'
 
 export function WorkoutFooterActions(props: WorkoutFooterActionsProps) {
     const { canGoBack, isLast, onPressBack, onPressNext } = props
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const insets = useSafeAreaInsets()
 
     return (
-        <View style={{ paddingTop: 28, paddingBottom: 20 }}>
-            <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View
+            style={{
+                backgroundColor: t.headerBg,
+                borderTopWidth: 1,
+                borderTopColor: t.border,
+                paddingHorizontal: 16,
+                paddingTop: 12,
+                paddingBottom: Math.max(insets.bottom, 14),
+            }}
+        >
+            <View style={{ flexDirection: 'row', gap: 10 }}>
                 <TouchableOpacity
                     activeOpacity={0.75}
                     onPress={onPressBack}
+                    disabled={!canGoBack}
                     style={{
+                        flex: 0.9,
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        gap: 8,
-                        paddingVertical: 16,
-                        paddingHorizontal: 18,
-                        borderRadius: 16,
-                        backgroundColor: t.inputBg,
-                        borderWidth: 0.5,
+                        gap: 6,
+                        paddingVertical: 13,
+                        borderRadius: 10,
+                        backgroundColor: t.surface,
+                        borderWidth: 1,
                         borderColor: t.border,
-                        flex: 0.95,
-                        opacity: canGoBack ? 1 : 0.45,
+                        opacity: canGoBack ? 1 : 0.4,
                     }}
-                    disabled={!canGoBack}
                 >
                     <Ionicons
-                        name='arrow-back-circle-outline'
-                        size={20}
-                        color={t.textMuted}
+                        name='chevron-back'
+                        size={18}
+                        color={t.textPrimary}
                     />
                     <Text
                         style={{
-                            color: t.textMuted,
-                            fontSize: 16,
-                            fontWeight: '800',
+                            color: t.textPrimary,
+                            fontSize: 14,
+                            fontWeight: '600',
                         }}
                     >
                         {translate('common.actions.back')}
@@ -49,42 +58,35 @@ export function WorkoutFooterActions(props: WorkoutFooterActionsProps) {
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                    activeOpacity={0.75}
+                    activeOpacity={0.82}
                     onPress={onPressNext}
-                    style={{ flex: 1.4 }}
+                    style={{
+                        flex: 1.5,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 8,
+                        paddingVertical: 13,
+                        borderRadius: 10,
+                        backgroundColor: t.accent,
+                    }}
                 >
-                    <LinearGradient
-                        colors={t.gradientAccent}
+                    <Text
                         style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 10,
-                            paddingVertical: 16,
-                            borderRadius: 16,
+                            color: t.btnColor,
+                            fontSize: 15,
+                            fontWeight: '700',
                         }}
                     >
-                        <Ionicons
-                            name={
-                                isLast
-                                    ? 'checkmark-done-circle'
-                                    : 'arrow-forward-circle'
-                            }
-                            size={22}
-                            color={t.btnColor}
-                        />
-                        <Text
-                            style={{
-                                color: t.btnColor,
-                                fontSize: 17,
-                                fontWeight: '900',
-                            }}
-                        >
-                            {isLast
-                                ? translate('common.actions.finishWorkout')
-                                : translate('workout.nextMachine')}
-                        </Text>
-                    </LinearGradient>
+                        {isLast
+                            ? translate('common.actions.finishWorkout')
+                            : translate('workout.nextMachine')}
+                    </Text>
+                    <Ionicons
+                        name={isLast ? 'checkmark-done' : 'chevron-forward'}
+                        size={18}
+                        color={t.btnColor}
+                    />
                 </TouchableOpacity>
             </View>
         </View>

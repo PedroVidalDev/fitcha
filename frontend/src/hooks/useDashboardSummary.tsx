@@ -22,13 +22,23 @@ type Translator = (
     params?: Record<string, number | string>,
 ) => string
 
+export type DashboardWeekActivityDay = {
+    key: string
+    weekdayLabel: string
+    dayNumber: number
+    isTrained: boolean
+    isToday: boolean
+}
+
 export type DashboardPlanDay = {
     dayIndex: number
     label: string
     shortLabel: string
     machineCount: number
+    machineNames: string[]
     categoryKeys: MachineCategoryKey[]
     isToday: boolean
+    machineProgress: DashboardMachineProgress[]
 }
 
 export type DashboardMachineProgressPoint = {
@@ -65,11 +75,22 @@ export type DashboardSummary = {
     totalMachinesScheduled: number
     nextPlannedDayLabel: string | null
     lastWorkoutLabel: string | null
+    weekActivity: DashboardWeekActivityDay[]
     weekPlan: DashboardPlanDay[]
     featuredPlanDay: DashboardPlanDay | null
     machineProgress: DashboardMachineProgress[]
     hasHistory: boolean
 }
+
+const WEEKDAY_KEYS: TranslationKey[] = [
+    'common.daysShort.sunday',
+    'common.daysShort.monday',
+    'common.daysShort.tuesday',
+    'common.daysShort.wednesday',
+    'common.daysShort.thursday',
+    'common.daysShort.friday',
+    'common.daysShort.saturday',
+]
 
 const EMPTY_SUMMARY: DashboardSummary = {
     streak: 0,
@@ -79,6 +100,7 @@ const EMPTY_SUMMARY: DashboardSummary = {
     totalMachinesScheduled: 0,
     nextPlannedDayLabel: null,
     lastWorkoutLabel: null,
+    weekActivity: [],
     weekPlan: [],
     featuredPlanDay: null,
     machineProgress: [],
@@ -93,6 +115,13 @@ function addDays(date: Date, amount: number) {
     const next = new Date(date)
     next.setDate(next.getDate() + amount)
     return next
+}
+
+function toDayKey(date: Date) {
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
 }
 
 function diffInDays(from: Date, to: Date) {
@@ -127,6 +156,31 @@ function buildWorkoutDays(data: AppData) {
     })
 }
 
+function buildWeekActivity(
+    workoutDays: WorkoutDayAggregate[],
+    now: Date,
+    t: Translator,
+): DashboardWeekActivityDay[] {
+    const trainedKeys = new Set(workoutDays.map((item) => item.key))
+    const today = startOfLocalDay(now)
+    const days: DashboardWeekActivityDay[] = []
+
+    for (let offset = 6; offset >= 0; offset -= 1) {
+        const date = addDays(today, -offset)
+        const key = toDayKey(date)
+
+        days.push({
+            key,
+            weekdayLabel: t(WEEKDAY_KEYS[date.getDay()]),
+            dayNumber: date.getDate(),
+            isTrained: trainedKeys.has(key),
+            isToday: offset === 0,
+        })
+    }
+
+    return days
+}
+
 function buildShortWorkoutLabel(title: string, index: number) {
     const trimmedTitle = title.trim()
     if (!trimmedTitle) {
@@ -142,86 +196,6 @@ function buildShortWorkoutLabel(title: string, index: number) {
     }
 
     return trimmedTitle.slice(0, 3).toUpperCase()
-}
-
-function buildWeekPlan(data: AppData) {
-    return data.workoutOrder
-        .map((workoutId, index) => {
-            const workout = data.workouts[String(workoutId)]
-            if (!workout) return null
-
-            const categoryKeys = [
-                ...new Set(
-                    workout.machineIds
-                        .map(
-                            (machineId) =>
-                                data.machines[machineId]?.categoryKey,
-                        )
-                        .filter(Boolean) as MachineCategoryKey[],
-                ),
-            ]
-
-            return {
-                dayIndex: workout.id,
-                label: workout.title,
-                shortLabel: buildShortWorkoutLabel(workout.title, index),
-                machineCount: workout.machineIds.length,
-                categoryKeys,
-                isToday: index === 0,
-            }
-        })
-        .filter(Boolean) as DashboardPlanDay[]
-}
-
-function buildNextPlannedDayLabel(weekPlan: DashboardPlanDay[], t: Translator) {
-    const nextWorkout =
-        weekPlan.find((item) => item.machineCount > 0) ?? weekPlan[0]
-
-    if (!nextWorkout) {
-        return null
-    }
-
-    return t('home.nextPlanned.other', {
-        day: nextWorkout.label,
-        count: nextWorkout.machineCount,
-        pluralSuffix: nextWorkout.machineCount !== 1 ? 's' : '',
-    })
-}
-
-function buildFeaturedPlanDay(weekPlan: DashboardPlanDay[]) {
-    return weekPlan.find((item) => item.machineCount > 0) ?? null
-}
-
-function buildStreak(workoutDays: WorkoutDayAggregate[], now: Date) {
-    if (workoutDays.length === 0) return 0
-
-    const dates = workoutDays.map((item) => item.date)
-    const latestDate = dates[dates.length - 1]
-    const today = startOfLocalDay(now)
-    const yesterday = addDays(today, -1)
-
-    if (
-        latestDate.getTime() !== today.getTime() &&
-        latestDate.getTime() !== yesterday.getTime()
-    ) {
-        return 0
-    }
-
-    let streak = 1
-    let cursor = latestDate
-
-    for (let index = dates.length - 2; index >= 0; index -= 1) {
-        const expectedPrevious = addDays(cursor, -1)
-
-        if (dates[index].getTime() !== expectedPrevious.getTime()) {
-            break
-        }
-
-        streak += 1
-        cursor = dates[index]
-    }
-
-    return streak
 }
 
 function buildMachineProgress(
@@ -293,6 +267,103 @@ function buildMachineProgress(
     }
 }
 
+function buildWeekPlan(
+    data: AppData,
+    now: Date,
+    locale: string,
+    t: Translator,
+) {
+    return data.workoutOrder
+        .map((workoutId, index) => {
+            const workout = data.workouts[String(workoutId)]
+            if (!workout) return null
+
+            const categoryKeys = [
+                ...new Set(
+                    workout.machineIds
+                        .map(
+                            (machineId) =>
+                                data.machines[machineId]?.categoryKey,
+                        )
+                        .filter(Boolean) as MachineCategoryKey[],
+                ),
+            ]
+
+            const machineNames = workout.machineIds
+                .map((machineId) => data.machines[machineId]?.name)
+                .filter(Boolean) as string[]
+
+            const machineProgress = workout.machineIds
+                .map((machineId) =>
+                    buildMachineProgress(data, machineId, now, locale, t),
+                )
+                .filter(Boolean) as DashboardMachineProgress[]
+
+            return {
+                dayIndex: workout.id,
+                label: workout.title,
+                shortLabel: buildShortWorkoutLabel(workout.title, index),
+                machineCount: workout.machineIds.length,
+                machineNames,
+                categoryKeys,
+                isToday: index === 0,
+                machineProgress,
+            }
+        })
+        .filter(Boolean) as DashboardPlanDay[]
+}
+
+function buildNextPlannedDayLabel(weekPlan: DashboardPlanDay[], t: Translator) {
+    const nextWorkout =
+        weekPlan.find((item) => item.machineCount > 0) ?? weekPlan[0]
+
+    if (!nextWorkout) {
+        return null
+    }
+
+    return t('home.nextPlanned.other', {
+        day: nextWorkout.label,
+        count: nextWorkout.machineCount,
+        pluralSuffix: nextWorkout.machineCount !== 1 ? 's' : '',
+    })
+}
+
+function buildFeaturedPlanDay(weekPlan: DashboardPlanDay[]) {
+    return weekPlan.find((item) => item.machineCount > 0) ?? null
+}
+
+function buildStreak(workoutDays: WorkoutDayAggregate[], now: Date) {
+    if (workoutDays.length === 0) return 0
+
+    const dates = workoutDays.map((item) => item.date)
+    const latestDate = dates[dates.length - 1]
+    const today = startOfLocalDay(now)
+    const yesterday = addDays(today, -1)
+
+    if (
+        latestDate.getTime() !== today.getTime() &&
+        latestDate.getTime() !== yesterday.getTime()
+    ) {
+        return 0
+    }
+
+    let streak = 1
+    let cursor = latestDate
+
+    for (let index = dates.length - 2; index >= 0; index -= 1) {
+        const expectedPrevious = addDays(cursor, -1)
+
+        if (dates[index].getTime() !== expectedPrevious.getTime()) {
+            break
+        }
+
+        streak += 1
+        cursor = dates[index]
+    }
+
+    return streak
+}
+
 function buildSummary(
     data: AppData,
     locale: string,
@@ -301,7 +372,7 @@ function buildSummary(
     const now = new Date()
     const today = startOfLocalDay(now)
     const workoutDays = buildWorkoutDays(data)
-    const weekPlan = buildWeekPlan(data)
+    const weekPlan = buildWeekPlan(data, now, locale, t)
     const featuredPlanDay = buildFeaturedPlanDay(weekPlan)
     const recentWorkoutDays = workoutDays.filter((item) => {
         const diff = diffInDays(today, item.date)
@@ -317,16 +388,6 @@ function buildSummary(
         0,
     )
     const lastWorkout = workoutDays[workoutDays.length - 1]
-    const featuredWorkout = featuredPlanDay
-        ? (data.workouts[String(featuredPlanDay.dayIndex)] ?? null)
-        : null
-    const machineProgress = featuredWorkout
-        ? featuredWorkout.machineIds
-              .map((machineId) =>
-                  buildMachineProgress(data, machineId, now, locale, t),
-              )
-              .filter(Boolean)
-        : []
 
     return {
         streak: buildStreak(workoutDays, now),
@@ -338,9 +399,10 @@ function buildSummary(
         lastWorkoutLabel: lastWorkout
             ? formatRelativeDay(lastWorkout.date, now, locale, t)
             : null,
+        weekActivity: buildWeekActivity(workoutDays, now, t),
         weekPlan,
         featuredPlanDay,
-        machineProgress: machineProgress as DashboardMachineProgress[],
+        machineProgress: featuredPlanDay?.machineProgress ?? [],
         hasHistory: workoutDays.length > 0,
     }
 }

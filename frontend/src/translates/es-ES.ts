@@ -472,6 +472,13 @@ export const esES: TranslationDictionary = {
     'home.nextPlanned.today': 'En foco - {count} maquina{pluralSuffix}',
     'home.nextPlanned.tomorrow': 'Proximo - {count} maquina{pluralSuffix}',
     'home.nextPlanned.other': '{day} - {count} maquina{pluralSuffix}',
+    'home.activity.title': 'Tu semana',
+    'home.nextWorkout.kicker': 'Entrenamiento destacado',
+    'home.nextWorkout.detailsCta': 'Detalles',
+    'home.nextWorkout.emptyCta': 'Crear primer entrenamiento',
+    'home.progress.title': 'Evolución en el entrenamiento',
+    'home.progress.tapHint':
+        'Toca cualquier ejercicio para ver gráficos y récords.',
     'aiWizard.badge': 'entrenamiento con IA',
     'aiWizard.step.body': 'Tus datos fisicos',
     'aiWizard.step.days': 'Que dias vas a entrenar?',
@@ -621,6 +628,7 @@ export const esES: TranslationDictionary = {
     'workout.rest.skip': 'Omitir',
     'workout.rest.label': 'Descanso',
     'workout.exerciseMenu.title': 'Opciones del ejercicio',
+    'workout.exerciseProgress': 'Ejercicio {current} de {total}',
     'services.aiWorkout.generateError':
         'No fue posible generar el entrenamiento automaticamente',
     'services.workouts.loadError': 'No fue posible cargar los entrenamientos',

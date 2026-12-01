@@ -96,6 +96,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     const { machines, refresh, isLoading } = useWorkoutMachines(workoutId)
     const saveWorkout = useSaveWorkout()
 
+    const [currentIdx, setCurrentIdx] = useState(0)
     const [drafts, setDrafts] = useState<WorkoutDraftMap>({})
     const [temporaryMachines, setTemporaryMachines] = useState<
         TemporaryWorkoutMachine[]
@@ -504,6 +505,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
             const temporaryMachine = createTemporaryMachine(selectedMachine)
             setTemporaryMachines((previous) => [...previous, temporaryMachine])
+            setCurrentIdx(sessionMachines.length)
         },
         [sessionMachines],
     )
@@ -718,6 +720,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             setPrCelebration(null)
 
             if (!shouldResume) {
+                setCurrentIdx(0)
                 setDrafts({})
                 setTemporaryMachines([])
                 setRemovedMachineIds([])
@@ -732,6 +735,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             if (isCancelled) return
 
             if (session && session.workoutId === workoutId) {
+                setCurrentIdx(session.currentIdx ?? 0)
                 setDrafts(session.drafts)
                 setTemporaryMachines(session.temporaryMachines)
                 setRemovedMachineIds(session.removedMachineIds)
@@ -739,6 +743,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 setRestStartedAt(session.restStartedAt)
                 setRestElapsed(0)
             } else {
+                setCurrentIdx(0)
                 setDrafts({})
                 setTemporaryMachines([])
                 setRemovedMachineIds([])
@@ -762,7 +767,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
         void saveActiveWorkoutSession({
             workoutId,
-            currentIdx: 0,
+            currentIdx,
             drafts,
             temporaryMachines,
             removedMachineIds,
@@ -770,6 +775,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             restStartedAt,
         })
     }, [
+        currentIdx,
         drafts,
         isSessionReady,
         restStartedAt,
@@ -778,6 +784,16 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         temporaryMachines,
         workoutId,
     ])
+
+    useEffect(() => {
+        if (sessionMachines.length === 0) {
+            if (currentIdx !== 0) setCurrentIdx(0)
+            return
+        }
+        if (currentIdx >= sessionMachines.length) {
+            setCurrentIdx(sessionMachines.length - 1)
+        }
+    }, [currentIdx, sessionMachines.length])
 
     useEffect(() => {
         const syncTimers = () => {
@@ -895,8 +911,38 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         ? Math.max(0, restTargetSeconds - restElapsed)
         : 0
 
+    const currentExercise = exercises[currentIdx] ?? null
+    const canGoPrev = currentIdx > 0
+    const canGoNext = currentIdx < exercises.length - 1
+    const isLast = exercises.length > 0 && currentIdx === exercises.length - 1
+
+    const handleSelectExercise = useCallback(
+        (index: number) => {
+            if (index < 0 || index >= exercises.length) return
+            setCurrentIdx(index)
+        },
+        [exercises.length],
+    )
+
+    const handlePreviousExercise = useCallback(() => {
+        setCurrentIdx((prev) => Math.max(0, prev - 1))
+    }, [])
+
+    const handleNextOrFinish = useCallback(() => {
+        if (isLast) {
+            handleFinish()
+            return
+        }
+        setCurrentIdx((prev) => Math.min(exercises.length - 1, prev + 1))
+    }, [exercises.length, handleFinish, isLast])
+
     return {
         exercises,
+        currentExercise,
+        currentIdx,
+        canGoPrev,
+        canGoNext,
+        isLast,
         isLoading: !isSessionReady || isLoading,
         elapsed,
         totalVolume,
@@ -913,6 +959,9 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         handleModalConfirm,
         handleQuit,
         handleFinish,
+        handleSelectExercise,
+        handlePreviousExercise,
+        handleNextOrFinish,
         handleStartRestTimer: startRestTimer,
         handleSkipRestTimer: skipRestTimer,
         handleAdjustRestTimer: adjustRestTimer,

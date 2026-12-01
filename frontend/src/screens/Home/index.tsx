@@ -1,5 +1,6 @@
 import { useDashboardSummary } from '@/src/hooks/useDashboardSummary'
 import { MainTabParamList, RootStackParamList } from '@/src/router/types'
+import { Ionicons } from '@expo/vector-icons'
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs'
 import {
     CompositeNavigationProp,
@@ -7,12 +8,13 @@ import {
     useNavigation,
 } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
     ActivityIndicator,
     ScrollView,
+    Text,
+    TouchableOpacity,
     View,
-    useWindowDimensions,
 } from 'react-native'
 import { AnimatedCard } from '../../components/AnimatedCard'
 import { useAuth } from '../../contexts/AuthContext'
@@ -23,10 +25,8 @@ import {
     clearActiveWorkoutSession,
     getActiveWorkoutSession,
 } from '../../services/activeWorkout'
-import { HomeFeaturedPlanSection } from './components/HomeFeaturedPlanSection'
+import { HomeExerciseProgressRow } from './components/HomeExerciseProgressRow'
 import { HomeHeroCard } from './components/HomeHeroCard'
-import { HomeRhythmSection } from './components/HomeRhythmSection'
-import { HomeStatsSection } from './components/HomeStatsSection'
 import { ResumeWorkoutModal } from './components/ResumeWorkoutModal'
 import { getFirstName } from './helpers'
 import { type HomeScreenProps } from './types'
@@ -43,10 +43,12 @@ export default function HomeScreen(props: HomeScreenProps) {
     const { t: translate } = useI18n()
     const { user } = useAuth()
     const navigation = useNavigation<Navigation>()
-    const { width } = useWindowDimensions()
     const { summary, isLoading, refresh } = useDashboardSummary()
     const [activeWorkoutSession, setActiveWorkoutSession] =
         useState<ActiveWorkoutSession | null>(null)
+    const [selectedWorkoutId, setSelectedWorkoutId] = useState<number | null>(
+        null,
+    )
 
     useFocusEffect(
         useCallback(() => {
@@ -65,6 +67,23 @@ export default function HomeScreen(props: HomeScreenProps) {
             }
         }, [refresh]),
     )
+
+    useEffect(() => {
+        if (summary.weekPlan.length === 0) {
+            setSelectedWorkoutId(null)
+            return
+        }
+
+        const stillExists = summary.weekPlan.some(
+            (plan) => plan.dayIndex === selectedWorkoutId,
+        )
+        if (!stillExists) {
+            setSelectedWorkoutId(
+                summary.featuredPlanDay?.dayIndex ??
+                    summary.weekPlan[0].dayIndex,
+            )
+        }
+    }, [selectedWorkoutId, summary.featuredPlanDay, summary.weekPlan])
 
     const handleCloseActiveWorkoutSession = useCallback(() => {
         void (async () => {
@@ -102,7 +121,11 @@ export default function HomeScreen(props: HomeScreenProps) {
         user?.name,
         translate('home.greetingFallback'),
     )
-    const progressCardWidth = Math.min(Math.max(width - 84, 272), 332)
+    const selectedPlan =
+        summary.weekPlan.find((plan) => plan.dayIndex === selectedWorkoutId) ??
+        summary.featuredPlanDay ??
+        summary.weekPlan[0] ??
+        null
 
     return (
         <>
@@ -111,7 +134,7 @@ export default function HomeScreen(props: HomeScreenProps) {
                 contentContainerStyle={{
                     padding: 16,
                     paddingBottom: 36,
-                    gap: 14,
+                    gap: 16,
                 }}
                 showsVerticalScrollIndicator={false}
             >
@@ -120,23 +143,335 @@ export default function HomeScreen(props: HomeScreenProps) {
                 </AnimatedCard>
 
                 <AnimatedCard index={1}>
-                    <HomeStatsSection summary={summary} />
+                    <View
+                        style={{
+                            backgroundColor: t.card,
+                            borderRadius: 14,
+                            padding: 16,
+                            borderWidth: 1,
+                            borderColor: t.border,
+                            gap: 12,
+                        }}
+                    >
+                        <View
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    color: t.textMuted,
+                                    fontSize: 12,
+                                    fontWeight: '600',
+                                }}
+                            >
+                                {translate('home.nextWorkout.kicker')}
+                            </Text>
+                            <TouchableOpacity
+                                onPress={() => navigation.navigate('Week')}
+                                hitSlop={8}
+                            >
+                                <Text
+                                    style={{
+                                        color: t.accent,
+                                        fontSize: 13,
+                                        fontWeight: '600',
+                                    }}
+                                >
+                                    {translate('home.header.openWeek')}
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+
+                        {summary.weekPlan.length > 1 ? (
+                            <ScrollView
+                                horizontal
+                                showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={{ gap: 8 }}
+                            >
+                                {summary.weekPlan.map((plan) => {
+                                    const isSelected =
+                                        selectedPlan?.dayIndex === plan.dayIndex
+                                    return (
+                                        <TouchableOpacity
+                                            key={plan.dayIndex}
+                                            activeOpacity={0.78}
+                                            onPress={() =>
+                                                setSelectedWorkoutId(
+                                                    plan.dayIndex,
+                                                )
+                                            }
+                                            style={{
+                                                paddingHorizontal: 12,
+                                                paddingVertical: 7,
+                                                borderRadius: 999,
+                                                backgroundColor: isSelected
+                                                    ? t.accent
+                                                    : t.surface,
+                                            }}
+                                        >
+                                            <Text
+                                                style={{
+                                                    color: isSelected
+                                                        ? t.btnColor
+                                                        : t.textPrimary,
+                                                    fontSize: 13,
+                                                    fontWeight: '600',
+                                                }}
+                                            >
+                                                {plan.label}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    )
+                                })}
+                            </ScrollView>
+                        ) : null}
+
+                        {selectedPlan ? (
+                            <>
+                                <View style={{ gap: 4 }}>
+                                    <View
+                                        style={{
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            gap: 8,
+                                        }}
+                                    >
+                                        <Text
+                                            numberOfLines={1}
+                                            style={{
+                                                flex: 1,
+                                                color: t.textPrimary,
+                                                fontSize: 19,
+                                                fontWeight: '700',
+                                            }}
+                                        >
+                                            {selectedPlan.label}
+                                        </Text>
+                                        <View
+                                            style={{
+                                                backgroundColor: t.surface,
+                                                paddingHorizontal: 9,
+                                                paddingVertical: 3,
+                                                borderRadius: 7,
+                                            }}
+                                        >
+                                            <Text
+                                                style={{
+                                                    color: t.textMuted,
+                                                    fontSize: 12,
+                                                    fontWeight: '600',
+                                                }}
+                                            >
+                                                {translate(
+                                                    'week.machineCount',
+                                                    {
+                                                        count: selectedPlan.machineCount,
+                                                        pluralSuffix:
+                                                            selectedPlan.machineCount !==
+                                                            1
+                                                                ? 's'
+                                                                : '',
+                                                    },
+                                                )}
+                                            </Text>
+                                        </View>
+                                    </View>
+
+                                    <Text
+                                        numberOfLines={2}
+                                        style={{
+                                            color: t.textMuted,
+                                            fontSize: 13,
+                                            lineHeight: 19,
+                                        }}
+                                    >
+                                        {selectedPlan.machineNames.length > 0
+                                            ? selectedPlan.machineNames.join(
+                                                  ', ',
+                                              )
+                                            : translate('day.emptyMachines')}
+                                    </Text>
+                                </View>
+
+                                <View
+                                    style={{
+                                        flexDirection: 'row',
+                                        gap: 10,
+                                        marginTop: 2,
+                                    }}
+                                >
+                                    {selectedPlan.machineCount > 0 ? (
+                                        <TouchableOpacity
+                                            activeOpacity={0.82}
+                                            onPress={() =>
+                                                navigation.navigate('Workout', {
+                                                    workoutId:
+                                                        selectedPlan.dayIndex,
+                                                })
+                                            }
+                                            style={{
+                                                flex: 1.5,
+                                                backgroundColor: t.accent,
+                                                borderRadius: 10,
+                                                paddingVertical: 12,
+                                                flexDirection: 'row',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                gap: 7,
+                                            }}
+                                        >
+                                            <Ionicons
+                                                name='play'
+                                                size={16}
+                                                color={t.btnColor}
+                                            />
+                                            <Text
+                                                style={{
+                                                    color: t.btnColor,
+                                                    fontSize: 15,
+                                                    fontWeight: '700',
+                                                }}
+                                            >
+                                                {translate(
+                                                    'common.actions.startWorkout',
+                                                )}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    ) : null}
+
+                                    <TouchableOpacity
+                                        activeOpacity={0.78}
+                                        onPress={() =>
+                                            navigation.navigate('Day', {
+                                                workoutId:
+                                                    selectedPlan.dayIndex,
+                                            })
+                                        }
+                                        style={{
+                                            flex: 1,
+                                            backgroundColor: t.surface,
+                                            borderRadius: 10,
+                                            paddingVertical: 12,
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderWidth: 1,
+                                            borderColor: t.border,
+                                        }}
+                                    >
+                                        <Text
+                                            style={{
+                                                color: t.textPrimary,
+                                                fontSize: 14,
+                                                fontWeight: '600',
+                                            }}
+                                        >
+                                            {translate(
+                                                'home.nextWorkout.detailsCta',
+                                            )}
+                                        </Text>
+                                    </TouchableOpacity>
+                                </View>
+                            </>
+                        ) : (
+                            <View style={{ gap: 12 }}>
+                                <Text
+                                    style={{
+                                        color: t.textMuted,
+                                        fontSize: 13,
+                                        lineHeight: 19,
+                                    }}
+                                >
+                                    {translate('home.featured.emptyPanel')}
+                                </Text>
+                                <TouchableOpacity
+                                    activeOpacity={0.82}
+                                    onPress={() => navigation.navigate('Week')}
+                                    style={{
+                                        backgroundColor: t.accent,
+                                        borderRadius: 10,
+                                        paddingVertical: 12,
+                                        alignItems: 'center',
+                                    }}
+                                >
+                                    <Text
+                                        style={{
+                                            color: t.btnColor,
+                                            fontSize: 15,
+                                            fontWeight: '700',
+                                        }}
+                                    >
+                                        {translate('home.nextWorkout.emptyCta')}
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
+                        )}
+                    </View>
                 </AnimatedCard>
 
-                <AnimatedCard index={2}>
-                    <HomeStatsSection summary={summary} variant='secondary' />
-                </AnimatedCard>
+                {selectedPlan && selectedPlan.machineProgress.length > 0 ? (
+                    <AnimatedCard index={2}>
+                        <View style={{ gap: 8 }}>
+                            <View style={{ paddingHorizontal: 2 }}>
+                                <Text
+                                    style={{
+                                        color: t.textPrimary,
+                                        fontSize: 17,
+                                        fontWeight: '700',
+                                    }}
+                                >
+                                    {translate('home.progress.title')}
+                                </Text>
+                                <Text
+                                    style={{
+                                        color: t.textMuted,
+                                        fontSize: 12,
+                                        marginTop: 2,
+                                    }}
+                                >
+                                    {translate('home.progress.tapHint')}
+                                </Text>
+                            </View>
 
-                <AnimatedCard index={3}>
-                    <HomeFeaturedPlanSection
-                        summary={summary}
-                        progressCardWidth={progressCardWidth}
-                    />
-                </AnimatedCard>
-
-                <AnimatedCard index={4}>
-                    <HomeRhythmSection summary={summary} />
-                </AnimatedCard>
+                            <View
+                                style={{
+                                    backgroundColor: t.card,
+                                    borderRadius: 14,
+                                    borderWidth: 1,
+                                    borderColor: t.border,
+                                    overflow: 'hidden',
+                                }}
+                            >
+                                {selectedPlan.machineProgress.map(
+                                    (item, idx) => (
+                                        <HomeExerciseProgressRow
+                                            key={item.machineId}
+                                            item={item}
+                                            isLast={
+                                                idx ===
+                                                selectedPlan.machineProgress
+                                                    .length -
+                                                    1
+                                            }
+                                            onPress={() =>
+                                                navigation.navigate(
+                                                    'MachineDetail',
+                                                    {
+                                                        machineId:
+                                                            item.machineId,
+                                                    },
+                                                )
+                                            }
+                                        />
+                                    ),
+                                )}
+                            </View>
+                        </View>
+                    </AnimatedCard>
+                ) : null}
             </ScrollView>
 
             <ResumeWorkoutModal

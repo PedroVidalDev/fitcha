@@ -13,6 +13,8 @@ import { WorkoutDurationCard } from '../WorkoutDurationCard'
 
 export type WorkoutExerciseCardProps = {
     item: WorkoutExerciseItem
+    position: number
+    total: number
     onChangeField: (
         machineId: string,
         field: WorkoutSetKey,
@@ -22,16 +24,20 @@ export type WorkoutExerciseCardProps = {
     onToggleConfirm: (machineId: string, field: WorkoutSetKey) => void
     onFillPrevious: (machineId: string, field: WorkoutSetKey) => void
     onDurationAction: (machineId: string) => void
+    onOpenTutorial: (machineName: string) => void
     onOpenMenu: (item: WorkoutExerciseItem) => void
 }
 
 export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
     const {
         item,
+        position,
+        total,
         onChangeField,
         onToggleConfirm,
         onFillPrevious,
         onDurationAction,
+        onOpenTutorial,
         onOpenMenu,
     } = props
     const { machine, seriesFields, durationConfig } = item
@@ -42,68 +48,134 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
         <View
             style={{
                 backgroundColor: t.card,
-                paddingTop: 16,
-                paddingBottom: 14,
-                borderBottomWidth: 1,
-                borderBottomColor: t.border,
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: t.border,
+                overflow: 'hidden',
             }}
         >
-            <View
-                style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    paddingHorizontal: 16,
-                    marginBottom: 12,
-                    gap: 12,
-                }}
-            >
-                {machine.photo ? (
+            {machine.photo ? (
+                <View
+                    style={{
+                        borderBottomWidth: 1,
+                        borderBottomColor: t.border,
+                    }}
+                >
                     <MachineImage
                         uri={machine.photo}
+                        priority='high'
                         style={{
-                            width: 40,
-                            height: 40,
-                            borderRadius: 20,
-                            borderWidth: 1,
-                            borderColor: t.border,
+                            width: '100%',
+                            height: 148,
                         }}
                     />
-                ) : (
+                </View>
+            ) : null}
+
+            <View
+                style={{
+                    paddingHorizontal: 16,
+                    paddingTop: 16,
+                    paddingBottom: 14,
+                    borderBottomWidth: 1,
+                    borderBottomColor: t.border,
+                }}
+            >
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        alignItems: 'flex-start',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                    }}
+                >
                     <View
                         style={{
-                            width: 40,
-                            height: 40,
-                            borderRadius: 20,
-                            backgroundColor: t.accentSoft,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 12,
+                            flex: 1,
+                        }}
+                    >
+                        {!machine.photo ? (
+                            <View
+                                style={{
+                                    width: 44,
+                                    height: 44,
+                                    borderRadius: 12,
+                                    backgroundColor: t.accentSoft,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <Ionicons
+                                    name='barbell-outline'
+                                    size={22}
+                                    color={t.accent}
+                                />
+                            </View>
+                        ) : null}
+
+                        <View style={{ flex: 1 }}>
+                            <Text
+                                style={{
+                                    color: t.textMuted,
+                                    fontSize: 12,
+                                    fontWeight: '600',
+                                }}
+                            >
+                                {translate('workout.exerciseProgress', {
+                                    current: position,
+                                    total,
+                                })}
+                            </Text>
+                            <Text
+                                style={{
+                                    color: t.textPrimary,
+                                    fontSize: 19,
+                                    fontWeight: '700',
+                                    marginTop: 2,
+                                }}
+                            >
+                                {machine.name}
+                            </Text>
+                        </View>
+                    </View>
+
+                    <TouchableOpacity
+                        onPress={() => onOpenMenu(item)}
+                        hitSlop={8}
+                        style={{
+                            width: 34,
+                            height: 34,
+                            borderRadius: 9,
+                            backgroundColor: t.surface,
                             alignItems: 'center',
                             justifyContent: 'center',
                         }}
                     >
                         <Ionicons
-                            name='barbell-outline'
+                            name='ellipsis-horizontal'
                             size={19}
-                            color={t.accent}
+                            color={t.textPrimary}
                         />
-                    </View>
-                )}
+                    </TouchableOpacity>
+                </View>
 
-                <View style={{ flex: 1 }}>
-                    <Text
-                        numberOfLines={1}
-                        style={{
-                            color: t.accent,
-                            fontSize: 16,
-                            fontWeight: '700',
-                        }}
-                    >
-                        {machine.name}
-                    </Text>
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginTop: 12,
+                        gap: 10,
+                    }}
+                >
                     <View
                         style={{
                             flexDirection: 'row',
                             alignItems: 'center',
                             gap: 8,
-                            marginTop: 3,
                         }}
                     >
                         <CategoryBadge categoryKey={machine.categoryKey} />
@@ -112,52 +184,76 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                                 style={{
                                     flexDirection: 'row',
                                     alignItems: 'center',
-                                    gap: 3,
+                                    gap: 4,
+                                    backgroundColor: t.successBg,
+                                    paddingHorizontal: 8,
+                                    paddingVertical: 3,
+                                    borderRadius: 6,
                                 }}
                             >
                                 <Ionicons
                                     name='checkmark-circle'
-                                    size={14}
+                                    size={13}
                                     color={t.success}
                                 />
+                                <Text
+                                    style={{
+                                        color: t.success,
+                                        fontSize: 11,
+                                        fontWeight: '700',
+                                    }}
+                                >
+                                    {translate('workout.series.confirmedState')}
+                                </Text>
                             </View>
                         ) : null}
                     </View>
-                </View>
 
-                <TouchableOpacity
-                    onPress={() => onOpenMenu(item)}
-                    hitSlop={8}
-                    style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 8,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
-                >
-                    <Ionicons
-                        name='ellipsis-vertical'
-                        size={19}
-                        color={t.textMuted}
-                    />
-                </TouchableOpacity>
+                    <TouchableOpacity
+                        activeOpacity={0.75}
+                        onPress={() => onOpenTutorial(machine.name)}
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 5,
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: 8,
+                            backgroundColor: t.surface,
+                        }}
+                    >
+                        <Ionicons
+                            name='logo-youtube'
+                            size={15}
+                            color='#FF0033'
+                        />
+                        <Text
+                            style={{
+                                color: t.textPrimary,
+                                fontSize: 12,
+                                fontWeight: '600',
+                            }}
+                        >
+                            {translate('workout.tutorial.cta')}
+                        </Text>
+                    </TouchableOpacity>
+                </View>
             </View>
 
             {machine.trackingType === 'duration' && durationConfig ? (
-                <View style={{ paddingHorizontal: 16 }}>
+                <View style={{ padding: 16 }}>
                     <WorkoutDurationCard
                         config={durationConfig}
                         onAction={() => onDurationAction(machine.id)}
                     />
                 </View>
             ) : (
-                <View>
+                <View style={{ paddingTop: 10, paddingBottom: 10 }}>
                     <View
                         style={{
                             flexDirection: 'row',
                             alignItems: 'center',
-                            paddingHorizontal: 16,
+                            paddingHorizontal: 14,
                             paddingVertical: 6,
                         }}
                     >
@@ -227,8 +323,8 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                             style={{
                                 flexDirection: 'row',
                                 alignItems: 'center',
-                                paddingHorizontal: 16,
-                                paddingVertical: 6,
+                                paddingHorizontal: 14,
+                                paddingVertical: 8,
                                 backgroundColor: field.isConfirmed
                                     ? t.successBg
                                     : field.index % 2 === 0
@@ -243,7 +339,7 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                                     width: 38,
                                     textAlign: 'center',
                                     color: t.textPrimary,
-                                    fontSize: 14,
+                                    fontSize: 15,
                                     fontWeight: '700',
                                 }}
                             >
@@ -302,7 +398,7 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                                             )
                                         }
                                         style={{
-                                            height: 34,
+                                            height: 36,
                                             borderRadius: 8,
                                             backgroundColor: field.isConfirmed
                                                 ? 'transparent'
@@ -337,7 +433,7 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                                         )
                                     }
                                     style={{
-                                        height: 34,
+                                        height: 36,
                                         borderRadius: 8,
                                         backgroundColor: field.isConfirmed
                                             ? 'transparent'
@@ -366,9 +462,9 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                                         onToggleConfirm(machine.id, field.key)
                                     }
                                     style={{
-                                        width: 30,
-                                        height: 28,
-                                        borderRadius: 7,
+                                        width: 32,
+                                        height: 30,
+                                        borderRadius: 8,
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         backgroundColor: field.isConfirmed
@@ -383,7 +479,7 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                                 >
                                     <Ionicons
                                         name='checkmark'
-                                        size={17}
+                                        size={18}
                                         color={
                                             field.isConfirmed
                                                 ? '#FFFFFF'

@@ -466,6 +466,13 @@ export const ptBR = {
     'home.nextPlanned.today': 'Em foco - {count} máquina{pluralSuffix}',
     'home.nextPlanned.tomorrow': 'Próximo - {count} máquina{pluralSuffix}',
     'home.nextPlanned.other': '{day} - {count} máquina{pluralSuffix}',
+    'home.activity.title': 'Sua semana',
+    'home.nextWorkout.kicker': 'Treino em destaque',
+    'home.nextWorkout.detailsCta': 'Detalhes',
+    'home.nextWorkout.emptyCta': 'Criar primeiro treino',
+    'home.progress.title': 'Evolução no treino',
+    'home.progress.tapHint':
+        'Toque em um exercício para ver gráficos e recordes.',
     'aiWizard.badge': 'treino com IA',
     'aiWizard.step.body': 'Seus dados físicos',
     'aiWizard.step.days': 'Quais dias você vai treinar?',
@@ -613,6 +620,7 @@ export const ptBR = {
     'workout.rest.skip': 'Pular',
     'workout.rest.label': 'Descanso',
     'workout.exerciseMenu.title': 'Opções do exercício',
+    'workout.exerciseProgress': 'Exercício {current} de {total}',
     'services.aiWorkout.generateError':
         'Não foi possível gerar o treino automaticamente',
     'services.workouts.loadError': 'Não foi possível carregar os treinos',
