@@ -520,6 +520,65 @@ export default function MachineDetailScreen() {
                                 </Text>
                             </View>
 
+                            <TouchableOpacity
+                                activeOpacity={0.8}
+                                onPress={() => void handleOpenTutorial()}
+                                style={{
+                                    backgroundColor: t.card,
+                                    borderRadius: 14,
+                                    padding: 16,
+                                    borderWidth: 1,
+                                    borderColor: t.border,
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: 14,
+                                }}
+                            >
+                                <View
+                                    style={{
+                                        width: 44,
+                                        height: 44,
+                                        borderRadius: 12,
+                                        backgroundColor: '#FF003318',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    <Ionicons
+                                        name='logo-youtube'
+                                        size={24}
+                                        color='#FF0033'
+                                    />
+                                </View>
+                                <View style={{ flex: 1 }}>
+                                    <Text
+                                        style={{
+                                            color: t.textPrimary,
+                                            fontSize: 15,
+                                            fontWeight: '700',
+                                        }}
+                                    >
+                                        {translate('detail.howTo.watchVideo')}
+                                    </Text>
+                                    <Text
+                                        style={{
+                                            color: t.textMuted,
+                                            fontSize: 12,
+                                            marginTop: 2,
+                                        }}
+                                    >
+                                        {translate(
+                                            'detail.howTo.watchVideoSubtitle',
+                                        )}
+                                    </Text>
+                                </View>
+                                <Ionicons
+                                    name='open-outline'
+                                    size={18}
+                                    color={t.textDim}
+                                />
+                            </TouchableOpacity>
+
                             {machine.instructions &&
                             machine.instructions.length > 0 ? (
                                 <View
@@ -586,65 +645,6 @@ export default function MachineDetailScreen() {
                                     ))}
                                 </View>
                             ) : null}
-
-                            <TouchableOpacity
-                                activeOpacity={0.8}
-                                onPress={() => void handleOpenTutorial()}
-                                style={{
-                                    backgroundColor: t.card,
-                                    borderRadius: 14,
-                                    padding: 16,
-                                    borderWidth: 1,
-                                    borderColor: t.border,
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    gap: 14,
-                                }}
-                            >
-                                <View
-                                    style={{
-                                        width: 44,
-                                        height: 44,
-                                        borderRadius: 12,
-                                        backgroundColor: '#FF003318',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                    }}
-                                >
-                                    <Ionicons
-                                        name='logo-youtube'
-                                        size={24}
-                                        color='#FF0033'
-                                    />
-                                </View>
-                                <View style={{ flex: 1 }}>
-                                    <Text
-                                        style={{
-                                            color: t.textPrimary,
-                                            fontSize: 15,
-                                            fontWeight: '700',
-                                        }}
-                                    >
-                                        {translate('detail.howTo.watchVideo')}
-                                    </Text>
-                                    <Text
-                                        style={{
-                                            color: t.textMuted,
-                                            fontSize: 12,
-                                            marginTop: 2,
-                                        }}
-                                    >
-                                        {translate(
-                                            'detail.howTo.watchVideoSubtitle',
-                                        )}
-                                    </Text>
-                                </View>
-                                <Ionicons
-                                    name='open-outline'
-                                    size={18}
-                                    color={t.textDim}
-                                />
-                            </TouchableOpacity>
                         </View>
                     ) : null}
                 </ScrollView>
