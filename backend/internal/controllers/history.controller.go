@@ -36,6 +36,37 @@ func (c *HistoryController) List(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, dtos.FromHistoryEntryModels(entries))
 }
 
+func (c *HistoryController) Summary(ctx *gin.Context) {
+	userID, err := getAuthenticatedUserID(ctx)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusUnauthorized, err)
+		return
+	}
+
+	summary, err := c.service.GetSummaryByUserID(userID)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
+	byMachine := make(map[string]dtos.MachineHistorySummaryResponseType, len(summary.ByMachine))
+	for machineID, item := range summary.ByMachine {
+		byMachine[machineID] = dtos.FromMachineHistorySummary(
+			item.Latest,
+			item.Previous,
+			item.First,
+			item.Record,
+			item.SessionCount,
+			item.Recent,
+		)
+	}
+
+	ctx.JSON(http.StatusOK, dtos.HistorySummaryResponseType{
+		WorkoutDates: summary.WorkoutDates,
+		ByMachine:    byMachine,
+	})
+}
+
 func (c *HistoryController) ListByMachine(ctx *gin.Context) {
 	userID, err := getAuthenticatedUserID(ctx)
 	if err != nil {
@@ -52,6 +83,7 @@ func (c *HistoryController) ListByMachine(ctx *gin.Context) {
 	entries, total, err := c.service.ListByMachine(
 		userID,
 		ctx.Param("machineId"),
+		ctx.Query("period"),
 		page,
 		limit,
 	)
