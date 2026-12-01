@@ -396,23 +396,24 @@ export default function MachineDetailScreen() {
                 >
                     {activeTab === 'summary' ? (
                         <>
-                            <MachinePhotoCard
-                                photo={displayPhoto}
-                                imageCount={galleryImages.length}
-                                machineName={machine.name}
-                                onPress={
-                                    galleryImages.length > 0
-                                        ? () => setIsImageGalleryVisible(true)
-                                        : isCatalogPreview
-                                          ? () => {}
-                                          : openPhotoActionsModal
-                                }
-                                onEditPhoto={
-                                    isCatalogPreview
-                                        ? undefined
-                                        : openPhotoActionsModal
-                                }
-                            />
+                            {!isCatalogPreview || displayPhoto ? (
+                                <MachinePhotoCard
+                                    photo={displayPhoto}
+                                    imageCount={galleryImages.length}
+                                    machineName={machine.name}
+                                    onPress={
+                                        galleryImages.length > 0
+                                            ? () =>
+                                                  setIsImageGalleryVisible(true)
+                                            : openPhotoActionsModal
+                                    }
+                                    onEditPhoto={
+                                        isCatalogPreview
+                                            ? undefined
+                                            : openPhotoActionsModal
+                                    }
+                                />
+                            ) : null}
 
                             <Text
                                 style={{
@@ -467,23 +468,24 @@ export default function MachineDetailScreen() {
 
                     {activeTab === 'howto' ? (
                         <View style={{ gap: 14 }}>
-                            <MachinePhotoCard
-                                photo={displayPhoto}
-                                imageCount={galleryImages.length}
-                                machineName={machine.name}
-                                onPress={
-                                    galleryImages.length > 0
-                                        ? () => setIsImageGalleryVisible(true)
-                                        : isCatalogPreview
-                                          ? () => {}
-                                          : openPhotoActionsModal
-                                }
-                                onEditPhoto={
-                                    isCatalogPreview
-                                        ? undefined
-                                        : openPhotoActionsModal
-                                }
-                            />
+                            {!isCatalogPreview || displayPhoto ? (
+                                <MachinePhotoCard
+                                    photo={displayPhoto}
+                                    imageCount={galleryImages.length}
+                                    machineName={machine.name}
+                                    onPress={
+                                        galleryImages.length > 0
+                                            ? () =>
+                                                  setIsImageGalleryVisible(true)
+                                            : openPhotoActionsModal
+                                    }
+                                    onEditPhoto={
+                                        isCatalogPreview
+                                            ? undefined
+                                            : openPhotoActionsModal
+                                    }
+                                />
+                            ) : null}
 
                             <View
                                 style={{
