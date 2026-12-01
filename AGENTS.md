@@ -21,6 +21,7 @@ Este arquivo define os padrões arquiteturais, de organização de código e de 
    - Backend: `cd backend && go test ./...` e `go build ./...`
    - Frontend: `cd frontend && npx tsc --noEmit` e `npm run lint`
 5. **Fluxo de Git:** organize commits pequenos e claros por responsabilidade. Prepare o commit localmente, mas **não execute `git push`** sem validação explícita do usuário (a menos que solicitado).
+6. **Filtros, buscas e paginação no Backend:** filtros, ordenações, buscas e paginação sobre coleções que crescem com o tempo ou são paginadas (ex.: histórico, catálogo, listagens de máquinas) devem ser executados **no backend (SQL/PostgreSQL)** — nunca simulados em memória sobre páginas parciais no frontend. No frontend, aplique `debounce` em campos de busca e descarte respostas fora de ordem (`requestIdRef`). Filtragem/transformação local no frontend só é aceitável para conjuntos pequenos, fechados e já 100% carregados na tela (ex.: exercícios do treino ativo) ou alternância puramente visual sobre um recorte já filtrado pelo backend (ex.: métrica exibida no gráfico).
 
 ---
 
