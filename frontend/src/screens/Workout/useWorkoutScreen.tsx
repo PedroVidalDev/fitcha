@@ -2,6 +2,10 @@ import { AddMachineOption } from '@/src/components/AddMachineModal/types'
 import { HistorySet } from '@/src/dtos/HistoryEntry'
 import { useWorkoutMachines } from '@/src/hooks/useWorkoutMachines'
 import { getMachineHistoryRecord } from '@/src/services/history'
+import {
+    DEFAULT_REST_INTERVAL_SECONDS,
+    getRestIntervalSeconds,
+} from '@/src/services/restTimerSettings'
 import { getCachedWorkoutData } from '@/src/services/workoutData'
 import { getHistoryEntryPrimaryMetric } from '@/src/utils/workoutRecords'
 import { useFocusEffect } from '@react-navigation/native'
@@ -39,8 +43,6 @@ import {
     type WorkoutSetKey,
     WORKOUT_SET_KEYS,
 } from './types'
-
-const DEFAULT_REST_TARGET_SECONDS = 90
 
 type MachineHistorySnapshot = {
     lastWeight: number | null
@@ -159,9 +161,12 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     const [removedMachineIds, setRemovedMachineIds] = useState<string[]>([])
     const [startedAt, setStartedAt] = useState(() => Date.now())
     const [elapsed, setElapsed] = useState(0)
+    const [defaultRestSeconds, setDefaultRestSeconds] = useState(
+        DEFAULT_REST_INTERVAL_SECONDS,
+    )
     const [restStartedAt, setRestStartedAt] = useState<number | null>(null)
     const [restTargetSeconds, setRestTargetSeconds] = useState(
-        DEFAULT_REST_TARGET_SECONDS,
+        DEFAULT_REST_INTERVAL_SECONDS,
     )
     const [restElapsed, setRestElapsed] = useState(0)
     const [modal, setModal] = useState<WorkoutModalConfig | null>(null)
@@ -279,10 +284,10 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     }
 
     const startRestTimer = useCallback(() => {
-        setRestTargetSeconds(DEFAULT_REST_TARGET_SECONDS)
+        setRestTargetSeconds(defaultRestSeconds)
         setRestStartedAt(Date.now())
         setRestElapsed(0)
-    }, [])
+    }, [defaultRestSeconds])
 
     const skipRestTimer = useCallback(() => {
         setRestStartedAt(null)
@@ -944,6 +949,18 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
         return () => clearInterval(interval)
     }, [restStartedAt, startedAt])
+
+    useEffect(() => {
+        let isMounted = true
+        void getRestIntervalSeconds().then((seconds) => {
+            if (!isMounted) return
+            setDefaultRestSeconds(seconds)
+            setRestTargetSeconds(seconds)
+        })
+        return () => {
+            isMounted = false
+        }
+    }, [])
 
     useFocusEffect(
         useCallback(() => {

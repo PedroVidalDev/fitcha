@@ -1,7 +1,6 @@
 import { useFocusEffect } from '@react-navigation/native'
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import {
     Alert,
     KeyboardAvoidingView,
@@ -15,12 +14,19 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useI18n } from '../../contexts/I18nContext'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useCreditCheckout } from '../../hooks/useCreditCheckout'
+import {
+    DEFAULT_REST_INTERVAL_SECONDS,
+    clampRestIntervalSeconds,
+    getRestIntervalSeconds,
+    saveRestIntervalSeconds,
+} from '../../services/restTimerSettings'
 import { ProfileCreditsModal } from './components/ProfileCreditsModal'
 import { ProfileCreditsSection } from './components/ProfileCreditsSection'
 import { ProfileCard } from './components/ProfileCard'
 import { ProfileHeaderCard } from './components/ProfileHeaderCard'
 import { ProfileLanguageSection } from './components/ProfileLanguageSection'
 import { ProfilePasswordSection } from './components/ProfilePasswordSection'
+import { ProfileRestIntervalSection } from './components/ProfileRestIntervalSection'
 import { ProfileSectionHeading } from './components/ProfileSectionHeading'
 import { formatDate } from './helpers'
 import { useProfileForm } from './hooks/useProfileForm'
@@ -62,11 +68,22 @@ export default function ProfileScreen(props: ProfileScreenProps) {
         autoLoad: true,
     })
 
+    const [restIntervalSeconds, setRestIntervalSeconds] = useState(
+        DEFAULT_REST_INTERVAL_SECONDS,
+    )
+
     useFocusEffect(
         useCallback(() => {
             void reloadSummary()
+            void getRestIntervalSeconds().then(setRestIntervalSeconds)
         }, [reloadSummary]),
     )
+
+    const handleChangeRestInterval = useCallback((nextSeconds: number) => {
+        const clamped = clampRestIntervalSeconds(nextSeconds)
+        setRestIntervalSeconds(clamped)
+        void saveRestIntervalSeconds(clamped)
+    }, [])
 
     const handleSaveProfile = useCallback(async () => {
         const saved = await handleSubmit()
@@ -84,18 +101,23 @@ export default function ProfileScreen(props: ProfileScreenProps) {
     const hasPendingPayment = payment?.status === 'pending'
 
     return (
-        <LinearGradient colors={theme.gradientHero} style={{ flex: 1 }}>
+        <View style={{ flex: 1, backgroundColor: theme.bg }}>
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 style={{ flex: 1 }}
             >
                 <ScrollView
-                    contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+                    contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps='handled'
                 >
-                    <View style={{ gap: 18 }}>
+                    <View style={{ gap: 16 }}>
                         <ProfileHeaderCard name={user.name} />
+
+                        <ProfileRestIntervalSection
+                            seconds={restIntervalSeconds}
+                            onChangeSeconds={handleChangeRestInterval}
+                        />
 
                         <ProfileLanguageSection
                             locale={locale}
@@ -234,6 +256,6 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                 onGenerateCheckout={() => void generateCheckout()}
                 onRefreshStatus={() => void refreshStatus()}
             />
-        </LinearGradient>
+        </View>
     )
 }

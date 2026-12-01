@@ -125,6 +125,9 @@ export const enUS: TranslationDictionary = {
     'profile.theme.description': 'Choose how the app should be displayed.',
     'profile.theme.dark': 'Dark theme',
     'profile.theme.light': 'Light theme',
+    'profile.restInterval.title': 'Rest interval',
+    'profile.restInterval.description':
+        'Set the default rest timer duration between sets during workouts.',
     'profile.logout': 'Log out',
     'profile.language.description':
         'Choose the default language saved on this device. Already migrated screens update immediately.',

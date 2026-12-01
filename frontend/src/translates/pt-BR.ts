@@ -123,6 +123,9 @@ export const ptBR = {
     'profile.theme.description': 'Escolha como o app deve ser exibido.',
     'profile.theme.dark': 'Tema escuro',
     'profile.theme.light': 'Tema claro',
+    'profile.restInterval.title': 'Intervalo de descanso',
+    'profile.restInterval.description':
+        'Defina o tempo padrão do cronômetro entre séries durante o treino.',
     'profile.logout': 'Sair da conta',
     'profile.language.description':
         'Escolha o idioma padrão salvo neste dispositivo. As telas já migradas mudam na hora.',

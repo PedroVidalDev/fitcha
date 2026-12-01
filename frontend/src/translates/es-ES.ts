@@ -126,6 +126,9 @@ export const esES: TranslationDictionary = {
     'profile.theme.description': 'Elige cómo se debe mostrar la aplicación.',
     'profile.theme.dark': 'Tema oscuro',
     'profile.theme.light': 'Tema claro',
+    'profile.restInterval.title': 'Intervalo de descanso',
+    'profile.restInterval.description':
+        'Define el tiempo predeterminado del temporizador entre series durante el entrenamiento.',
     'profile.logout': 'Cerrar sesión',
     'profile.language.description':
         'Elige el idioma predeterminado guardado en este dispositivo. Las pantallas ya migradas cambian al instante.',
