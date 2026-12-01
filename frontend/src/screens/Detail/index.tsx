@@ -44,10 +44,11 @@ export default function MachineDetailScreen() {
 
     const route = useRoute<Route>()
     const navigation = useNavigation<Navigation>()
-    const { machineId } = route.params
+    const { machineId, catalogMachine } = route.params
 
     const {
         machine,
+        isCatalogPreview,
         history,
         statsHistory,
         historyPage,
@@ -59,7 +60,7 @@ export default function MachineDetailScreen() {
         removePhoto,
         deleteHistoryEntry,
         transferHistory,
-    } = useMachineDetail(machineId)
+    } = useMachineDetail(machineId, catalogMachine)
     const photo = machine?.photo
     const galleryImages = resolveMachineImages(machine?.photo, machine?.images)
     const displayPhoto = galleryImages[0] ?? photo
@@ -219,37 +220,42 @@ export default function MachineDetailScreen() {
     useLayoutEffect(() => {
         navigation.setOptions({
             ...(machine?.name ? { title: machine.name } : {}),
-            headerRight: () => (
-                <TouchableOpacity
-                    disabled={history.length === 0 || isTransferring}
-                    accessibilityRole='button'
-                    accessibilityLabel={translate(
-                        'detail.transfer.headerAccessibilityLabel',
-                    )}
-                    onPress={handleOpenTransfer}
-                    style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 10,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: t.surface,
-                        marginRight: Platform.OS === 'web' ? 16 : 4,
-                        opacity:
-                            history.length === 0 || isTransferring ? 0.4 : 1,
-                    }}
-                >
-                    <Ionicons
-                        name='swap-horizontal-outline'
-                        size={19}
-                        color={t.textPrimary}
-                    />
-                </TouchableOpacity>
-            ),
+            headerRight: isCatalogPreview
+                ? undefined
+                : () => (
+                      <TouchableOpacity
+                          disabled={history.length === 0 || isTransferring}
+                          accessibilityRole='button'
+                          accessibilityLabel={translate(
+                              'detail.transfer.headerAccessibilityLabel',
+                          )}
+                          onPress={handleOpenTransfer}
+                          style={{
+                              width: 34,
+                              height: 34,
+                              borderRadius: 10,
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              backgroundColor: t.surface,
+                              marginRight: Platform.OS === 'web' ? 16 : 4,
+                              opacity:
+                                  history.length === 0 || isTransferring
+                                      ? 0.4
+                                      : 1,
+                          }}
+                      >
+                          <Ionicons
+                              name='swap-horizontal-outline'
+                              size={19}
+                              color={t.textPrimary}
+                          />
+                      </TouchableOpacity>
+                  ),
         })
     }, [
         handleOpenTransfer,
         history.length,
+        isCatalogPreview,
         isTransferring,
         machine?.name,
         navigation,
@@ -397,9 +403,15 @@ export default function MachineDetailScreen() {
                                 onPress={
                                     galleryImages.length > 0
                                         ? () => setIsImageGalleryVisible(true)
+                                        : isCatalogPreview
+                                          ? () => {}
+                                          : openPhotoActionsModal
+                                }
+                                onEditPhoto={
+                                    isCatalogPreview
+                                        ? undefined
                                         : openPhotoActionsModal
                                 }
-                                onEditPhoto={openPhotoActionsModal}
                             />
 
                             <Text
@@ -462,9 +474,15 @@ export default function MachineDetailScreen() {
                                 onPress={
                                     galleryImages.length > 0
                                         ? () => setIsImageGalleryVisible(true)
+                                        : isCatalogPreview
+                                          ? () => {}
+                                          : openPhotoActionsModal
+                                }
+                                onEditPhoto={
+                                    isCatalogPreview
+                                        ? undefined
                                         : openPhotoActionsModal
                                 }
-                                onEditPhoto={openPhotoActionsModal}
                             />
 
                             <View

@@ -250,12 +250,18 @@ export default function CustomMachinesScreen() {
                         {machines.map((machine) => (
                             <TouchableOpacity
                                 key={machine.id}
-                                activeOpacity={isCustomSource ? 0.8 : 1}
-                                disabled={!isCustomSource}
+                                activeOpacity={0.8}
                                 onPress={() =>
-                                    navigation.navigate('MachineDetail', {
-                                        machineId: machine.id,
-                                    })
+                                    navigation.navigate(
+                                        'MachineDetail',
+                                        isCustomSource
+                                            ? { machineId: machine.id }
+                                            : {
+                                                  machineId: machine.id,
+                                                  catalogMachine:
+                                                      machine as CatalogMachine,
+                                              },
+                                    )
                                 }
                                 style={{
                                     flexDirection: 'row',
@@ -335,17 +341,18 @@ export default function CustomMachinesScreen() {
                                     )}
                                 </View>
 
-                                {isCustomSource && (
+                                {isCustomSource ? (
                                     <View style={{ flexDirection: 'row' }}>
                                         <TouchableOpacity
                                             accessibilityLabel={translate(
                                                 'customMachines.editAccessibility',
                                             )}
-                                            onPress={() =>
+                                            onPress={(event) => {
+                                                event.stopPropagation?.()
                                                 setFormMachine(
                                                     machine as Machine,
                                                 )
-                                            }
+                                            }}
                                             style={{ padding: 8 }}
                                         >
                                             <Ionicons
@@ -358,11 +365,12 @@ export default function CustomMachinesScreen() {
                                             accessibilityLabel={translate(
                                                 'customMachines.deleteAccessibility',
                                             )}
-                                            onPress={() =>
+                                            onPress={(event) => {
+                                                event.stopPropagation?.()
                                                 setDeleteTarget(
                                                     machine as Machine,
                                                 )
-                                            }
+                                            }}
                                             style={{ padding: 8 }}
                                         >
                                             <Ionicons
@@ -372,6 +380,12 @@ export default function CustomMachinesScreen() {
                                             />
                                         </TouchableOpacity>
                                     </View>
+                                ) : (
+                                    <Ionicons
+                                        name='chevron-forward'
+                                        size={18}
+                                        color={t.textDim}
+                                    />
                                 )}
                             </TouchableOpacity>
                         ))}
