@@ -238,6 +238,28 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                         </Text>
                     </TouchableOpacity>
                 </View>
+
+                {machine.description?.trim() ? (
+                    <View
+                        style={{
+                            marginTop: 12,
+                            backgroundColor: t.surface,
+                            borderRadius: 10,
+                            paddingHorizontal: 12,
+                            paddingVertical: 10,
+                        }}
+                    >
+                        <Text
+                            style={{
+                                color: t.textMuted,
+                                fontSize: 13,
+                                lineHeight: 19,
+                            }}
+                        >
+                            {machine.description.trim()}
+                        </Text>
+                    </View>
+                ) : null}
             </View>
 
             {machine.trackingType === 'duration' && durationConfig ? (
