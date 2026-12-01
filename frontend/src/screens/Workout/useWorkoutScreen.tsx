@@ -1,8 +1,12 @@
 import { AddMachineOption } from '@/src/components/AddMachineModal/types'
+import { HistorySet } from '@/src/dtos/HistoryEntry'
 import { useWorkoutMachines } from '@/src/hooks/useWorkoutMachines'
+import { getMachineHistoryRecord } from '@/src/services/history'
+import { getCachedWorkoutData } from '@/src/services/workoutData'
 import { getHistoryEntryPrimaryMetric } from '@/src/utils/workoutRecords'
 import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BackHandler } from 'react-native'
 import { useI18n } from '../../contexts/I18nContext'
 import {
     clearActiveWorkoutSession,
@@ -38,9 +42,60 @@ import {
 
 const DEFAULT_REST_TARGET_SECONDS = 90
 
+type MachineHistorySnapshot = {
+    lastWeight: number | null
+    lastSets: HistorySet[] | null
+    recordSets: HistorySet[] | null
+}
+
+function getMaxWeightFromSets(sets: HistorySet[] | null): number | null {
+    if (!sets || sets.length === 0) return null
+    const maxWeight = Math.max(...sets.map((set) => set.weight))
+    return maxWeight > 0 ? maxWeight : null
+}
+
+async function loadMachineHistorySnapshot(
+    selectedMachine: Pick<AddMachineOption, 'kind' | 'id'>,
+): Promise<MachineHistorySnapshot> {
+    try {
+        const data = await getCachedWorkoutData()
+        const matchedMachineId =
+            selectedMachine.kind === 'custom'
+                ? selectedMachine.id
+                : Object.values(data.machines).find(
+                      (machine) =>
+                          machine.catalogMachineId === selectedMachine.id,
+                  )?.id
+
+        if (!matchedMachineId) {
+            return { lastWeight: null, lastSets: null, recordSets: null }
+        }
+
+        const summary = data.historySummary.byMachine[matchedMachineId]
+        const lastSets = summary?.latest?.sets ?? null
+        let recordSets = summary?.record?.sets ?? null
+
+        if (!recordSets) {
+            const remoteRecord = await getMachineHistoryRecord(
+                matchedMachineId,
+            ).catch(() => null)
+            recordSets = remoteRecord?.sets ?? null
+        }
+
+        return {
+            lastWeight: getMaxWeightFromSets(lastSets ?? recordSets),
+            lastSets,
+            recordSets,
+        }
+    } catch {
+        return { lastWeight: null, lastSets: null, recordSets: null }
+    }
+}
+
 function createTemporaryMachine(
     selectedMachine: AddMachineOption,
     replacesMachineId?: string,
+    historySnapshot?: MachineHistorySnapshot,
 ): TemporaryWorkoutMachine {
     return {
         id:
@@ -59,9 +114,9 @@ function createTemporaryMachine(
         substitutionGroup: selectedMachine.substitutionGroup,
         trackingType: selectedMachine.trackingType,
         requiresWeight: selectedMachine.requiresWeight,
-        lastWeight: null,
-        lastSets: null,
-        recordSets: null,
+        lastWeight: historySnapshot?.lastWeight ?? null,
+        lastSets: historySnapshot?.lastSets ?? null,
+        recordSets: historySnapshot?.recordSets ?? null,
     }
 }
 
@@ -70,7 +125,7 @@ function formatPreviousSetLabel(
     index: number,
     kgUnit: string,
 ): string {
-    const sourceSet = machine.lastSets?.[index] ?? machine.recordSets?.[index]
+    const sourceSet = machine.recordSets?.[index] ?? machine.lastSets?.[index]
     if (!sourceSet) return '—'
 
     if (machine.requiresWeight) {
@@ -115,6 +170,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     const [isSessionReady, setIsSessionReady] = useState(!shouldResume)
     const celebratedMachineIdsRef = useRef(new Set<string>())
     const celebrationSequenceRef = useRef(0)
+    const allowExitRef = useRef(false)
 
     const sessionMachines = useMemo<WorkoutMachine[]>(() => {
         const replacements = new Map(
@@ -202,10 +258,15 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         action?.()
     }, [closeModal, modal])
 
-    const clearAndExitWorkout = useCallback(async () => {
-        await clearActiveWorkoutSession()
+    const exitWorkoutScreen = useCallback(() => {
+        allowExitRef.current = true
         navigation.goBack()
     }, [navigation])
+
+    const clearAndExitWorkout = useCallback(async () => {
+        await clearActiveWorkoutSession()
+        exitWorkoutScreen()
+    }, [exitWorkoutScreen])
 
     const isValidWeightValue = (value: string) => {
         const parsed = parseWeight(value)
@@ -298,8 +359,8 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
             const fieldIndex = WORKOUT_SET_KEYS.indexOf(field)
             const fallbackSet =
-                targetMachine.lastSets?.[fieldIndex] ??
-                targetMachine.recordSets?.[fieldIndex]
+                targetMachine.recordSets?.[fieldIndex] ??
+                targetMachine.lastSets?.[fieldIndex]
             const currentSet = machineDraft.sets[field]
 
             const resolvedWeight =
@@ -406,8 +467,8 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
             const fieldIndex = WORKOUT_SET_KEYS.indexOf(field)
             const sourceSet =
-                targetMachine.lastSets?.[fieldIndex] ??
-                targetMachine.recordSets?.[fieldIndex]
+                targetMachine.recordSets?.[fieldIndex] ??
+                targetMachine.lastSets?.[fieldIndex]
             if (!sourceSet) return
 
             setDrafts((prev) => {
@@ -494,6 +555,39 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         [drafts, sessionMachines],
     )
 
+    const hydrateTemporaryMachineHistory = useCallback(
+        (
+            temporaryMachineId: string,
+            selectedMachine: Pick<AddMachineOption, 'kind' | 'id'>,
+        ) => {
+            void loadMachineHistorySnapshot(selectedMachine).then(
+                (snapshot) => {
+                    if (
+                        snapshot.lastWeight === null &&
+                        snapshot.lastSets === null &&
+                        snapshot.recordSets === null
+                    ) {
+                        return
+                    }
+
+                    setTemporaryMachines((previous) =>
+                        previous.map((item) =>
+                            item.id === temporaryMachineId
+                                ? {
+                                      ...item,
+                                      lastWeight: snapshot.lastWeight,
+                                      lastSets: snapshot.lastSets,
+                                      recordSets: snapshot.recordSets,
+                                  }
+                                : item,
+                        ),
+                    )
+                },
+            )
+        },
+        [],
+    )
+
     const handleAddTemporaryMachine = useCallback(
         (selectedMachine: AddMachineOption) => {
             const alreadyInSession = sessionMachines.some((item) =>
@@ -506,8 +600,9 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             const temporaryMachine = createTemporaryMachine(selectedMachine)
             setTemporaryMachines((previous) => [...previous, temporaryMachine])
             setCurrentIdx(sessionMachines.length)
+            hydrateTemporaryMachineHistory(temporaryMachine.id, selectedMachine)
         },
-        [sessionMachines],
+        [hydrateTemporaryMachineHistory, sessionMachines],
     )
 
     const handleReplaceMachine = useCallback(
@@ -549,8 +644,10 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                     targetMachine.id,
                 ])
             }
+
+            hydrateTemporaryMachineHistory(temporaryMachine.id, selectedMachine)
         },
-        [drafts, sessionMachines],
+        [drafts, hydrateTemporaryMachineHistory, sessionMachines],
     )
 
     const removeMachineById = useCallback(
@@ -607,10 +704,10 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 confirmLabel: translate('common.actions.close'),
                 hideCancel: true,
                 confirmVariant: 'accent',
-                onConfirm: () => navigation.goBack(),
+                onConfirm: exitWorkoutScreen,
             })
         },
-        [elapsed, navigation, openModal, translate],
+        [elapsed, exitWorkoutScreen, openModal, translate],
     )
 
     const showEmptyWorkoutModal = useCallback(() => {
@@ -713,6 +810,30 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     }, [clearAndExitWorkout, openModal, translate])
 
     useEffect(() => {
+        const unsubscribe = navigation.addListener('beforeRemove', (event) => {
+            if (allowExitRef.current) return
+
+            event.preventDefault()
+            handleQuit()
+        })
+
+        const backSubscription = BackHandler.addEventListener(
+            'hardwareBackPress',
+            () => {
+                if (allowExitRef.current) return false
+
+                handleQuit()
+                return true
+            },
+        )
+
+        return () => {
+            unsubscribe()
+            backSubscription.remove()
+        }
+    }, [handleQuit, navigation])
+
+    useEffect(() => {
         let isCancelled = false
 
         const hydrateSession = async () => {
@@ -742,6 +863,14 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 setStartedAt(session.startedAt)
                 setRestStartedAt(session.restStartedAt)
                 setRestElapsed(0)
+
+                session.temporaryMachines.forEach((temp) => {
+                    if (temp.recordSets || temp.lastSets) return
+                    hydrateTemporaryMachineHistory(temp.id, {
+                        kind: temp.catalogMachineId ? 'catalog' : 'custom',
+                        id: temp.catalogMachineId ?? temp.id,
+                    })
+                })
             } else {
                 setCurrentIdx(0)
                 setDrafts({})
@@ -760,7 +889,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         return () => {
             isCancelled = true
         }
-    }, [shouldResume, workoutId])
+    }, [hydrateTemporaryMachineHistory, shouldResume, workoutId])
 
     useEffect(() => {
         if (!isSessionReady) return
@@ -832,7 +961,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 item.trackingType === 'sets'
                     ? WORKOUT_SET_KEYS.map((key, index) => {
                           const sourceSet =
-                              item.lastSets?.[index] ?? item.recordSets?.[index]
+                              item.recordSets?.[index] ?? item.lastSets?.[index]
                           const weightPlaceholder =
                               item.requiresWeight &&
                               sourceSet?.weight &&
