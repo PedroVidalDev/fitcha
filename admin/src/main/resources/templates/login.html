@@ -3,8 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0B1118">
+    <meta name="theme-color" content="#F7F8FA">
     <title>Entrar · Fitcha Admin</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('fitcha_admin_theme');
+                if (saved === 'dark' || saved === 'light') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="stylesheet" th:href="@{/css/admin.css}">
 </head>
 <body class="login-page">
@@ -36,6 +46,9 @@
         </section>
 
         <section class="login-form-panel">
+            <button class="theme-toggle login-theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema claro e escuro" title="Alternar tema">
+                <span class="theme-toggle-icon" data-theme-icon aria-hidden="true">🌙</span>
+            </button>
             <div class="login-form-wrap">
                 <span class="eyebrow">Acesso administrativo</span>
                 <h2>Bem-vindo de volta</h2>
@@ -79,5 +92,6 @@
             </div>
         </section>
     </main>
+    <script th:src="@{/js/admin.js}"></script>
 </body>
 </html>

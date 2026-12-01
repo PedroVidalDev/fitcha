@@ -2,6 +2,31 @@ document.addEventListener("DOMContentLoaded", () => {
     const body = document.body;
     const openButton = document.querySelector("[data-sidebar-open]");
     const closeButton = document.querySelector("[data-sidebar-close]");
+    const themeToggle = document.querySelector("[data-theme-toggle]");
+    const themeIcon = document.querySelector("[data-theme-icon]");
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const themeKey = "fitcha_admin_theme";
+
+    const syncThemeUi = (mode) => {
+        if (themeIcon) {
+            themeIcon.textContent = mode === "dark" ? "☀️" : "🌙";
+        }
+        if (themeMeta) {
+            themeMeta.setAttribute("content", mode === "dark" ? "#0E1014" : "#F7F8FA");
+        }
+    };
+
+    const initialTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    syncThemeUi(initialTheme);
+
+    themeToggle?.addEventListener("click", () => {
+        const nextTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", nextTheme);
+        try {
+            localStorage.setItem(themeKey, nextTheme);
+        } catch {}
+        syncThemeUi(nextTheme);
+    });
 
     openButton?.addEventListener("click", () => {
         body.classList.add("sidebar-open");
