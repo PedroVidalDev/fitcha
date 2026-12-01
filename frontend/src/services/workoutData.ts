@@ -180,6 +180,13 @@ function normalizeMachine(value: unknown): Machine | null {
               ? candidate.requiresWeight
               : true
 
+    const instructions = Array.isArray(candidate.instructions)
+        ? candidate.instructions.filter(
+              (step): step is string =>
+                  typeof step === 'string' && step.trim().length > 0,
+          )
+        : undefined
+
     return {
         id: candidate.id,
         catalogMachineId:
@@ -191,6 +198,8 @@ function normalizeMachine(value: unknown): Machine | null {
             typeof candidate.description === 'string'
                 ? candidate.description
                 : undefined,
+        instructions:
+            instructions && instructions.length > 0 ? instructions : undefined,
         photo:
             typeof candidate.photo === 'string' ? candidate.photo : undefined,
         categoryKey: candidate.categoryKey,

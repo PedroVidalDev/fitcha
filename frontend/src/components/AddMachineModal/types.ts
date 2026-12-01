@@ -24,6 +24,7 @@ export type AddMachineOption = {
     id: string
     name: string
     description?: string
+    instructions?: string[]
     photo?: string
     categoryKey: MachineCategoryKey
     substitutionGroup?: string

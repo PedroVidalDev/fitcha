@@ -1,5 +1,6 @@
 import { AddMachineModal } from '@/src/components/AddMachineModal'
 import { AppModal } from '@/src/components/AppModal'
+import { ExerciseInstructionsModal } from '@/src/components/ExerciseInstructionsModal'
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
 import {
@@ -75,6 +76,8 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
     const [menuTarget, setMenuTarget] = useState<WorkoutExerciseItem | null>(
         null,
     )
+    const [instructionsTarget, setInstructionsTarget] =
+        useState<WorkoutMachine | null>(null)
 
     const handleOpenTutorial = async (machineName: string) => {
         setMenuTarget(null)
@@ -226,6 +229,7 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
                         onToggleConfirm={handleToggleConfirmDraftField}
                         onFillPrevious={handleFillFromPrevious}
                         onDurationAction={handleDurationAction}
+                        onOpenInstructions={setInstructionsTarget}
                         onOpenTutorial={(name) => void handleOpenTutorial(name)}
                         onOpenMenu={setMenuTarget}
                     />
@@ -339,6 +343,42 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
                 </Text>
 
                 <View style={{ gap: 8 }}>
+                    {menuTarget?.machine.instructions &&
+                    menuTarget.machine.instructions.length > 0 ? (
+                        <TouchableOpacity
+                            activeOpacity={0.78}
+                            onPress={() => {
+                                const target = menuTarget.machine
+                                setMenuTarget(null)
+                                setInstructionsTarget(target)
+                            }}
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                gap: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 14,
+                                borderRadius: 10,
+                                backgroundColor: t.surface,
+                            }}
+                        >
+                            <Ionicons
+                                name='list-outline'
+                                size={20}
+                                color={t.accent}
+                            />
+                            <Text
+                                style={{
+                                    color: t.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '600',
+                                }}
+                            >
+                                {translate('exerciseInstructions.cta')}
+                            </Text>
+                        </TouchableOpacity>
+                    ) : null}
+
                     <TouchableOpacity
                         activeOpacity={0.78}
                         onPress={() => {
@@ -447,6 +487,14 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
                 modal={modal}
                 onClose={handleCloseModal}
                 onConfirm={handleModalConfirm}
+            />
+
+            <ExerciseInstructionsModal
+                visible={!!instructionsTarget}
+                exerciseName={instructionsTarget?.name ?? ''}
+                description={instructionsTarget?.description}
+                instructions={instructionsTarget?.instructions ?? []}
+                onClose={() => setInstructionsTarget(null)}
             />
 
             <AddMachineModal

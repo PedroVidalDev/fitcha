@@ -7,6 +7,7 @@ export type Machine = {
     catalogMachineId?: string
     name: string
     description?: string
+    instructions?: string[]
     photo?: string
     categoryKey: MachineCategoryKey
     substitutionGroup?: string

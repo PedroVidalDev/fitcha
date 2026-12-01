@@ -111,6 +111,7 @@ function createTemporaryMachine(
         ...(replacesMachineId ? { replacesMachineId } : {}),
         name: selectedMachine.name,
         description: selectedMachine.description,
+        instructions: selectedMachine.instructions,
         photo: selectedMachine.photo,
         categoryKey: selectedMachine.categoryKey,
         substitutionGroup: selectedMachine.substitutionGroup,

@@ -594,6 +594,10 @@ export const enUS: TranslationDictionary = {
     'workout.tutorial.errorTitle': 'Could not open YouTube',
     'workout.tutorial.errorMessage':
         'Check your connection and try again in a moment.',
+    'exerciseInstructions.cta': 'How to do it',
+    'exerciseInstructions.title': 'How to perform',
+    'exerciseInstructions.close': 'Close',
+    'exerciseInstructions.accessibilityLabel': 'View instructions for {name}',
     'workout.resume.title': 'Workout in progress',
     'workout.resume.message':
         'We found a workout in progress saved on this device. You can resume where you left off or discard this draft.',

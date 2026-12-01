@@ -606,6 +606,10 @@ export const esES: TranslationDictionary = {
     'workout.tutorial.errorTitle': 'No se pudo abrir YouTube',
     'workout.tutorial.errorMessage':
         'Comprueba tu conexión e inténtalo de nuevo en unos instantes.',
+    'exerciseInstructions.cta': 'Cómo realizarlo',
+    'exerciseInstructions.title': 'Cómo ejecutar',
+    'exerciseInstructions.close': 'Cerrar',
+    'exerciseInstructions.accessibilityLabel': 'Ver cómo realizar {name}',
     'workout.resume.title': 'Entrenamiento en curso',
     'workout.resume.message':
         'Encontramos un entrenamiento en curso guardado en este dispositivo. Puedes retomarlo desde donde quedaste o descartar este borrador.',

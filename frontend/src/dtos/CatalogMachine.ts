@@ -6,6 +6,7 @@ export type CatalogMachine = {
     slug: string
     name: string
     description?: string
+    instructions?: string[]
     photo?: string
     categoryKey: MachineCategoryKey
     substitutionGroup?: string

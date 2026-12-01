@@ -598,6 +598,10 @@ export const ptBR = {
     'workout.tutorial.errorTitle': 'Não foi possível abrir o YouTube',
     'workout.tutorial.errorMessage':
         'Confira sua conexão e tente novamente em instantes.',
+    'exerciseInstructions.cta': 'Como executar',
+    'exerciseInstructions.title': 'Como executar',
+    'exerciseInstructions.close': 'Fechar',
+    'exerciseInstructions.accessibilityLabel': 'Ver como executar {name}',
     'workout.resume.title': 'Treino em andamento',
     'workout.resume.message':
         'Encontramos um treino em andamento salvo neste dispositivo. Você pode retomar de onde parou ou descartar esse rascunho.',

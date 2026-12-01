@@ -24,6 +24,7 @@ export type WorkoutExerciseCardProps = {
     onToggleConfirm: (machineId: string, field: WorkoutSetKey) => void
     onFillPrevious: (machineId: string, field: WorkoutSetKey) => void
     onDurationAction: (machineId: string) => void
+    onOpenInstructions: (machine: WorkoutExerciseItem['machine']) => void
     onOpenTutorial: (machineName: string) => void
     onOpenMenu: (item: WorkoutExerciseItem) => void
 }
@@ -37,12 +38,16 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
         onToggleConfirm,
         onFillPrevious,
         onDurationAction,
+        onOpenInstructions,
         onOpenTutorial,
         onOpenMenu,
     } = props
     const { machine, seriesFields, durationConfig } = item
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const hasInstructions = Boolean(
+        machine.instructions && machine.instructions.length > 0,
+    )
 
     return (
         <View
@@ -165,6 +170,7 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                 <View
                     style={{
                         flexDirection: 'row',
+                        flexWrap: 'wrap',
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         marginTop: 12,
@@ -209,34 +215,79 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                         ) : null}
                     </View>
 
-                    <TouchableOpacity
-                        activeOpacity={0.75}
-                        onPress={() => onOpenTutorial(machine.name)}
+                    <View
                         style={{
                             flexDirection: 'row',
+                            flexWrap: 'wrap',
                             alignItems: 'center',
-                            gap: 5,
-                            paddingHorizontal: 10,
-                            paddingVertical: 5,
-                            borderRadius: 8,
-                            backgroundColor: t.surface,
+                            gap: 8,
                         }}
                     >
-                        <Ionicons
-                            name='logo-youtube'
-                            size={15}
-                            color='#FF0033'
-                        />
-                        <Text
+                        {hasInstructions ? (
+                            <TouchableOpacity
+                                activeOpacity={0.75}
+                                onPress={() => onOpenInstructions(machine)}
+                                accessibilityRole='button'
+                                accessibilityLabel={translate(
+                                    'exerciseInstructions.accessibilityLabel',
+                                    { name: machine.name },
+                                )}
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: 5,
+                                    paddingHorizontal: 10,
+                                    paddingVertical: 5,
+                                    borderRadius: 8,
+                                    backgroundColor: t.surface,
+                                }}
+                            >
+                                <Ionicons
+                                    name='list-outline'
+                                    size={15}
+                                    color={t.accent}
+                                />
+                                <Text
+                                    style={{
+                                        color: t.textPrimary,
+                                        fontSize: 12,
+                                        fontWeight: '600',
+                                    }}
+                                >
+                                    {translate('exerciseInstructions.cta')}
+                                </Text>
+                            </TouchableOpacity>
+                        ) : null}
+
+                        <TouchableOpacity
+                            activeOpacity={0.75}
+                            onPress={() => onOpenTutorial(machine.name)}
                             style={{
-                                color: t.textPrimary,
-                                fontSize: 12,
-                                fontWeight: '600',
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                gap: 5,
+                                paddingHorizontal: 10,
+                                paddingVertical: 5,
+                                borderRadius: 8,
+                                backgroundColor: t.surface,
                             }}
                         >
-                            {translate('workout.tutorial.cta')}
-                        </Text>
-                    </TouchableOpacity>
+                            <Ionicons
+                                name='logo-youtube'
+                                size={15}
+                                color='#FF0033'
+                            />
+                            <Text
+                                style={{
+                                    color: t.textPrimary,
+                                    fontSize: 12,
+                                    fontWeight: '600',
+                                }}
+                            >
+                                {translate('workout.tutorial.cta')}
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
                 </View>
 
                 {machine.description?.trim() ? (

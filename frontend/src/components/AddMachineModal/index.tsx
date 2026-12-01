@@ -1,4 +1,5 @@
 import { CustomMachineFormModal } from '@/src/components/CustomMachineFormModal'
+import { ExerciseInstructionsModal } from '@/src/components/ExerciseInstructionsModal'
 import { PaginationControls } from '@/src/components/PaginationControls'
 import { searchCatalogMachines } from '@/src/services/catalogMachines'
 import {
@@ -69,6 +70,8 @@ export function AddMachineModal(props: AddMachineModalProps) {
     const [isAdding, setIsAdding] = useState(false)
     const [errorMessage, setErrorMessage] = useState('')
     const [isCustomFormVisible, setIsCustomFormVisible] = useState(false)
+    const [instructionsTarget, setInstructionsTarget] =
+        useState<AddMachineOption | null>(null)
     const [page, setPage] = useState(1)
     const [totalPages, setTotalPages] = useState(0)
     const requestIdRef = useRef(0)
@@ -179,6 +182,7 @@ export function AddMachineModal(props: AddMachineModalProps) {
         setPage(1)
         setTotalPages(0)
         setIsCustomFormVisible(false)
+        setInstructionsTarget(null)
         setErrorMessage('')
         onClose()
     }
@@ -214,7 +218,7 @@ export function AddMachineModal(props: AddMachineModalProps) {
     return (
         <Fragment>
             <AppModal
-                visible={visible && !isCustomFormVisible}
+                visible={visible && !isCustomFormVisible && !instructionsTarget}
                 onClose={resetAndClose}
                 overlayPadding={16}
                 contentStyle={{
@@ -313,6 +317,7 @@ export function AddMachineModal(props: AddMachineModalProps) {
                                 machines={options}
                                 selectedMachineId={selectedMachineKey}
                                 onSelectMachine={setSelectedMachineKey}
+                                onOpenInstructions={setInstructionsTarget}
                             />
                             <PaginationControls
                                 page={page}
@@ -356,6 +361,14 @@ export function AddMachineModal(props: AddMachineModalProps) {
                     await onAdd(toCustomOption(machine))
                     resetAndClose()
                 }}
+            />
+
+            <ExerciseInstructionsModal
+                visible={visible && !!instructionsTarget}
+                exerciseName={instructionsTarget?.name ?? ''}
+                description={instructionsTarget?.description}
+                instructions={instructionsTarget?.instructions ?? []}
+                onClose={() => setInstructionsTarget(null)}
             />
         </Fragment>
     )
