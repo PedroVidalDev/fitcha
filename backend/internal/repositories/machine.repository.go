@@ -126,7 +126,18 @@ func (r *machineRepository) UpsertMany(machines []models.Machine) error {
 	}
 
 	return r.db.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "slug"}},
-		DoUpdates: clause.AssignmentColumns([]string{"name", "description", "photo", "category_key", "substitution_group", "tracking_type", "requires_weight", "aliases", "updated_at"}),
-	}).Create(&machines).Error
+		Columns: []clause.Column{{Name: "slug"}},
+		DoUpdates: clause.Assignments(map[string]any{
+			"name":               gorm.Expr("EXCLUDED.name"),
+			"description":        gorm.Expr("EXCLUDED.description"),
+			"instructions":       gorm.Expr("EXCLUDED.instructions"),
+			"photo":              gorm.Expr("COALESCE(NULLIF(EXCLUDED.photo, ''), tb_machines.photo)"),
+			"category_key":       gorm.Expr("EXCLUDED.category_key"),
+			"substitution_group": gorm.Expr("EXCLUDED.substitution_group"),
+			"tracking_type":      gorm.Expr("EXCLUDED.tracking_type"),
+			"requires_weight":    gorm.Expr("EXCLUDED.requires_weight"),
+			"aliases":            gorm.Expr("EXCLUDED.aliases"),
+			"updated_at":         gorm.Expr("EXCLUDED.updated_at"),
+		}),
+	}).CreateInBatches(&machines, 100).Error
 }

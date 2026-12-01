@@ -3,15 +3,16 @@ package dtos
 import "fitcha/internal/models"
 
 type MachineResponseType struct {
-	ID                string `json:"id"`
-	CatalogMachineID  string `json:"catalogMachineId,omitempty"`
-	Name              string `json:"name"`
-	Description       string `json:"description,omitempty"`
-	Photo             string `json:"photo,omitempty"`
-	CategoryKey       string `json:"categoryKey"`
-	SubstitutionGroup string `json:"substitutionGroup,omitempty"`
-	TrackingType      string `json:"trackingType"`
-	RequiresWeight    bool   `json:"requiresWeight"`
+	ID                string            `json:"id"`
+	CatalogMachineID  string            `json:"catalogMachineId,omitempty"`
+	Name              string            `json:"name"`
+	Description       string            `json:"description,omitempty"`
+	Instructions      models.StringList `json:"instructions,omitempty"`
+	Photo             string            `json:"photo,omitempty"`
+	CategoryKey       string            `json:"categoryKey"`
+	SubstitutionGroup string            `json:"substitutionGroup,omitempty"`
+	TrackingType      string            `json:"trackingType"`
+	RequiresWeight    bool              `json:"requiresWeight"`
 }
 
 type CatalogMachineResponseType struct {
@@ -19,6 +20,7 @@ type CatalogMachineResponseType struct {
 	Slug              string            `json:"slug"`
 	Name              string            `json:"name"`
 	Description       string            `json:"description,omitempty"`
+	Instructions      models.StringList `json:"instructions"`
 	Photo             string            `json:"photo,omitempty"`
 	CategoryKey       string            `json:"categoryKey"`
 	SubstitutionGroup string            `json:"substitutionGroup,omitempty"`
@@ -36,6 +38,7 @@ func FromMachineModel(machine models.UserMachine) MachineResponseType {
 	requiresWeight := machine.EffectiveRequiresWeight()
 	catalogMachineID := ""
 	substitutionGroup := ""
+	var instructions models.StringList
 
 	if machine.Machine != nil {
 		catalogMachineID = machine.Machine.ID
@@ -44,6 +47,9 @@ func FromMachineModel(machine models.UserMachine) MachineResponseType {
 		}
 		if description == "" && machine.Machine.Description != "" {
 			description = machine.Machine.Description
+		}
+		if len(machine.Machine.Instructions) > 0 {
+			instructions = machine.Machine.Instructions
 		}
 		if machine.Machine.CategoryKey != "" {
 			categoryKey = machine.Machine.CategoryKey
@@ -61,6 +67,7 @@ func FromMachineModel(machine models.UserMachine) MachineResponseType {
 		CatalogMachineID:  catalogMachineID,
 		Name:              name,
 		Description:       description,
+		Instructions:      instructions,
 		Photo:             photo,
 		CategoryKey:       categoryKey,
 		SubstitutionGroup: substitutionGroup,
@@ -80,17 +87,27 @@ func FromMachineModels(machines []models.UserMachine) []MachineResponseType {
 }
 
 func FromCatalogMachineModel(machine models.Machine) CatalogMachineResponseType {
+	instructions := machine.Instructions
+	if instructions == nil {
+		instructions = models.StringList{}
+	}
+	aliases := machine.Aliases
+	if aliases == nil {
+		aliases = models.StringList{}
+	}
+
 	return CatalogMachineResponseType{
 		ID:                machine.ID,
 		Slug:              machine.Slug,
 		Name:              machine.Name,
 		Description:       machine.Description,
+		Instructions:      instructions,
 		Photo:             machine.Photo,
 		CategoryKey:       machine.CategoryKey,
 		SubstitutionGroup: machine.SubstitutionGroup,
 		TrackingType:      machine.EffectiveTrackingType(),
 		RequiresWeight:    machine.EffectiveRequiresWeight(),
-		Aliases:           machine.Aliases,
+		Aliases:           aliases,
 	}
 }
 

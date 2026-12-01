@@ -24,6 +24,10 @@ func main() {
 		log.Fatal(err)
 	}
 
+	if err := database.SeedCatalogMachines(dbConnection); err != nil {
+		log.Fatal("erro ao popular catalogo de maquinas: ", err)
+	}
+
 	r := gin.New()
 
 	errorLogRepo := repositories.NewErrorLogRepository(dbConnection)

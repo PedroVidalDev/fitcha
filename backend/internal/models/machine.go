@@ -78,6 +78,7 @@ type Machine struct {
 	Slug              string     `gorm:"size:120;not null;uniqueIndex" json:"slug"`
 	Name              string     `gorm:"size:120;not null" json:"name"`
 	Description       string     `gorm:"type:text" json:"description"`
+	Instructions      StringList `gorm:"type:jsonb;not null;default:'[]'" json:"instructions"`
 	Photo             string     `gorm:"type:text" json:"photo"`
 	CategoryKey       string     `gorm:"size:30;not null;index" json:"categoryKey"`
 	SubstitutionGroup string     `gorm:"size:80;not null;default:'';index" json:"substitutionGroup"`
