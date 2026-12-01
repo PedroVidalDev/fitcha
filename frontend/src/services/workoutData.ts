@@ -186,6 +186,12 @@ function normalizeMachine(value: unknown): Machine | null {
                   typeof step === 'string' && step.trim().length > 0,
           )
         : undefined
+    const images = Array.isArray(candidate.images)
+        ? candidate.images.filter(
+              (url): url is string =>
+                  typeof url === 'string' && url.trim().length > 0,
+          )
+        : undefined
 
     return {
         id: candidate.id,
@@ -202,6 +208,7 @@ function normalizeMachine(value: unknown): Machine | null {
             instructions && instructions.length > 0 ? instructions : undefined,
         photo:
             typeof candidate.photo === 'string' ? candidate.photo : undefined,
+        images: images && images.length > 0 ? images : undefined,
         categoryKey: candidate.categoryKey,
         substitutionGroup:
             typeof candidate.substitutionGroup === 'string'

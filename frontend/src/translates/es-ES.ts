@@ -610,6 +610,12 @@ export const esES: TranslationDictionary = {
     'exerciseInstructions.title': 'Cómo ejecutar',
     'exerciseInstructions.close': 'Cerrar',
     'exerciseInstructions.accessibilityLabel': 'Ver cómo realizar {name}',
+    'imageGallery.close': 'Cerrar',
+    'imageGallery.previous': 'Imagen anterior',
+    'imageGallery.next': 'Siguiente imagen',
+    'imageGallery.expandAccessibility': 'Ampliar imágenes de {name}',
+    'imageGallery.editPhoto': 'Cambiar foto',
+    'detail.howTo.stepsTitle': 'Paso a paso',
     'workout.resume.title': 'Entrenamiento en curso',
     'workout.resume.message':
         'Encontramos un entrenamiento en curso guardado en este dispositivo. Puedes retomarlo desde donde quedaste o descartar este borrador.',

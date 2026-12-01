@@ -5,4 +5,5 @@ export type AddMachineMachineListProps = {
     selectedMachineId: string | null
     onSelectMachine: (machineId: string) => void
     onOpenInstructions?: (machine: AddMachineOption) => void
+    onOpenImages?: (machine: AddMachineOption) => void
 }

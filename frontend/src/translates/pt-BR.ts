@@ -602,6 +602,12 @@ export const ptBR = {
     'exerciseInstructions.title': 'Como executar',
     'exerciseInstructions.close': 'Fechar',
     'exerciseInstructions.accessibilityLabel': 'Ver como executar {name}',
+    'imageGallery.close': 'Fechar',
+    'imageGallery.previous': 'Imagem anterior',
+    'imageGallery.next': 'Próxima imagem',
+    'imageGallery.expandAccessibility': 'Expandir imagens de {name}',
+    'imageGallery.editPhoto': 'Alterar foto',
+    'detail.howTo.stepsTitle': 'Passo a passo',
     'workout.resume.title': 'Treino em andamento',
     'workout.resume.message':
         'Encontramos um treino em andamento salvo neste dispositivo. Você pode retomar de onde parou ou descartar esse rascunho.',

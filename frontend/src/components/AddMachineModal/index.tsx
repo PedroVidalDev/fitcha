@@ -1,4 +1,6 @@
 import { CustomMachineFormModal } from '@/src/components/CustomMachineFormModal'
+import { ExerciseImageGalleryModal } from '@/src/components/ExerciseImageGalleryModal'
+import { resolveMachineImages } from '@/src/components/ExerciseImageGalleryModal/helpers'
 import { ExerciseInstructionsModal } from '@/src/components/ExerciseInstructionsModal'
 import { PaginationControls } from '@/src/components/PaginationControls'
 import { searchCatalogMachines } from '@/src/services/catalogMachines'
@@ -72,6 +74,9 @@ export function AddMachineModal(props: AddMachineModalProps) {
     const [isCustomFormVisible, setIsCustomFormVisible] = useState(false)
     const [instructionsTarget, setInstructionsTarget] =
         useState<AddMachineOption | null>(null)
+    const [galleryTarget, setGalleryTarget] = useState<AddMachineOption | null>(
+        null,
+    )
     const [page, setPage] = useState(1)
     const [totalPages, setTotalPages] = useState(0)
     const requestIdRef = useRef(0)
@@ -183,6 +188,7 @@ export function AddMachineModal(props: AddMachineModalProps) {
         setTotalPages(0)
         setIsCustomFormVisible(false)
         setInstructionsTarget(null)
+        setGalleryTarget(null)
         setErrorMessage('')
         onClose()
     }
@@ -218,7 +224,12 @@ export function AddMachineModal(props: AddMachineModalProps) {
     return (
         <Fragment>
             <AppModal
-                visible={visible && !isCustomFormVisible && !instructionsTarget}
+                visible={
+                    visible &&
+                    !isCustomFormVisible &&
+                    !instructionsTarget &&
+                    !galleryTarget
+                }
                 onClose={resetAndClose}
                 overlayPadding={16}
                 contentStyle={{
@@ -318,6 +329,7 @@ export function AddMachineModal(props: AddMachineModalProps) {
                                 selectedMachineId={selectedMachineKey}
                                 onSelectMachine={setSelectedMachineKey}
                                 onOpenInstructions={setInstructionsTarget}
+                                onOpenImages={setGalleryTarget}
                             />
                             <PaginationControls
                                 page={page}
@@ -369,6 +381,16 @@ export function AddMachineModal(props: AddMachineModalProps) {
                 description={instructionsTarget?.description}
                 instructions={instructionsTarget?.instructions ?? []}
                 onClose={() => setInstructionsTarget(null)}
+            />
+
+            <ExerciseImageGalleryModal
+                visible={visible && !!galleryTarget}
+                title={galleryTarget?.name ?? ''}
+                images={resolveMachineImages(
+                    galleryTarget?.photo,
+                    galleryTarget?.images,
+                )}
+                onClose={() => setGalleryTarget(null)}
             />
         </Fragment>
     )

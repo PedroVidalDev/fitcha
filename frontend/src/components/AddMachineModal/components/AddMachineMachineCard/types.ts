@@ -5,4 +5,5 @@ export type AddMachineMachineCardProps = {
     isSelected: boolean
     onPress: () => void
     onOpenInstructions?: (machine: AddMachineOption) => void
+    onOpenImages?: (machine: AddMachineOption) => void
 }

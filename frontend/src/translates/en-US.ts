@@ -598,6 +598,12 @@ export const enUS: TranslationDictionary = {
     'exerciseInstructions.title': 'How to perform',
     'exerciseInstructions.close': 'Close',
     'exerciseInstructions.accessibilityLabel': 'View instructions for {name}',
+    'imageGallery.close': 'Close',
+    'imageGallery.previous': 'Previous image',
+    'imageGallery.next': 'Next image',
+    'imageGallery.expandAccessibility': 'Expand images for {name}',
+    'imageGallery.editPhoto': 'Change photo',
+    'detail.howTo.stepsTitle': 'Step by step',
     'workout.resume.title': 'Workout in progress',
     'workout.resume.message':
         'We found a workout in progress saved on this device. You can resume where you left off or discard this draft.',

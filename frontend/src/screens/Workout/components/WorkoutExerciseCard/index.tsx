@@ -1,4 +1,5 @@
 import { CategoryBadge } from '@/src/components/CategoryBadge'
+import { resolveMachineImages } from '@/src/components/ExerciseImageGalleryModal/helpers'
 import { MachineImage } from '@/src/components/MachineImage'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
@@ -24,6 +25,7 @@ export type WorkoutExerciseCardProps = {
     onToggleConfirm: (machineId: string, field: WorkoutSetKey) => void
     onFillPrevious: (machineId: string, field: WorkoutSetKey) => void
     onDurationAction: (machineId: string) => void
+    onOpenImages: (machine: WorkoutExerciseItem['machine']) => void
     onOpenInstructions: (machine: WorkoutExerciseItem['machine']) => void
     onOpenTutorial: (machineName: string) => void
     onOpenMenu: (item: WorkoutExerciseItem) => void
@@ -38,6 +40,7 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
         onToggleConfirm,
         onFillPrevious,
         onDurationAction,
+        onOpenImages,
         onOpenInstructions,
         onOpenTutorial,
         onOpenMenu,
@@ -48,6 +51,8 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
     const hasInstructions = Boolean(
         machine.instructions && machine.instructions.length > 0,
     )
+    const galleryImages = resolveMachineImages(machine.photo, machine.images)
+    const heroPhoto = galleryImages[0]
 
     return (
         <View
@@ -59,22 +64,61 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                 overflow: 'hidden',
             }}
         >
-            {machine.photo ? (
-                <View
+            {heroPhoto ? (
+                <TouchableOpacity
+                    activeOpacity={0.88}
+                    onPress={() => onOpenImages(machine)}
+                    accessibilityRole='button'
+                    accessibilityLabel={translate(
+                        'imageGallery.expandAccessibility',
+                        { name: machine.name },
+                    )}
                     style={{
                         borderBottomWidth: 1,
                         borderBottomColor: t.border,
+                        position: 'relative',
                     }}
                 >
                     <MachineImage
-                        uri={machine.photo}
+                        uri={heroPhoto}
                         priority='high'
                         style={{
                             width: '100%',
-                            height: 148,
+                            height: 164,
                         }}
                     />
-                </View>
+                    <View
+                        style={{
+                            position: 'absolute',
+                            right: 10,
+                            bottom: 10,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 5,
+                            paddingHorizontal: 9,
+                            paddingVertical: 5,
+                            borderRadius: 999,
+                            backgroundColor: 'rgba(0, 0, 0, 0.65)',
+                        }}
+                    >
+                        <Ionicons
+                            name='expand-outline'
+                            size={13}
+                            color='#FFFFFF'
+                        />
+                        {galleryImages.length > 1 ? (
+                            <Text
+                                style={{
+                                    color: '#FFFFFF',
+                                    fontSize: 11,
+                                    fontWeight: '700',
+                                }}
+                            >
+                                1/{galleryImages.length}
+                            </Text>
+                        ) : null}
+                    </View>
+                </TouchableOpacity>
             ) : null}
 
             <View
@@ -102,7 +146,7 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                             flex: 1,
                         }}
                     >
-                        {!machine.photo ? (
+                        {!heroPhoto ? (
                             <View
                                 style={{
                                     width: 44,

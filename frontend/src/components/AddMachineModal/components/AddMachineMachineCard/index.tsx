@@ -1,4 +1,5 @@
 import { MACHINE_CATEGORIES } from '@/src/constants/categories'
+import { resolveMachineImages } from '@/src/components/ExerciseImageGalleryModal/helpers'
 import { MachineImage } from '@/src/components/MachineImage'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
@@ -7,12 +8,15 @@ import { Text, TouchableOpacity, View } from 'react-native'
 import { type AddMachineMachineCardProps } from './types'
 
 export function AddMachineMachineCard(props: AddMachineMachineCardProps) {
-    const { machine, isSelected, onPress, onOpenInstructions } = props
+    const { machine, isSelected, onPress, onOpenInstructions, onOpenImages } =
+        props
     const { t } = useTheme()
     const { t: translate } = useI18n()
     const hasInstructions = Boolean(
         machine.instructions && machine.instructions.length > 0,
     )
+    const galleryImages = resolveMachineImages(machine.photo, machine.images)
+    const thumbnailUri = galleryImages[0]
 
     return (
         <TouchableOpacity
@@ -28,15 +32,58 @@ export function AddMachineMachineCard(props: AddMachineMachineCardProps) {
                 padding: 12,
             }}
         >
-            {machine.photo ? (
-                <MachineImage
-                    uri={machine.photo}
+            {thumbnailUri ? (
+                <TouchableOpacity
+                    activeOpacity={0.84}
+                    disabled={!onOpenImages}
+                    onPress={(event) => {
+                        event.stopPropagation?.()
+                        onOpenImages?.(machine)
+                    }}
+                    accessibilityRole='button'
+                    accessibilityLabel={translate(
+                        'imageGallery.expandAccessibility',
+                        { name: machine.name },
+                    )}
                     style={{
                         width: 56,
                         height: 56,
                         borderRadius: 12,
+                        overflow: 'hidden',
+                        position: 'relative',
                     }}
-                />
+                >
+                    <MachineImage
+                        uri={thumbnailUri}
+                        style={{
+                            width: 56,
+                            height: 56,
+                        }}
+                    />
+                    {galleryImages.length > 1 ? (
+                        <View
+                            style={{
+                                position: 'absolute',
+                                right: 3,
+                                bottom: 3,
+                                backgroundColor: 'rgba(0, 0, 0, 0.72)',
+                                borderRadius: 6,
+                                paddingHorizontal: 4,
+                                paddingVertical: 1,
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    color: '#FFFFFF',
+                                    fontSize: 9,
+                                    fontWeight: '800',
+                                }}
+                            >
+                                {galleryImages.length}
+                            </Text>
+                        </View>
+                    ) : null}
+                </TouchableOpacity>
             ) : (
                 <View
                     style={{

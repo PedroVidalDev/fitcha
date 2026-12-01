@@ -113,6 +113,7 @@ function createTemporaryMachine(
         description: selectedMachine.description,
         instructions: selectedMachine.instructions,
         photo: selectedMachine.photo,
+        images: selectedMachine.images,
         categoryKey: selectedMachine.categoryKey,
         substitutionGroup: selectedMachine.substitutionGroup,
         trackingType: selectedMachine.trackingType,

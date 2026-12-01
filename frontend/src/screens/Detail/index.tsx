@@ -1,4 +1,6 @@
 import { ConfirmModal } from '@/src/components/ConfirmModal'
+import { ExerciseImageGalleryModal } from '@/src/components/ExerciseImageGalleryModal'
+import { resolveMachineImages } from '@/src/components/ExerciseImageGalleryModal/helpers'
 import { getCategoryByKey } from '@/src/constants/categories'
 import { HistoryEntry } from '@/src/dtos/HistoryEntry'
 import { RootStackParamList } from '@/src/router/types'
@@ -59,9 +61,12 @@ export default function MachineDetailScreen() {
         transferHistory,
     } = useMachineDetail(machineId)
     const photo = machine?.photo
+    const galleryImages = resolveMachineImages(machine?.photo, machine?.images)
+    const displayPhoto = galleryImages[0] ?? photo
 
     const [activeTab, setActiveTab] = useState<DetailTab>('summary')
     const [photoModal, setPhotoModal] = useState<PhotoModalState | null>(null)
+    const [isImageGalleryVisible, setIsImageGalleryVisible] = useState(false)
     const [deleteTarget, setDeleteTarget] = useState<HistoryEntry | null>(null)
     const [deletingHistoryId, setDeletingHistoryId] = useState<string>()
     const [isTransferModalVisible, setIsTransferModalVisible] = useState(false)
@@ -386,8 +391,15 @@ export default function MachineDetailScreen() {
                     {activeTab === 'summary' ? (
                         <>
                             <MachinePhotoCard
-                                photo={photo}
-                                onPress={openPhotoActionsModal}
+                                photo={displayPhoto}
+                                imageCount={galleryImages.length}
+                                machineName={machine.name}
+                                onPress={
+                                    galleryImages.length > 0
+                                        ? () => setIsImageGalleryVisible(true)
+                                        : openPhotoActionsModal
+                                }
+                                onEditPhoto={openPhotoActionsModal}
                             />
 
                             <Text
@@ -444,8 +456,15 @@ export default function MachineDetailScreen() {
                     {activeTab === 'howto' ? (
                         <View style={{ gap: 14 }}>
                             <MachinePhotoCard
-                                photo={photo}
-                                onPress={openPhotoActionsModal}
+                                photo={displayPhoto}
+                                imageCount={galleryImages.length}
+                                machineName={machine.name}
+                                onPress={
+                                    galleryImages.length > 0
+                                        ? () => setIsImageGalleryVisible(true)
+                                        : openPhotoActionsModal
+                                }
+                                onEditPhoto={openPhotoActionsModal}
                             />
 
                             <View
@@ -480,6 +499,73 @@ export default function MachineDetailScreen() {
                                         )}
                                 </Text>
                             </View>
+
+                            {machine.instructions &&
+                            machine.instructions.length > 0 ? (
+                                <View
+                                    style={{
+                                        backgroundColor: t.card,
+                                        borderRadius: 14,
+                                        padding: 16,
+                                        borderWidth: 1,
+                                        borderColor: t.border,
+                                        gap: 10,
+                                    }}
+                                >
+                                    <Text
+                                        style={{
+                                            color: t.textPrimary,
+                                            fontSize: 15,
+                                            fontWeight: '700',
+                                        }}
+                                    >
+                                        {translate('detail.howTo.stepsTitle')}
+                                    </Text>
+                                    {machine.instructions.map((step, index) => (
+                                        <View
+                                            key={`${index}-${step.slice(0, 24)}`}
+                                            style={{
+                                                flexDirection: 'row',
+                                                alignItems: 'flex-start',
+                                                gap: 10,
+                                            }}
+                                        >
+                                            <View
+                                                style={{
+                                                    width: 24,
+                                                    height: 24,
+                                                    borderRadius: 12,
+                                                    backgroundColor:
+                                                        t.accentSoft,
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    marginTop: 1,
+                                                }}
+                                            >
+                                                <Text
+                                                    style={{
+                                                        color: t.accent,
+                                                        fontSize: 12,
+                                                        fontWeight: '800',
+                                                    }}
+                                                >
+                                                    {index + 1}
+                                                </Text>
+                                            </View>
+                                            <Text
+                                                style={{
+                                                    flex: 1,
+                                                    color: t.textMuted,
+                                                    fontSize: 14,
+                                                    lineHeight: 20,
+                                                }}
+                                            >
+                                                {step}
+                                            </Text>
+                                        </View>
+                                    ))}
+                                </View>
+                            ) : null}
 
                             <TouchableOpacity
                                 activeOpacity={0.8}
@@ -547,6 +633,13 @@ export default function MachineDetailScreen() {
             <PhotoModal
                 photoModal={photoModal}
                 closePhotoModal={closePhotoModal}
+            />
+
+            <ExerciseImageGalleryModal
+                visible={isImageGalleryVisible}
+                title={machine.name}
+                images={galleryImages}
+                onClose={() => setIsImageGalleryVisible(false)}
             />
 
             <ConfirmModal

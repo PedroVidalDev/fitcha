@@ -1,5 +1,7 @@
 import { AddMachineModal } from '@/src/components/AddMachineModal'
 import { AppModal } from '@/src/components/AppModal'
+import { ExerciseImageGalleryModal } from '@/src/components/ExerciseImageGalleryModal'
+import { resolveMachineImages } from '@/src/components/ExerciseImageGalleryModal/helpers'
 import { ExerciseInstructionsModal } from '@/src/components/ExerciseInstructionsModal'
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
@@ -78,6 +80,9 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
     )
     const [instructionsTarget, setInstructionsTarget] =
         useState<WorkoutMachine | null>(null)
+    const [galleryTarget, setGalleryTarget] = useState<WorkoutMachine | null>(
+        null,
+    )
 
     const handleOpenTutorial = async (machineName: string) => {
         setMenuTarget(null)
@@ -229,6 +234,7 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
                         onToggleConfirm={handleToggleConfirmDraftField}
                         onFillPrevious={handleFillFromPrevious}
                         onDurationAction={handleDurationAction}
+                        onOpenImages={setGalleryTarget}
                         onOpenInstructions={setInstructionsTarget}
                         onOpenTutorial={(name) => void handleOpenTutorial(name)}
                         onOpenMenu={setMenuTarget}
@@ -495,6 +501,16 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
                 description={instructionsTarget?.description}
                 instructions={instructionsTarget?.instructions ?? []}
                 onClose={() => setInstructionsTarget(null)}
+            />
+
+            <ExerciseImageGalleryModal
+                visible={!!galleryTarget}
+                title={galleryTarget?.name ?? ''}
+                images={resolveMachineImages(
+                    galleryTarget?.photo,
+                    galleryTarget?.images,
+                )}
+                onClose={() => setGalleryTarget(null)}
             />
 
             <AddMachineModal
