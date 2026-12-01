@@ -1,18 +1,20 @@
-import { AppModal } from '@/src/components/AppModal'
+import { MainTabParamList, RootStackParamList } from '@/src/router/types'
 import { localeLabels } from '@/src/translates'
 import { Ionicons } from '@expo/vector-icons'
-import { useFocusEffect } from '@react-navigation/native'
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs'
+import {
+    CompositeNavigationProp,
+    useFocusEffect,
+    useNavigation,
+} from '@react-navigation/native'
+import { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { useCallback, useState } from 'react'
 import {
     ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
     ScrollView,
     Text,
     TouchableOpacity,
     View,
-    useWindowDimensions,
 } from 'react-native'
 import { useAuth } from '../../contexts/AuthContext'
 import { useI18n } from '../../contexts/I18nContext'
@@ -20,33 +22,26 @@ import { useTheme } from '../../contexts/ThemeContext'
 import { useCreditCheckout } from '../../hooks/useCreditCheckout'
 import {
     DEFAULT_REST_INTERVAL_SECONDS,
-    clampRestIntervalSeconds,
     formatRestIntervalLabel,
     getRestIntervalSeconds,
-    saveRestIntervalSeconds,
 } from '../../services/restTimerSettings'
 import { ProfileCreditsModal } from './components/ProfileCreditsModal'
 import { ProfileHeaderCard } from './components/ProfileHeaderCard'
-import { ProfileLanguageSection } from './components/ProfileLanguageSection'
-import { ProfilePasswordSection } from './components/ProfilePasswordSection'
-import { ProfileRestIntervalSection } from './components/ProfileRestIntervalSection'
 import { formatDate } from './helpers'
-import { useProfileForm } from './hooks/useProfileForm'
 import { type ProfileScreenProps } from './types'
+
+type Navigation = CompositeNavigationProp<
+    BottomTabNavigationProp<MainTabParamList, 'Profile'>,
+    NativeStackNavigationProp<RootStackParamList>
+>
 
 export default function ProfileScreen(props: ProfileScreenProps) {
     void props
 
-    const { t: theme, toggle } = useTheme()
-    const { user, changePassword, logout } = useAuth()
-    const { locale, setLocale, t } = useI18n()
-    const { height: viewportHeight } = useWindowDimensions()
-
-    const { values, errors, isSubmitting, setField, handleSubmit } =
-        useProfileForm({
-            user,
-            onSubmitPasswordChange: changePassword,
-        })
+    const { t: theme } = useTheme()
+    const { user, logout } = useAuth()
+    const { locale, t } = useI18n()
+    const navigation = useNavigation<Navigation>()
 
     const {
         payment,
@@ -74,8 +69,6 @@ export default function ProfileScreen(props: ProfileScreenProps) {
     const [restIntervalSeconds, setRestIntervalSeconds] = useState(
         DEFAULT_REST_INTERVAL_SECONDS,
     )
-    const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
-    const [isSecurityOpen, setIsSecurityOpen] = useState(false)
 
     useFocusEffect(
         useCallback(() => {
@@ -84,31 +77,10 @@ export default function ProfileScreen(props: ProfileScreenProps) {
         }, [reloadSummary]),
     )
 
-    const handleChangeRestInterval = useCallback((nextSeconds: number) => {
-        const clamped = clampRestIntervalSeconds(nextSeconds)
-        setRestIntervalSeconds(clamped)
-        void saveRestIntervalSeconds(clamped)
-    }, [])
-
-    const handleSaveProfile = useCallback(async () => {
-        const saved = await handleSubmit()
-        if (!saved) return
-
-        setIsSecurityOpen(false)
-        Alert.alert(
-            t('profile.alert.savedTitle'),
-            t('profile.alert.savedMessage'),
-        )
-    }, [handleSubmit, t])
-
     if (!user) return null
 
     const paymentExpiresAt = formatDate(payment?.paymentExpiresAt, locale)
     const hasPendingPayment = payment?.status === 'pending'
-    const preferencesModalHeight = Math.max(
-        Math.min(Math.round(viewportHeight * 0.84), viewportHeight - 32),
-        340,
-    )
 
     const preferencesSubtitle = t('profile.preferences.subtitle', {
         rest: formatRestIntervalLabel(restIntervalSeconds),
@@ -316,7 +288,9 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                 >
                     <TouchableOpacity
                         activeOpacity={0.75}
-                        onPress={() => setIsPreferencesOpen(true)}
+                        onPress={() =>
+                            navigation.navigate('ProfilePreferences')
+                        }
                         style={{
                             flexDirection: 'row',
                             alignItems: 'center',
@@ -373,7 +347,7 @@ export default function ProfileScreen(props: ProfileScreenProps) {
 
                     <TouchableOpacity
                         activeOpacity={0.75}
-                        onPress={() => setIsSecurityOpen(true)}
+                        onPress={() => navigation.navigate('ProfileSecurity')}
                         style={{
                             flexDirection: 'row',
                             alignItems: 'center',
@@ -458,221 +432,6 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                     </Text>
                 </TouchableOpacity>
             </ScrollView>
-
-            <AppModal
-                visible={isPreferencesOpen}
-                onClose={() => setIsPreferencesOpen(false)}
-                overlayPadding={16}
-                contentStyle={{
-                    height: preferencesModalHeight,
-                    maxHeight: viewportHeight - 32,
-                }}
-            >
-                <View
-                    style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        marginBottom: 14,
-                    }}
-                >
-                    <Text
-                        style={{
-                            color: theme.textPrimary,
-                            fontSize: 18,
-                            fontWeight: '700',
-                        }}
-                    >
-                        {t('profile.preferences.title')}
-                    </Text>
-                    <TouchableOpacity
-                        onPress={() => setIsPreferencesOpen(false)}
-                        hitSlop={8}
-                        style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: 8,
-                            backgroundColor: theme.surface,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        }}
-                    >
-                        <Ionicons
-                            name='close'
-                            size={18}
-                            color={theme.textPrimary}
-                        />
-                    </TouchableOpacity>
-                </View>
-
-                <ScrollView
-                    style={{ flex: 1 }}
-                    showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ gap: 14, paddingBottom: 8 }}
-                >
-                    <ProfileRestIntervalSection
-                        seconds={restIntervalSeconds}
-                        onChangeSeconds={handleChangeRestInterval}
-                    />
-
-                    <View
-                        style={{
-                            backgroundColor: theme.card,
-                            borderRadius: 14,
-                            padding: 16,
-                            borderWidth: 1,
-                            borderColor: theme.border,
-                            gap: 12,
-                        }}
-                    >
-                        <View>
-                            <Text
-                                style={{
-                                    color: theme.textPrimary,
-                                    fontSize: 15,
-                                    fontWeight: '700',
-                                }}
-                            >
-                                {t('profile.theme.title')}
-                            </Text>
-                            <Text
-                                style={{
-                                    color: theme.textMuted,
-                                    fontSize: 12,
-                                    marginTop: 2,
-                                }}
-                            >
-                                {t('profile.theme.description')}
-                            </Text>
-                        </View>
-
-                        <TouchableOpacity
-                            activeOpacity={0.8}
-                            onPress={toggle}
-                            style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                backgroundColor: theme.accentSoft,
-                                borderRadius: 12,
-                                paddingHorizontal: 14,
-                                paddingVertical: 12,
-                                borderWidth: 1,
-                                borderColor: theme.accent + '45',
-                            }}
-                        >
-                            <View
-                                style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    gap: 10,
-                                }}
-                            >
-                                <Ionicons
-                                    name={
-                                        theme.mode === 'dark' ? 'moon' : 'sunny'
-                                    }
-                                    size={19}
-                                    color={theme.accent}
-                                />
-                                <Text
-                                    style={{
-                                        color: theme.textPrimary,
-                                        fontSize: 14,
-                                        fontWeight: '700',
-                                    }}
-                                >
-                                    {t(
-                                        theme.mode === 'dark'
-                                            ? 'profile.theme.dark'
-                                            : 'profile.theme.light',
-                                    )}
-                                </Text>
-                            </View>
-                            <Ionicons
-                                name='swap-horizontal'
-                                size={18}
-                                color={theme.textMuted}
-                            />
-                        </TouchableOpacity>
-                    </View>
-
-                    <ProfileLanguageSection
-                        locale={locale}
-                        onSelectLocale={setLocale}
-                    />
-                </ScrollView>
-            </AppModal>
-
-            <AppModal
-                visible={isSecurityOpen}
-                onClose={() => setIsSecurityOpen(false)}
-                overlayPadding={16}
-                compact
-            >
-                <KeyboardAvoidingView
-                    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                >
-                    <View
-                        style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            marginBottom: 4,
-                        }}
-                    >
-                        <Text
-                            style={{
-                                color: theme.textPrimary,
-                                fontSize: 18,
-                                fontWeight: '700',
-                            }}
-                        >
-                            {t('profile.form.title')}
-                        </Text>
-                        <TouchableOpacity
-                            onPress={() => setIsSecurityOpen(false)}
-                            hitSlop={8}
-                            style={{
-                                width: 32,
-                                height: 32,
-                                borderRadius: 8,
-                                backgroundColor: theme.surface,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}
-                        >
-                            <Ionicons
-                                name='close'
-                                size={18}
-                                color={theme.textPrimary}
-                            />
-                        </TouchableOpacity>
-                    </View>
-                    <Text
-                        style={{
-                            color: theme.textMuted,
-                            fontSize: 13,
-                            marginBottom: 16,
-                        }}
-                    >
-                        {t('profile.form.description')}
-                    </Text>
-
-                    <ScrollView
-                        showsVerticalScrollIndicator={false}
-                        keyboardShouldPersistTaps='handled'
-                    >
-                        <ProfilePasswordSection
-                            values={values}
-                            errors={errors}
-                            isSubmitting={isSubmitting}
-                            setField={setField}
-                            onSave={handleSaveProfile}
-                        />
-                    </ScrollView>
-                </KeyboardAvoidingView>
-            </AppModal>
 
             <ProfileCreditsModal
                 visible={isModalVisible}

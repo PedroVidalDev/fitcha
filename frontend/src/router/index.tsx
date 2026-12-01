@@ -28,6 +28,8 @@ import CustomMachinesScreen from '../screens/CustomMachines'
 import HomeScreen from '../screens/Home'
 import LoginScreen from '../screens/Login'
 import ProfileScreen from '../screens/Profile'
+import ProfilePreferencesScreen from '../screens/ProfilePreferences'
+import ProfileSecurityScreen from '../screens/ProfileSecurity'
 import RegisterScreen from '../screens/Register'
 import WeekScreen from '../screens/Week'
 import WorkoutScreen from '../screens/Workout'
@@ -369,6 +371,24 @@ export function AppNavigator() {
                                     headerShown: false,
                                     animation: 'slide_from_bottom',
                                     gestureEnabled: false,
+                                }}
+                            />
+
+                            <Stack.Screen
+                                name='ProfilePreferences'
+                                component={ProfilePreferencesScreen}
+                                options={{
+                                    title: translate(
+                                        'profile.preferences.title',
+                                    ),
+                                }}
+                            />
+
+                            <Stack.Screen
+                                name='ProfileSecurity'
+                                component={ProfileSecurityScreen}
+                                options={{
+                                    title: translate('profile.form.title'),
                                 }}
                             />
                         </>

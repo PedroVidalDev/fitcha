@@ -15,4 +15,6 @@ export type RootStackParamList = {
     Day: { workoutId: number }
     MachineDetail: { machineId: string }
     Workout: { workoutId: number; resume?: boolean }
+    ProfilePreferences: undefined
+    ProfileSecurity: undefined
 }
