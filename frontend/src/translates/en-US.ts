@@ -128,6 +128,8 @@ export const enUS: TranslationDictionary = {
     'profile.restInterval.title': 'Rest interval',
     'profile.restInterval.description':
         'Set the default rest timer duration between sets during workouts.',
+    'profile.preferences.title': 'Preferences',
+    'profile.preferences.subtitle': 'Rest {rest} · {theme} · {language}',
     'profile.logout': 'Log out',
     'profile.language.description':
         'Choose the default language saved on this device. Already migrated screens update immediately.',

@@ -129,6 +129,8 @@ export const esES: TranslationDictionary = {
     'profile.restInterval.title': 'Intervalo de descanso',
     'profile.restInterval.description':
         'Define el tiempo predeterminado del temporizador entre series durante el entrenamiento.',
+    'profile.preferences.title': 'Preferencias',
+    'profile.preferences.subtitle': 'Descanso {rest} · {theme} · {language}',
     'profile.logout': 'Cerrar sesión',
     'profile.language.description':
         'Elige el idioma predeterminado guardado en este dispositivo. Las pantallas ya migradas cambian al instante.',

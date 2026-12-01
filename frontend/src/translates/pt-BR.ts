@@ -126,6 +126,8 @@ export const ptBR = {
     'profile.restInterval.title': 'Intervalo de descanso',
     'profile.restInterval.description':
         'Defina o tempo padrão do cronômetro entre séries durante o treino.',
+    'profile.preferences.title': 'Preferências',
+    'profile.preferences.subtitle': 'Descanso {rest} · {theme} · {language}',
     'profile.logout': 'Sair da conta',
     'profile.language.description':
         'Escolha o idioma padrão salvo neste dispositivo. As telas já migradas mudam na hora.',

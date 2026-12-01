@@ -1,10 +1,7 @@
 import { Input } from '@/src/components/Input'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Text, TouchableOpacity } from 'react-native'
-import { ProfileCard } from '../ProfileCard'
-import { ProfileSectionHeading } from '../ProfileSectionHeading'
+import { Text, TouchableOpacity, View } from 'react-native'
 import { type ProfilePasswordSectionProps } from './types'
 
 export function ProfilePasswordSection(props: ProfilePasswordSectionProps) {
@@ -13,12 +10,7 @@ export function ProfilePasswordSection(props: ProfilePasswordSectionProps) {
     const { t } = useI18n()
 
     return (
-        <ProfileCard>
-            <ProfileSectionHeading
-                title={t('profile.form.title')}
-                description={t('profile.form.description')}
-            />
-
+        <View>
             <Input
                 label={t('profile.form.currentPasswordLabel')}
                 icon='key-outline'
@@ -50,35 +42,30 @@ export function ProfilePasswordSection(props: ProfilePasswordSectionProps) {
             />
 
             <TouchableOpacity
-                activeOpacity={0.8}
+                activeOpacity={0.82}
                 disabled={isSubmitting}
                 onPress={onSave}
                 style={{
-                    marginTop: 8,
-                    opacity: isSubmitting ? 0.8 : 1,
+                    marginTop: 6,
+                    backgroundColor: theme.accent,
+                    borderRadius: 10,
+                    paddingVertical: 13,
+                    alignItems: 'center',
+                    opacity: isSubmitting ? 0.75 : 1,
                 }}
             >
-                <LinearGradient
-                    colors={theme.gradientAccent}
+                <Text
                     style={{
-                        borderRadius: 16,
-                        paddingVertical: 16,
-                        alignItems: 'center',
+                        color: theme.btnColor,
+                        fontSize: 15,
+                        fontWeight: '700',
                     }}
                 >
-                    <Text
-                        style={{
-                            color: theme.btnColor,
-                            fontSize: 16,
-                            fontWeight: '900',
-                        }}
-                    >
-                        {isSubmitting
-                            ? t('profile.form.saving')
-                            : t('profile.form.save')}
-                    </Text>
-                </LinearGradient>
+                    {isSubmitting
+                        ? t('profile.form.saving')
+                        : t('profile.form.save')}
+                </Text>
             </TouchableOpacity>
-        </ProfileCard>
+        </View>
     )
 }

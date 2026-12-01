@@ -6,7 +6,7 @@ import { ProfileCard } from '../ProfileCard'
 import { type ProfileHeaderCardProps } from './types'
 
 export function ProfileHeaderCard(props: ProfileHeaderCardProps) {
-    const { name } = props
+    const { name, email } = props
     const { t: theme } = useTheme()
     const { t } = useI18n()
 
@@ -17,14 +17,13 @@ export function ProfileHeaderCard(props: ProfileHeaderCardProps) {
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 14,
-                    marginBottom: 12,
                 }}
             >
                 <View
                     style={{
-                        width: 52,
-                        height: 52,
-                        borderRadius: 26,
+                        width: 54,
+                        height: 54,
+                        borderRadius: 27,
                         backgroundColor: theme.accent,
                         justifyContent: 'center',
                         alignItems: 'center',
@@ -33,7 +32,7 @@ export function ProfileHeaderCard(props: ProfileHeaderCardProps) {
                     <Text
                         style={{
                             color: theme.btnColor,
-                            fontSize: 19,
+                            fontSize: 20,
                             fontWeight: '700',
                         }}
                     >
@@ -41,8 +40,9 @@ export function ProfileHeaderCard(props: ProfileHeaderCardProps) {
                     </Text>
                 </View>
 
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                     <Text
+                        numberOfLines={1}
                         style={{
                             color: theme.textPrimary,
                             fontSize: 20,
@@ -52,26 +52,17 @@ export function ProfileHeaderCard(props: ProfileHeaderCardProps) {
                         {name}
                     </Text>
                     <Text
+                        numberOfLines={1}
                         style={{
                             color: theme.textMuted,
                             fontSize: 13,
                             marginTop: 2,
                         }}
                     >
-                        {t('navigation.profile')}
+                        {email || t('navigation.profile')}
                     </Text>
                 </View>
             </View>
-
-            <Text
-                style={{
-                    color: theme.textMuted,
-                    fontSize: 13,
-                    lineHeight: 19,
-                }}
-            >
-                {t('profile.header.description')}
-            </Text>
         </ProfileCard>
     )
 }
