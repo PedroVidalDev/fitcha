@@ -15,6 +15,7 @@ import {
     TextInput,
     TouchableOpacity,
     View,
+    useWindowDimensions,
 } from 'react-native'
 import { AppModal } from '../AppModal'
 import { Input } from '../Input'
@@ -25,6 +26,11 @@ export function CustomMachineFormModal(props: CustomMachineFormModalProps) {
     const { visible, machine, onClose, onSubmit } = props
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const { height: viewportHeight } = useWindowDimensions()
+    const modalHeight = Math.max(
+        Math.min(Math.round(viewportHeight * 0.86), viewportHeight - 32),
+        320,
+    )
     const [name, setName] = useState('')
     const [description, setDescription] = useState('')
     const [photo, setPhoto] = useState<string>()
@@ -112,10 +118,14 @@ export function CustomMachineFormModal(props: CustomMachineFormModalProps) {
         <AppModal
             visible={visible}
             onClose={isSubmitting ? () => undefined : onClose}
-            overlayPadding={10}
-            contentStyle={{ minHeight: '88%', maxHeight: '96%' }}
+            overlayPadding={16}
+            contentStyle={{
+                height: modalHeight,
+                maxHeight: viewportHeight - 32,
+            }}
         >
             <ScrollView
+                style={{ flex: 1 }}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps='handled'
                 contentContainerStyle={{ paddingBottom: 8 }}

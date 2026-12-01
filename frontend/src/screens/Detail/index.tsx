@@ -12,6 +12,7 @@ import { useCallback, useLayoutEffect, useState } from 'react'
 import {
     Alert,
     Linking,
+    Platform,
     ScrollView,
     Text,
     TouchableOpacity,
@@ -228,6 +229,7 @@ export default function MachineDetailScreen() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         backgroundColor: t.surface,
+                        marginRight: Platform.OS === 'web' ? 16 : 4,
                         opacity:
                             history.length === 0 || isTransferring ? 0.4 : 1,
                     }}

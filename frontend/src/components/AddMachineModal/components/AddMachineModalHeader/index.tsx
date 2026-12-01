@@ -11,10 +11,10 @@ export function AddMachineModalHeader(props: AddMachineModalHeaderProps) {
     return (
         <Text
             style={{
-                color: t.accent,
-                fontSize: 20,
-                fontWeight: '800',
-                marginBottom: 18,
+                color: t.textPrimary,
+                fontSize: 18,
+                fontWeight: '700',
+                marginBottom: 14,
             }}
         >
             {translate(titleKey)}

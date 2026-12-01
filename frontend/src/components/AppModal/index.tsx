@@ -23,9 +23,13 @@ export function AppModal(props: AppModalProps) {
     const fade = useRef(new Animated.Value(0)).current
     const { t } = useTheme()
     const { height: viewportHeight } = useWindowDimensions()
+    const maxModalHeight = Math.max(viewportHeight - overlayPadding * 2, 240)
+    const defaultMaxHeight = compact
+        ? maxModalHeight
+        : Math.min(Math.round(viewportHeight * 0.86), maxModalHeight)
     const modalMinHeight = Math.min(
-        viewportHeight * 0.5,
-        viewportHeight - overlayPadding * 2,
+        Math.round(viewportHeight * 0.45),
+        defaultMaxHeight,
     )
 
     useEffect(() => {
@@ -72,6 +76,7 @@ export function AppModal(props: AppModalProps) {
                         transform: [{ scale }],
                         width: '100%',
                         maxWidth: 440,
+                        maxHeight: maxModalHeight,
                     }}
                 >
                     <View
@@ -80,17 +85,15 @@ export function AppModal(props: AppModalProps) {
                                 width: '100%',
                                 ...(compact
                                     ? {
-                                          maxHeight:
-                                              viewportHeight -
-                                              overlayPadding * 2,
+                                          maxHeight: maxModalHeight,
                                       }
                                     : {
                                           minHeight: modalMinHeight,
-                                          maxHeight: '82%',
+                                          maxHeight: defaultMaxHeight,
                                       }),
                                 backgroundColor: t.card,
                                 borderRadius: 16,
-                                padding: 22,
+                                padding: 20,
                                 borderWidth: 1,
                                 borderColor: t.border,
                                 overflow: 'hidden',

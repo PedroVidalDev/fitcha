@@ -1,7 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient'
-import { Text, TouchableOpacity, View } from 'react-native'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { Text, TouchableOpacity, View } from 'react-native'
 import { type AddMachineFooterActionsProps } from './types'
 
 export function AddMachineFooterActions(props: AddMachineFooterActionsProps) {
@@ -19,15 +18,26 @@ export function AddMachineFooterActions(props: AddMachineFooterActionsProps) {
             style={{
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
-                gap: 12,
-                marginTop: 18,
+                gap: 10,
+                marginTop: 12,
+                paddingTop: 14,
+                borderTopWidth: 1,
+                borderTopColor: t.border,
             }}
         >
-            <TouchableOpacity onPress={onClose} style={{ padding: 12 }}>
+            <TouchableOpacity
+                onPress={onClose}
+                style={{
+                    paddingHorizontal: 16,
+                    paddingVertical: 11,
+                    borderRadius: 10,
+                    backgroundColor: t.surface,
+                }}
+            >
                 <Text
                     style={{
-                        color: t.textMuted,
-                        fontSize: 15,
+                        color: t.textPrimary,
+                        fontSize: 14,
                         fontWeight: '600',
                     }}
                 >
@@ -37,28 +47,25 @@ export function AddMachineFooterActions(props: AddMachineFooterActionsProps) {
 
             <TouchableOpacity
                 onPress={onAdd}
-                activeOpacity={0.75}
+                activeOpacity={0.82}
                 disabled={!canAdd}
-                style={{ opacity: canAdd ? 1 : 0.5 }}
+                style={{
+                    backgroundColor: t.accent,
+                    paddingHorizontal: 20,
+                    paddingVertical: 11,
+                    borderRadius: 10,
+                    opacity: canAdd ? 1 : 0.45,
+                }}
             >
-                <LinearGradient
-                    colors={t.gradientAccent}
+                <Text
                     style={{
-                        paddingHorizontal: 24,
-                        paddingVertical: 12,
-                        borderRadius: 12,
+                        color: t.btnColor,
+                        fontSize: 14,
+                        fontWeight: '700',
                     }}
                 >
-                    <Text
-                        style={{
-                            color: t.btnColor,
-                            fontSize: 15,
-                            fontWeight: '800',
-                        }}
-                    >
-                        {translate(actionLabelKey)}
-                    </Text>
-                </LinearGradient>
+                    {translate(actionLabelKey)}
+                </Text>
             </TouchableOpacity>
         </View>
     )

@@ -1,7 +1,7 @@
 import { MACHINE_CATEGORIES } from '@/src/constants/categories'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { AddMachineCategoryChip } from './components/AddMachineCategoryChip'
 import { type AddMachineCategoryFiltersProps } from './types'
 
@@ -13,26 +13,24 @@ export function AddMachineCategoryFilters(
     const { t: translate } = useI18n()
 
     return (
-        <>
+        <View style={{ marginBottom: 14 }}>
             <Text
                 style={{
-                    color: t.textDim,
-                    fontSize: 11,
-                    fontWeight: '700',
-                    textTransform: 'uppercase',
-                    letterSpacing: 1,
+                    color: t.textMuted,
+                    fontSize: 12,
+                    fontWeight: '600',
                     marginBottom: 8,
                 }}
             >
                 {translate('addMachine.categoryLabel')}
             </Text>
 
-            <View
-                style={{
-                    flexDirection: 'row',
-                    flexWrap: 'wrap',
+            <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{
                     gap: 8,
-                    marginBottom: 16,
+                    paddingRight: 8,
                 }}
             >
                 <AddMachineCategoryChip
@@ -51,7 +49,7 @@ export function AddMachineCategoryFilters(
                         onPress={() => onSelectFilter(category.key)}
                     />
                 ))}
-            </View>
-        </>
+            </ScrollView>
+        </View>
     )
 }

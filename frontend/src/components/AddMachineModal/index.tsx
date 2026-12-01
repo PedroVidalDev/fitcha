@@ -7,7 +7,13 @@ import {
 } from '@/src/services/machineData'
 import { Ionicons } from '@expo/vector-icons'
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import {
+    ScrollView,
+    Text,
+    TouchableOpacity,
+    View,
+    useWindowDimensions,
+} from 'react-native'
 import { useI18n } from '../../contexts/I18nContext'
 import { useTheme } from '../../contexts/ThemeContext'
 import { AppModal } from '../AppModal'
@@ -43,6 +49,11 @@ export function AddMachineModal(props: AddMachineModalProps) {
     } = props
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const { height: viewportHeight } = useWindowDimensions()
+    const modalHeight = Math.max(
+        Math.min(Math.round(viewportHeight * 0.86), viewportHeight - 32),
+        320,
+    )
     const [options, setOptions] = useState<AddMachineOption[]>([])
     const [query, setQuery] = useState('')
     const [debouncedQuery, setDebouncedQuery] = useState('')
@@ -205,17 +216,21 @@ export function AddMachineModal(props: AddMachineModalProps) {
             <AppModal
                 visible={visible && !isCustomFormVisible}
                 onClose={resetAndClose}
-                overlayPadding={10}
-                contentStyle={{ minHeight: '88%', maxHeight: '96%' }}
+                overlayPadding={16}
+                contentStyle={{
+                    height: modalHeight,
+                    maxHeight: viewportHeight - 32,
+                }}
             >
+                <AddMachineModalHeader titleKey={titleKey} />
+
                 <ScrollView
-                    contentContainerStyle={{ paddingBottom: 8 }}
+                    style={{ flex: 1 }}
+                    contentContainerStyle={{ paddingBottom: 12 }}
                     showsVerticalScrollIndicator={false}
                     bounces={false}
                     keyboardShouldPersistTaps='handled'
                 >
-                    <AddMachineModalHeader titleKey={titleKey} />
-
                     {!substitutionGroup ? (
                         <AddMachineSourceFilters
                             sourceFilter={sourceFilter}
