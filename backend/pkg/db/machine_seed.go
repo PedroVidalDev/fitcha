@@ -21,6 +21,7 @@ type catalogMachineSeedItem struct {
 	Description       string   `json:"description"`
 	Instructions      []string `json:"instructions"`
 	Photo             string   `json:"photo"`
+	Images            []string `json:"images"`
 	CategoryKey       string   `json:"categoryKey"`
 	SubstitutionGroup string   `json:"substitutionGroup"`
 	TrackingType      string   `json:"trackingType"`
@@ -44,13 +45,31 @@ func loadCatalogMachines() ([]models.Machine, error) {
 			return nil, fmt.Errorf("configuracao invalida para maquina %q: %w", item.Slug, err)
 		}
 
+		images := make([]models.MachineImage, 0, len(item.Images))
+		for position, imageURL := range item.Images {
+			if imageURL == "" {
+				continue
+			}
+			images = append(images, models.MachineImage{
+				MachineID: item.ID,
+				URL:       imageURL,
+				Position:  position,
+			})
+		}
+
+		photo := item.Photo
+		if photo == "" && len(images) > 0 {
+			photo = images[0].URL
+		}
+
 		machines = append(machines, models.Machine{
 			ID:                item.ID,
 			Slug:              item.Slug,
 			Name:              item.Name,
 			Description:       item.Description,
 			Instructions:      models.StringList(item.Instructions),
-			Photo:             item.Photo,
+			Photo:             photo,
+			Images:            images,
 			CategoryKey:       item.CategoryKey,
 			SubstitutionGroup: item.SubstitutionGroup,
 			TrackingType:      trackingType,

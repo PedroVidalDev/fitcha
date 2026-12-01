@@ -18,7 +18,12 @@
       "supino reto",
       "bench press",
       "press reto"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Bench_Press_-_Medium_Grip/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg"
   },
   {
     "id": "mach000000000002",
@@ -38,7 +43,12 @@
     "aliases": [
       "supino inclinado",
       "incline dumbbell press"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Press/0.jpg"
   },
   {
     "id": "mach000000000003",
@@ -60,7 +70,12 @@
       "fly maquina",
       "crucifixo",
       "crucifixo na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butterfly/0.jpg"
   },
   {
     "id": "mach000000000004",
@@ -80,7 +95,12 @@
     "aliases": [
       "supino declinado",
       "decline bench press"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Barbell_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Barbell_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Barbell_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000005",
@@ -100,7 +120,12 @@
     "aliases": [
       "incline bench press",
       "supino barra inclinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg"
   },
   {
     "id": "mach000000000006",
@@ -120,7 +145,12 @@
     "aliases": [
       "dumbbell bench press",
       "supino halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000007",
@@ -140,7 +170,12 @@
     "aliases": [
       "dumbbell fly",
       "fly halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Flyes/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Flyes/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Flyes/0.jpg"
   },
   {
     "id": "mach000000000008",
@@ -160,7 +195,12 @@
     "aliases": [
       "crossover alto",
       "cable crossover"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crossover/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crossover/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crossover/0.jpg"
   },
   {
     "id": "mach000000000009",
@@ -181,7 +221,12 @@
       "crossover medio",
       "cross over",
       "crossover na polia media"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crossover/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crossover/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crossover/0.jpg"
   },
   {
     "id": "mach000000000010",
@@ -201,7 +246,12 @@
     "aliases": [
       "crossover baixo",
       "low cable fly"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Low_Cable_Crossover/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Low_Cable_Crossover/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Low_Cable_Crossover/0.jpg"
   },
   {
     "id": "mach000000000011",
@@ -222,7 +272,12 @@
       "push up",
       "flexao",
       "flexao de braco"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pushups/0.jpg"
   },
   {
     "id": "mach000000000012",
@@ -243,7 +298,12 @@
       "supino maquina",
       "press maquina",
       "chest press na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000013",
@@ -263,7 +323,12 @@
     "aliases": [
       "pullover",
       "dumbbell pullover"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Dumbbell_Pullover/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Dumbbell_Pullover/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Dumbbell_Pullover/0.jpg"
   },
   {
     "id": "mach000000000014",
@@ -284,7 +349,12 @@
       "lat pulldown",
       "puxada alta",
       "pulldown"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Full_Range-Of-Motion_Lat_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Full_Range-Of-Motion_Lat_Pulldown/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Full_Range-Of-Motion_Lat_Pulldown/0.jpg"
   },
   {
     "id": "mach000000000015",
@@ -304,7 +374,12 @@
     "aliases": [
       "seated row",
       "remada sentada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Rows/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Rows/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Rows/0.jpg"
   },
   {
     "id": "mach000000000016",
@@ -324,7 +399,12 @@
     "aliases": [
       "barbell row",
       "remada barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Barbell_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Barbell_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Barbell_Row/0.jpg"
   },
   {
     "id": "mach000000000017",
@@ -344,7 +424,12 @@
     "aliases": [
       "reverse grip pulldown",
       "pulldown supinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Underhand_Cable_Pulldowns/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Underhand_Cable_Pulldowns/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Underhand_Cable_Pulldowns/0.jpg"
   },
   {
     "id": "mach000000000018",
@@ -364,7 +449,12 @@
     "aliases": [
       "one arm row",
       "remada unilateral"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Dumbbell_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Dumbbell_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Dumbbell_Row/0.jpg"
   },
   {
     "id": "mach000000000019",
@@ -384,7 +474,12 @@
     "aliases": [
       "t-bar row",
       "cavalinho"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/T-Bar_Row_with_Handle/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/T-Bar_Row_with_Handle/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/T-Bar_Row_with_Handle/0.jpg"
   },
   {
     "id": "mach000000000020",
@@ -405,7 +500,12 @@
       "neutral grip pulldown",
       "puxada triangulo",
       "puxada neutra com triangulo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/V-Bar_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/V-Bar_Pulldown/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/V-Bar_Pulldown/0.jpg"
   },
   {
     "id": "mach000000000021",
@@ -426,7 +526,12 @@
       "machine row",
       "remada articulada",
       "remada na maquina articulada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Iso_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Iso_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Iso_Row/0.jpg"
   },
   {
     "id": "mach000000000022",
@@ -446,7 +551,12 @@
     "aliases": [
       "pull up",
       "barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pullups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pullups/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pullups/0.jpg"
   },
   {
     "id": "mach000000000023",
@@ -467,7 +577,12 @@
       "straight arm pulldown",
       "pullover no cabo",
       "pulldown com braco reto"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Straight-Arm_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Straight-Arm_Pulldown/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Straight-Arm_Pulldown/0.jpg"
   },
   {
     "id": "mach000000000024",
@@ -487,7 +602,12 @@
     "aliases": [
       "serrote",
       "supported one arm row"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Dumbbell_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Dumbbell_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Dumbbell_Row/0.jpg"
   },
   {
     "id": "mach000000000025",
@@ -507,7 +627,12 @@
     "aliases": [
       "close grip pulldown",
       "pulldown fechado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Front_Lat_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Front_Lat_Pulldown/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Front_Lat_Pulldown/0.jpg"
   },
   {
     "id": "mach000000000026",
@@ -527,7 +652,12 @@
     "aliases": [
       "cable row rope",
       "remada corda"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Rows/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Rows/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Rows/0.jpg"
   },
   {
     "id": "mach000000000027",
@@ -548,7 +678,12 @@
       "squat",
       "agachamento barra",
       "barbell squat"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Squat/0.jpg"
   },
   {
     "id": "mach000000000028",
@@ -569,7 +704,12 @@
       "leg press",
       "leg 45",
       "leg press 45 graus"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Press/0.jpg"
   },
   {
     "id": "mach000000000029",
@@ -589,7 +729,12 @@
     "aliases": [
       "extensora",
       "leg extension"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Extensions/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Extensions/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Extensions/0.jpg"
   },
   {
     "id": "mach000000000030",
@@ -610,7 +755,12 @@
       "flexora",
       "leg curl",
       "lying leg curl"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Leg_Curls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Leg_Curls/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Leg_Curls/0.jpg"
   },
   {
     "id": "mach000000000031",
@@ -631,7 +781,12 @@
       "adutora",
       "adductor machine",
       "thigh adductor"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Thigh_Adductor/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Thigh_Adductor/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Thigh_Adductor/0.jpg"
   },
   {
     "id": "mach000000000032",
@@ -652,7 +807,12 @@
       "abdutora",
       "abductor machine",
       "thigh abductor"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Thigh_Abductor/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Thigh_Abductor/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Thigh_Abductor/0.jpg"
   },
   {
     "id": "mach000000000033",
@@ -673,7 +833,12 @@
       "stiff",
       "romanian deadlift",
       "stiff-legged barbell deadlift"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift/0.jpg"
   },
   {
     "id": "mach000000000034",
@@ -694,7 +859,12 @@
       "rdl",
       "terra romeno",
       "romanian deadlift"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift/0.jpg"
   },
   {
     "id": "mach000000000035",
@@ -715,7 +885,12 @@
       "lunge",
       "afundo",
       "dumbbell lunges"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lunges/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lunges/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lunges/0.jpg"
   },
   {
     "id": "mach000000000036",
@@ -736,7 +911,12 @@
       "walking lunge",
       "passada",
       "bodyweight walking lunge"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Walking_Lunge/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Walking_Lunge/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Walking_Lunge/0.jpg"
   },
   {
     "id": "mach000000000037",
@@ -757,7 +937,12 @@
       "bulgarian split squat",
       "bulgaro",
       "agachamento bulgaro"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Split_Squats/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Split_Squats/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Split_Squats/0.jpg"
   },
   {
     "id": "mach000000000038",
@@ -778,7 +963,12 @@
       "hack",
       "hack machine",
       "agachamento hack"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hack_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hack_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hack_Squat/0.jpg"
   },
   {
     "id": "mach000000000039",
@@ -799,7 +989,12 @@
       "smith squat",
       "agachamento guiado",
       "smith machine squat"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Squat/0.jpg"
   },
   {
     "id": "mach000000000040",
@@ -819,7 +1014,12 @@
     "aliases": [
       "horizontal leg press",
       "leg press horizontal"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leg_Press/0.jpg"
   },
   {
     "id": "mach000000000041",
@@ -839,7 +1039,12 @@
     "aliases": [
       "seated leg curl",
       "flexora sentada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Leg_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Leg_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Leg_Curl/0.jpg"
   },
   {
     "id": "mach000000000042",
@@ -861,7 +1066,12 @@
       "glute kickback",
       "one-legged cable kickback",
       "gluteo na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/0.jpg"
   },
   {
     "id": "mach000000000043",
@@ -883,7 +1093,12 @@
       "ponte com barra",
       "barbell hip thrust",
       "elevacao pelvica com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Hip_Thrust/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Hip_Thrust/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Hip_Thrust/0.jpg"
   },
   {
     "id": "mach000000000044",
@@ -904,7 +1119,12 @@
       "standing calf raise",
       "panturrilha",
       "panturrilha em pe"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Calf_Raises/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Calf_Raises/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Calf_Raises/0.jpg"
   },
   {
     "id": "mach000000000045",
@@ -924,7 +1144,12 @@
     "aliases": [
       "shoulder press",
       "desenvolvimento ombro"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shoulder_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shoulder_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shoulder_Press/0.jpg"
   },
   {
     "id": "mach000000000046",
@@ -945,7 +1170,12 @@
       "lateral raise",
       "ombro lateral",
       "elevacao lateral"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Lateral_Raise/0.jpg"
   },
   {
     "id": "mach000000000047",
@@ -965,7 +1195,12 @@
     "aliases": [
       "overhead press",
       "military press"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shoulder_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shoulder_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shoulder_Press/0.jpg"
   },
   {
     "id": "mach000000000048",
@@ -986,7 +1221,12 @@
       "machine shoulder press",
       "press ombro maquina",
       "desenvolvimento na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Shoulder_Military_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Shoulder_Military_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Shoulder_Military_Press/0.jpg"
   },
   {
     "id": "mach000000000049",
@@ -1007,7 +1247,12 @@
       "front raise",
       "ombro frontal",
       "elevacao frontal"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Dumbbell_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Dumbbell_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Dumbbell_Raise/0.jpg"
   },
   {
     "id": "mach000000000050",
@@ -1028,7 +1273,12 @@
       "reverse fly",
       "posterior de ombro",
       "crucifixo invertido na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Machine_Flyes/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Machine_Flyes/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Machine_Flyes/0.jpg"
   },
   {
     "id": "mach000000000051",
@@ -1048,7 +1298,12 @@
     "aliases": [
       "posterior no cabo",
       "rope face pull"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Face_Pull/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Face_Pull/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Face_Pull/0.jpg"
   },
   {
     "id": "mach000000000052",
@@ -1068,7 +1323,12 @@
     "aliases": [
       "arnold press",
       "arnold"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Arnold_Dumbbell_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Arnold_Dumbbell_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Arnold_Dumbbell_Press/0.jpg"
   },
   {
     "id": "mach000000000053",
@@ -1089,7 +1349,12 @@
       "cable lateral raise",
       "lateral no cabo",
       "elevacao lateral na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Low-Pulley_Deltoid_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Low-Pulley_Deltoid_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Low-Pulley_Deltoid_Raise/0.jpg"
   },
   {
     "id": "mach000000000054",
@@ -1109,7 +1374,12 @@
     "aliases": [
       "upright row",
       "high pull"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Upright_Barbell_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Upright_Barbell_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Upright_Barbell_Row/0.jpg"
   },
   {
     "id": "mach000000000055",
@@ -1129,7 +1399,12 @@
     "aliases": [
       "dumbbell shrug",
       "shrug halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shrug/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shrug/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Shrug/0.jpg"
   },
   {
     "id": "mach000000000056",
@@ -1149,7 +1424,12 @@
     "aliases": [
       "barbell shrug",
       "shrug barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shrug/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shrug/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shrug/0.jpg"
   },
   {
     "id": "mach000000000057",
@@ -1169,7 +1449,12 @@
     "aliases": [
       "barbell curl",
       "rosca barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Curl/0.jpg"
   },
   {
     "id": "mach000000000058",
@@ -1189,7 +1474,12 @@
     "aliases": [
       "dumbbell curl",
       "rosca alternada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Alternate_Bicep_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Alternate_Bicep_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Alternate_Bicep_Curl/0.jpg"
   },
   {
     "id": "mach000000000059",
@@ -1209,7 +1499,12 @@
     "aliases": [
       "preacher curl",
       "banco scott"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Preacher_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Preacher_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Preacher_Curl/0.jpg"
   },
   {
     "id": "mach000000000060",
@@ -1229,7 +1524,12 @@
     "aliases": [
       "hammer curl",
       "martelo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hammer_Curls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hammer_Curls/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hammer_Curls/0.jpg"
   },
   {
     "id": "mach000000000061",
@@ -1249,7 +1549,12 @@
     "aliases": [
       "concentration curl",
       "concentrada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Concentration_Curls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Concentration_Curls/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Concentration_Curls/0.jpg"
   },
   {
     "id": "mach000000000062",
@@ -1269,7 +1574,12 @@
     "aliases": [
       "cable curl",
       "rosca polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Cable_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Cable_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Biceps_Cable_Curl/0.jpg"
   },
   {
     "id": "mach000000000063",
@@ -1289,7 +1599,12 @@
     "aliases": [
       "21s",
       "vinte e um"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Curl/0.jpg"
   },
   {
     "id": "mach000000000064",
@@ -1309,7 +1624,12 @@
     "aliases": [
       "incline dumbbell curl",
       "rosca inclinada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Curl/0.jpg"
   },
   {
     "id": "mach000000000065",
@@ -1329,7 +1649,12 @@
     "aliases": [
       "reverse curl",
       "rosca pronada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Barbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Barbell_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Barbell_Curl/0.jpg"
   },
   {
     "id": "mach000000000066",
@@ -1349,7 +1674,12 @@
     "aliases": [
       "single arm cable curl",
       "rosca unilateral"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_One-Arm_Cable_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_One-Arm_Cable_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_One-Arm_Cable_Curl/0.jpg"
   },
   {
     "id": "mach000000000067",
@@ -1370,7 +1700,12 @@
       "pushdown corda",
       "triceps pulley",
       "triceps corda"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown_-_Rope_Attachment/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown_-_Rope_Attachment/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown_-_Rope_Attachment/0.jpg"
   },
   {
     "id": "mach000000000068",
@@ -1391,7 +1726,12 @@
       "skull crusher",
       "triceps testa",
       "triceps testa com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Triceps_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Triceps_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Triceps_Press/0.jpg"
   },
   {
     "id": "mach000000000069",
@@ -1412,7 +1752,12 @@
       "overhead dumbbell extension",
       "frances",
       "triceps frances com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000070",
@@ -1433,7 +1778,12 @@
       "bench dips",
       "mergulho banco",
       "triceps no banco"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bench_Dips/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bench_Dips/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bench_Dips/0.jpg"
   },
   {
     "id": "mach000000000071",
@@ -1453,7 +1803,12 @@
     "aliases": [
       "close grip bench press",
       "bench fechado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Barbell_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Barbell_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Barbell_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000072",
@@ -1473,7 +1828,12 @@
     "aliases": [
       "dips",
       "paralelas"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dips_-_Triceps_Version/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dips_-_Triceps_Version/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dips_-_Triceps_Version/0.jpg"
   },
   {
     "id": "mach000000000073",
@@ -1494,7 +1854,12 @@
       "straight bar pushdown",
       "triceps barra reta",
       "triceps na polia com barra reta"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown/0.jpg"
   },
   {
     "id": "mach000000000074",
@@ -1515,7 +1880,12 @@
       "single arm pushdown",
       "triceps unilateral",
       "triceps unilateral na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_One_Arm_Tricep_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_One_Arm_Tricep_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_One_Arm_Tricep_Extension/0.jpg"
   },
   {
     "id": "mach000000000075",
@@ -1536,7 +1906,12 @@
       "overhead rope extension",
       "triceps overhead",
       "extensao de triceps acima da cabeca com corda"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rope_Overhead_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rope_Overhead_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rope_Overhead_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000076",
@@ -1557,7 +1932,12 @@
       "triceps kickback",
       "coice",
       "coice de triceps"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Tricep_Dumbbell_Kickback/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Tricep_Dumbbell_Kickback/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Tricep_Dumbbell_Kickback/0.jpg"
   },
   {
     "id": "mach000000000077",
@@ -1577,7 +1957,12 @@
     "aliases": [
       "plank",
       "prancha abdominal"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plank/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plank/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plank/0.jpg"
   },
   {
     "id": "mach000000000078",
@@ -1598,7 +1983,12 @@
       "cable crunch",
       "abdominal polia",
       "rope crunch"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crunch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Crunch/0.jpg"
   },
   {
     "id": "mach000000000079",
@@ -1619,7 +2009,12 @@
       "ab crunch machine",
       "maquina abdominal",
       "abdominal na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Crunch_Machine/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Crunch_Machine/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Crunch_Machine/0.jpg"
   },
   {
     "id": "mach000000000080",
@@ -1641,7 +2036,12 @@
       "barra abdominal",
       "hanging leg raise",
       "elevacao de pernas na barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hanging_Leg_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hanging_Leg_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hanging_Leg_Raise/0.jpg"
   },
   {
     "id": "mach000000000081",
@@ -1663,7 +2063,12 @@
       "paralela abdominal",
       "knee/hip raise on parallel bars",
       "elevacao de joelhos na paralela"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Knee_Hip_Raise_On_Parallel_Bars/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Knee_Hip_Raise_On_Parallel_Bars/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Knee_Hip_Raise_On_Parallel_Bars/0.jpg"
   },
   {
     "id": "mach000000000082",
@@ -1684,7 +2089,12 @@
       "side plank",
       "lateral plank",
       "side bridge"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Bridge/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Bridge/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Side_Bridge/0.jpg"
   },
   {
     "id": "mach000000000083",
@@ -1705,7 +2115,12 @@
       "crunch",
       "abdominal solo",
       "crunches"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Crunches/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Crunches/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Crunches/0.jpg"
   },
   {
     "id": "mach000000000084",
@@ -1726,7 +2141,12 @@
       "bicycle crunch",
       "bicicleta abdominal",
       "air bike"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Air_Bike/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Air_Bike/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Air_Bike/0.jpg"
   },
   {
     "id": "mach000000000085",
@@ -1747,7 +2167,12 @@
       "reverse crunch bench",
       "infra banco",
       "flat bench leg pull-in"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Flat_Bench_Leg_Pull-In/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Flat_Bench_Leg_Pull-In/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Flat_Bench_Leg_Pull-In/0.jpg"
   },
   {
     "id": "mach000000000086",
@@ -1769,7 +2194,12 @@
       "lombar banco romano",
       "hyperextensions (back extensions)",
       "hiperextensao lombar"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hyperextensions_Back_Extensions/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hyperextensions_Back_Extensions/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hyperextensions_Back_Extensions/0.jpg"
   },
   {
     "id": "mach000000000087",
@@ -1790,7 +2220,12 @@
       "treadmill",
       "corrida esteira",
       "running, treadmill"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Running_Treadmill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Running_Treadmill/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Running_Treadmill/0.jpg"
   },
   {
     "id": "mach000000000088",
@@ -1813,7 +2248,12 @@
       "spinning",
       "bicycling, stationary",
       "bicicleta ergometrica"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/0.jpg"
   },
   {
     "id": "mach000000000089",
@@ -1835,7 +2275,12 @@
       "transport",
       "elliptical trainer",
       "eliptico"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elliptical_Trainer/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elliptical_Trainer/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elliptical_Trainer/0.jpg"
   },
   {
     "id": "mach000000000090",
@@ -1857,7 +2302,12 @@
       "stepmill",
       "stairmaster",
       "step mill"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Stairmaster/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Stairmaster/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Stairmaster/0.jpg"
   },
   {
     "id": "mach000000000091",
@@ -1879,7 +2329,12 @@
       "remo",
       "rowing, stationary",
       "remo ergometro"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rowing_Stationary/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rowing_Stationary/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rowing_Stationary/0.jpg"
   },
   {
     "id": "mach000000000092",
@@ -1899,7 +2354,12 @@
     "aliases": [
       "assault bike",
       "fan bike"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/0.jpg"
   },
   {
     "id": "mach000000000093",
@@ -1919,7 +2379,12 @@
     "aliases": [
       "spin bike",
       "spinning"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling_Stationary/0.jpg"
   },
   {
     "id": "mach000000000094",
@@ -1939,7 +2404,12 @@
     "aliases": [
       "recumbent bike",
       "bike horizontal"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Recumbent_Bike/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Recumbent_Bike/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Recumbent_Bike/0.jpg"
   },
   {
     "id": "mach000000000095",
@@ -1959,7 +2429,12 @@
     "aliases": [
       "incline walk",
       "caminhada inclinada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Walking_Treadmill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Walking_Treadmill/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Walking_Treadmill/0.jpg"
   },
   {
     "id": "mach000000000096",
@@ -1979,7 +2454,12 @@
     "aliases": [
       "hiit treadmill",
       "tiros na esteira"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Running_Treadmill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Running_Treadmill/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Running_Treadmill/0.jpg"
   },
   {
     "id": "mach000000000097",
@@ -1999,7 +2479,12 @@
     "aliases": [
       "skierg",
       "ski machine"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rowing_Stationary/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rowing_Stationary/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rowing_Stationary/0.jpg"
   },
   {
     "id": "mach000000000098",
@@ -2019,7 +2504,12 @@
     "aliases": [
       "glider",
       "simulador de caminhada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elliptical_Trainer/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elliptical_Trainer/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elliptical_Trainer/0.jpg"
   },
   {
     "id": "mach000000000099",
@@ -2040,7 +2530,12 @@
       "jump rope",
       "corda",
       "rope jumping"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rope_Jumping/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rope_Jumping/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rope_Jumping/0.jpg"
   },
   {
     "id": "mach000000000100",
@@ -2060,7 +2555,12 @@
     "aliases": [
       "corda naval",
       "ropes"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Battling_Ropes/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Battling_Ropes/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Battling_Ropes/0.jpg"
   },
   {
     "id": "mach000000000101",
@@ -2080,7 +2580,12 @@
     "aliases": [
       "puxada alta aberta",
       "wide grip lat pulldown"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Lat_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Lat_Pulldown/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Lat_Pulldown/0.jpg"
   },
   {
     "id": "mach000000000102",
@@ -2100,7 +2605,12 @@
     "aliases": [
       "single arm lat pulldown",
       "puxada unilateral"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Arm_Lat_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Arm_Lat_Pulldown/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Arm_Lat_Pulldown/0.jpg"
   },
   {
     "id": "mach000000000103",
@@ -2120,7 +2630,12 @@
     "aliases": [
       "chest supported row",
       "remada banco inclinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Incline_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Incline_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Incline_Row/0.jpg"
   },
   {
     "id": "mach000000000104",
@@ -2142,7 +2657,12 @@
       "rosca punho",
       "seated dumbbell palms-up wrist curl",
       "flexao de punho com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Dumbbell_Palms-Up_Wrist_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Dumbbell_Palms-Up_Wrist_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Dumbbell_Palms-Up_Wrist_Curl/0.jpg"
   },
   {
     "id": "mach000000000105",
@@ -2164,7 +2684,12 @@
       "extensao punho",
       "seated dumbbell palms-down wrist curl",
       "extensao de punho com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Dumbbell_Palms-Down_Wrist_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Dumbbell_Palms-Down_Wrist_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Dumbbell_Palms-Down_Wrist_Curl/0.jpg"
   },
   {
     "id": "mach000000000106",
@@ -2185,7 +2710,12 @@
       "cable reverse curl",
       "rosca pronada polia",
       "reverse cable curl"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Cable_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Cable_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Cable_Curl/0.jpg"
   },
   {
     "id": "mach000000000107",
@@ -2206,7 +2736,12 @@
       "farmer carry",
       "farmer walk",
       "farmer's walk"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Farmers_Walk/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Farmers_Walk/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Farmers_Walk/0.jpg"
   },
   {
     "id": "mach000000000108",
@@ -2227,7 +2762,12 @@
       "bar hang",
       "dead hang",
       "suspensao na barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pullups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pullups/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pullups/0.jpg"
   },
   {
     "id": "mach000000000109",
@@ -2248,7 +2788,12 @@
       "smith machine bench press",
       "supino smith",
       "supino guiado reto"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000110",
@@ -2269,7 +2814,12 @@
       "smith machine incline bench press",
       "supino inclinado guiado",
       "inclinado no smith"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Incline_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Incline_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Incline_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000111",
@@ -2290,7 +2840,12 @@
       "smith machine decline press",
       "supino declinado guiado",
       "declinado no smith"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Decline_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Decline_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Decline_Press/0.jpg"
   },
   {
     "id": "mach000000000112",
@@ -2311,7 +2866,12 @@
       "decline dumbbell bench press",
       "supino declinado halteres",
       "press declinado com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000113",
@@ -2332,7 +2892,12 @@
       "decline dumbbell flyes",
       "crucifixo declinado",
       "fly declinado com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Flyes/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Flyes/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Flyes/0.jpg"
   },
   {
     "id": "mach000000000114",
@@ -2353,7 +2918,12 @@
       "incline dumbbell flyes",
       "crucifixo inclinado",
       "fly inclinado halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Flyes/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Flyes/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Dumbbell_Flyes/0.jpg"
   },
   {
     "id": "mach000000000115",
@@ -2374,7 +2944,12 @@
       "incline cable flye",
       "crucifixo inclinado polia",
       "fly inclinado no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Cable_Flye/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Cable_Flye/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Cable_Flye/0.jpg"
   },
   {
     "id": "mach000000000116",
@@ -2395,7 +2970,12 @@
       "flat bench cable flyes",
       "crucifixo no cabo banco reto",
       "fly reto no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Flat_Bench_Cable_Flyes/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Flat_Bench_Cable_Flyes/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Flat_Bench_Cable_Flyes/0.jpg"
   },
   {
     "id": "mach000000000117",
@@ -2416,7 +2996,12 @@
       "single-arm cable crossover",
       "crossover unilateral",
       "crucifixo unilateral no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single-Arm_Cable_Crossover/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single-Arm_Cable_Crossover/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single-Arm_Cable_Crossover/0.jpg"
   },
   {
     "id": "mach000000000118",
@@ -2437,7 +3022,12 @@
       "cable chest press",
       "press peito no cabo",
       "supino sentado no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Chest_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Chest_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Chest_Press/0.jpg"
   },
   {
     "id": "mach000000000119",
@@ -2458,7 +3048,12 @@
       "incline cable chest press",
       "press inclinado no cabo",
       "supino inclinado na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Cable_Chest_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Cable_Chest_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Cable_Chest_Press/0.jpg"
   },
   {
     "id": "mach000000000120",
@@ -2480,7 +3075,12 @@
       "press em pe no cabo",
       "supino em pe na polia",
       "supino em pe no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Chest_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Chest_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Chest_Press/0.jpg"
   },
   {
     "id": "mach000000000121",
@@ -2501,7 +3101,12 @@
       "leverage chest press",
       "supino articulado",
       "hammer strength chest press"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Chest_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Chest_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Chest_Press/0.jpg"
   },
   {
     "id": "mach000000000122",
@@ -2522,7 +3127,12 @@
       "leverage incline chest press",
       "supino inclinado articulado",
       "inclinado articulado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Incline_Chest_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Incline_Chest_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Incline_Chest_Press/0.jpg"
   },
   {
     "id": "mach000000000123",
@@ -2543,7 +3153,12 @@
       "leverage decline chest press",
       "supino declinado articulado",
       "declinado articulado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Decline_Chest_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Decline_Chest_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Decline_Chest_Press/0.jpg"
   },
   {
     "id": "mach000000000124",
@@ -2565,7 +3180,12 @@
       "chest dips",
       "mergulho para peito",
       "paralelas peitoral"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dips_-_Chest_Version/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dips_-_Chest_Version/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dips_-_Chest_Version/0.jpg"
   },
   {
     "id": "mach000000000125",
@@ -2586,7 +3206,12 @@
       "dumbbell bench press with neutral grip",
       "supino neutro halteres",
       "supino pegada neutra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/0.jpg"
   },
   {
     "id": "mach000000000126",
@@ -2607,7 +3232,12 @@
       "hammer grip incline db bench press",
       "supino inclinado pegada martelo",
       "supino inclinado neutro"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hammer_Grip_Incline_DB_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hammer_Grip_Incline_DB_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hammer_Grip_Incline_DB_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000127",
@@ -2628,7 +3258,12 @@
       "one arm dumbbell bench press",
       "supino unilateral com halter",
       "supino um braco halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Arm_Dumbbell_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Arm_Dumbbell_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Arm_Dumbbell_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000128",
@@ -2649,7 +3284,12 @@
       "one-arm flat bench dumbbell flye",
       "crucifixo unilateral halter",
       "fly unilateral banco reto"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Flat_Bench_Dumbbell_Flye/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Flat_Bench_Dumbbell_Flye/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Flat_Bench_Dumbbell_Flye/0.jpg"
   },
   {
     "id": "mach000000000129",
@@ -2670,7 +3310,12 @@
       "wide-grip barbell bench press",
       "supino aberto barra",
       "supino pegada larga"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Barbell_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Barbell_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Barbell_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000130",
@@ -2691,7 +3336,12 @@
       "barbell guillotine bench press",
       "supino guilhotina",
       "guillotine press"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Guillotine_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Guillotine_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Guillotine_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000131",
@@ -2712,7 +3362,12 @@
       "svend press",
       "press com anilha",
       "svend press peito"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Svend_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Svend_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Svend_Press/0.jpg"
   },
   {
     "id": "mach000000000132",
@@ -2733,7 +3388,12 @@
       "around the worlds",
       "volta ao mundo halteres",
       "crucifixo circular"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Around_The_Worlds/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Around_The_Worlds/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Around_The_Worlds/0.jpg"
   },
   {
     "id": "mach000000000133",
@@ -2755,7 +3415,12 @@
       "flexao inclinada",
       "push up inclinado",
       "flexao de braco inclinada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Push-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Push-Up/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Push-Up/0.jpg"
   },
   {
     "id": "mach000000000134",
@@ -2777,7 +3442,12 @@
       "flexao declinada",
       "flexao com pes elevados",
       "flexao de braco declinada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Push-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Push-Up/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Push-Up/0.jpg"
   },
   {
     "id": "mach000000000135",
@@ -2799,7 +3469,12 @@
       "flexao aberta",
       "wide push up",
       "flexao de braco aberta"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push-Up_Wide/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push-Up_Wide/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push-Up_Wide/0.jpg"
   },
   {
     "id": "mach000000000136",
@@ -2821,7 +3496,12 @@
       "flexao explosiva",
       "plyometric push up",
       "flexao pliometrica"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plyo_Push-up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plyo_Push-up/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plyo_Push-up/0.jpg"
   },
   {
     "id": "mach000000000137",
@@ -2843,7 +3523,12 @@
       "flexao no trx",
       "trx push up",
       "flexao na fita de suspensao"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Suspended_Push-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Suspended_Push-Up/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Suspended_Push-Up/0.jpg"
   },
   {
     "id": "mach000000000138",
@@ -2865,7 +3550,12 @@
       "floor press kettlebell",
       "supino no chao com kettlebell",
       "supino unilateral no chao com kettlebell"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Kettlebell_Floor_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Kettlebell_Floor_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Kettlebell_Floor_Press/0.jpg"
   },
   {
     "id": "mach000000000139",
@@ -2887,7 +3577,12 @@
       "crucifixo com elastico",
       "band crossover",
       "crossover com elastico"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross_Over_-_With_Bands/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross_Over_-_With_Bands/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross_Over_-_With_Bands/0.jpg"
   },
   {
     "id": "mach000000000140",
@@ -2909,7 +3604,12 @@
       "pullover bracos dobrados",
       "pullover halter flexionado",
       "pullover com bracos flexionados"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Dumbbell_Pullover/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Dumbbell_Pullover/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Dumbbell_Pullover/0.jpg"
   },
   {
     "id": "mach000000000141",
@@ -2930,7 +3630,12 @@
       "smith machine overhead shoulder press",
       "desenvolvimento guiado",
       "press ombro smith"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Overhead_Shoulder_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Overhead_Shoulder_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Overhead_Shoulder_Press/0.jpg"
   },
   {
     "id": "mach000000000142",
@@ -2952,7 +3657,12 @@
       "desenvolvimento articulado",
       "hammer strength shoulder press",
       "desenvolvimento articulado na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Shoulder_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Shoulder_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Shoulder_Press/0.jpg"
   },
   {
     "id": "mach000000000143",
@@ -2973,7 +3683,12 @@
       "seated barbell military press",
       "desenvolvimento sentado com barra",
       "militar sentado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Barbell_Military_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Barbell_Military_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Barbell_Military_Press/0.jpg"
   },
   {
     "id": "mach000000000144",
@@ -2995,7 +3710,12 @@
       "desenvolvimento em pe halteres",
       "shoulder press em pe",
       "desenvolvimento em pe com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Press/0.jpg"
   },
   {
     "id": "mach000000000145",
@@ -3016,7 +3736,12 @@
       "dumbbell one-arm shoulder press",
       "desenvolvimento unilateral",
       "press ombro um braco"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_One-Arm_Shoulder_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_One-Arm_Shoulder_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_One-Arm_Shoulder_Press/0.jpg"
   },
   {
     "id": "mach000000000146",
@@ -3037,7 +3762,12 @@
       "standing palms-in dumbbell press",
       "desenvolvimento pegada neutra",
       "press neutro ombros"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Palms-In_Dumbbell_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Palms-In_Dumbbell_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Palms-In_Dumbbell_Press/0.jpg"
   },
   {
     "id": "mach000000000147",
@@ -3058,7 +3788,12 @@
       "seated cable shoulder press",
       "desenvolvimento no cabo",
       "press ombro na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Shoulder_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Shoulder_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Cable_Shoulder_Press/0.jpg"
   },
   {
     "id": "mach000000000148",
@@ -3079,7 +3814,12 @@
       "push press",
       "desenvolvimento com impulso",
       "barbell push press"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push_Press/0.jpg"
   },
   {
     "id": "mach000000000149",
@@ -3100,7 +3840,12 @@
       "two-arm kettlebell military press",
       "desenvolvimento kettlebell",
       "press militar kettlebell"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Two-Arm_Kettlebell_Military_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Two-Arm_Kettlebell_Military_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Two-Arm_Kettlebell_Military_Press/0.jpg"
   },
   {
     "id": "mach000000000150",
@@ -3122,7 +3867,12 @@
       "flexao invertida",
       "hspu",
       "flexao em parada de mao"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Handstand_Push-Ups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Handstand_Push-Ups/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Handstand_Push-Ups/0.jpg"
   },
   {
     "id": "mach000000000151",
@@ -3144,7 +3894,12 @@
       "elevacao lateral sentada",
       "lateral sentado halteres",
       "elevacao lateral sentado com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Side_Lateral_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Side_Lateral_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Side_Lateral_Raise/0.jpg"
   },
   {
     "id": "mach000000000152",
@@ -3166,7 +3921,12 @@
       "elevacao lateral inclinada",
       "lateral unilateral banco inclinado",
       "elevacao lateral unilateral no banco inclinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Incline_Lateral_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Incline_Lateral_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Incline_Lateral_Raise/0.jpg"
   },
   {
     "id": "mach000000000153",
@@ -3187,7 +3947,12 @@
       "smith machine upright row",
       "remada alta guiada",
       "upright row smith"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Upright_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Upright_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Upright_Row/0.jpg"
   },
   {
     "id": "mach000000000154",
@@ -3209,7 +3974,12 @@
       "elevacao lateral banda elastica",
       "band lateral raise",
       "elevacao lateral com elastico"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lateral_Raise_-_With_Bands/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lateral_Raise_-_With_Bands/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lateral_Raise_-_With_Bands/0.jpg"
   },
   {
     "id": "mach000000000155",
@@ -3231,7 +4001,12 @@
       "scaption",
       "elevacao escapular",
       "elevacao no plano escapular com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Scaption/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Scaption/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Scaption/0.jpg"
   },
   {
     "id": "mach000000000156",
@@ -3252,7 +4027,12 @@
       "standing dumbbell upright row",
       "remada alta com halteres",
       "upright row halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Upright_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Upright_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Upright_Row/0.jpg"
   },
   {
     "id": "mach000000000157",
@@ -3273,7 +4053,12 @@
       "upright cable row",
       "remada alta na polia",
       "remada alta cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Upright_Cable_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Upright_Cable_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Upright_Cable_Row/0.jpg"
   },
   {
     "id": "mach000000000158",
@@ -3295,7 +4080,12 @@
       "elevacao frontal na polia",
       "frontal unilateral cabo",
       "elevacao frontal no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Cable_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Cable_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Cable_Raise/0.jpg"
   },
   {
     "id": "mach000000000159",
@@ -3317,7 +4107,12 @@
       "elevacao frontal anilha",
       "plate front raise",
       "elevacao frontal com anilha"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Plate_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Plate_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Plate_Raise/0.jpg"
   },
   {
     "id": "mach000000000160",
@@ -3338,7 +4133,12 @@
       "standing front barbell raise over head",
       "elevacao frontal com barra",
       "barbell front raise"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Front_Barbell_Raise_Over_Head/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Front_Barbell_Raise_Over_Head/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Front_Barbell_Raise_Over_Head/0.jpg"
   },
   {
     "id": "mach000000000161",
@@ -3360,7 +4160,12 @@
       "elevacao frontal inclinada",
       "frontal no banco inclinado",
       "elevacao frontal no banco inclinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Incline_Dumbbell_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Incline_Dumbbell_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Incline_Dumbbell_Raise/0.jpg"
   },
   {
     "id": "mach000000000162",
@@ -3381,7 +4186,12 @@
       "reverse flyes",
       "crucifixo invertido halteres",
       "posterior de ombro banco inclinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Flyes/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Flyes/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Flyes/0.jpg"
   },
   {
     "id": "mach000000000163",
@@ -3402,7 +4212,12 @@
       "seated bent-over rear delt raise",
       "crucifixo inverso sentado",
       "elevacao posterior sentado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Bent-Over_Rear_Delt_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Bent-Over_Rear_Delt_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Bent-Over_Rear_Delt_Raise/0.jpg"
   },
   {
     "id": "mach000000000164",
@@ -3423,7 +4238,12 @@
       "cable rear delt fly",
       "crucifixo inverso no cabo",
       "posterior de ombro no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rear_Delt_Fly/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rear_Delt_Fly/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rear_Delt_Fly/0.jpg"
   },
   {
     "id": "mach000000000165",
@@ -3444,7 +4264,12 @@
       "cable rope rear-delt rows",
       "remada alta com corda sentado",
       "rear delt cable row"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rope_Rear-Delt_Rows/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rope_Rear-Delt_Rows/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Rope_Rear-Delt_Rows/0.jpg"
   },
   {
     "id": "mach000000000166",
@@ -3465,7 +4290,12 @@
       "barbell rear delt row",
       "remada aberta para posterior",
       "remada curvada posterior de ombro"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Rear_Delt_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Rear_Delt_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Rear_Delt_Row/0.jpg"
   },
   {
     "id": "mach000000000167",
@@ -3487,7 +4317,12 @@
       "pull apart elastico",
       "crucifixo invertido elastico",
       "abertura de ombros com elastico"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Pull_Apart/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Pull_Apart/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Pull_Apart/0.jpg"
   },
   {
     "id": "mach000000000168",
@@ -3508,7 +4343,12 @@
       "cable shrugs",
       "encolhimento na polia",
       "shrug no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Shrugs/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Shrugs/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Shrugs/0.jpg"
   },
   {
     "id": "mach000000000169",
@@ -3530,7 +4370,12 @@
       "encolhimento articulado",
       "shrug maquina",
       "encolhimento na maquina articulada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Shrug/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Shrug/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Shrug/0.jpg"
   },
   {
     "id": "mach000000000170",
@@ -3552,7 +4397,12 @@
       "encolhimento atras das costas",
       "behind the back shrug",
       "encolhimento com barra por tras das costas"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shrug_Behind_The_Back/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shrug_Behind_The_Back/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Shrug_Behind_The_Back/0.jpg"
   },
   {
     "id": "mach000000000171",
@@ -3574,7 +4424,12 @@
       "manguito rotador externo cabo",
       "rotacao externa polia",
       "rotacao externa de ombro no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/External_Rotation_with_Cable/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/External_Rotation_with_Cable/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/External_Rotation_with_Cable/0.jpg"
   },
   {
     "id": "mach000000000172",
@@ -3596,7 +4451,12 @@
       "manguito rotador halter",
       "rotacao externa deitado",
       "rotacao externa de ombro com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/External_Rotation/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/External_Rotation/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/External_Rotation/0.jpg"
   },
   {
     "id": "mach000000000173",
@@ -3618,7 +4478,12 @@
       "manguito rotador interno cabo",
       "rotacao interna polia",
       "rotacao interna de ombro no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Internal_Rotation/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Internal_Rotation/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Internal_Rotation/0.jpg"
   },
   {
     "id": "mach000000000174",
@@ -3640,7 +4505,12 @@
       "chin up",
       "barra supinada",
       "barra fixa pegada supinada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chin-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chin-Up/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Chin-Up/0.jpg"
   },
   {
     "id": "mach000000000175",
@@ -3661,7 +4531,12 @@
       "weighted pull ups",
       "barra fixa lastrada",
       "barra fixa com peso"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Pull_Ups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Pull_Ups/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Pull_Ups/0.jpg"
   },
   {
     "id": "mach000000000176",
@@ -3683,7 +4558,12 @@
       "barra fixa com elastico",
       "barra assistida",
       "barra fixa assistida com elastico"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Assisted_Pull-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Assisted_Pull-Up/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Assisted_Pull-Up/0.jpg"
   },
   {
     "id": "mach000000000177",
@@ -3705,7 +4585,12 @@
       "barra fixa pegada neutra",
       "barra com triangulo",
       "barra fixa com triangulo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/V-Bar_Pullup/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/V-Bar_Pullup/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/V-Bar_Pullup/0.jpg"
   },
   {
     "id": "mach000000000178",
@@ -3726,7 +4611,12 @@
       "muscle up",
       "ring muscle up",
       "muscle up argolas"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Muscle_Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Muscle_Up/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Muscle_Up/0.jpg"
   },
   {
     "id": "mach000000000179",
@@ -3748,7 +4638,12 @@
       "puxada atras da nuca",
       "puxada costas",
       "puxada aberta por tras da nuca"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Pulldown_Behind_The_Neck/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Pulldown_Behind_The_Neck/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Pulldown_Behind_The_Neck/0.jpg"
   },
   {
     "id": "mach000000000180",
@@ -3769,7 +4664,12 @@
       "kneeling high pulley row",
       "remada alta ajoelhado",
       "puxada ajoelhado corda"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_High_Pulley_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_High_Pulley_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_High_Pulley_Row/0.jpg"
   },
   {
     "id": "mach000000000181",
@@ -3790,7 +4690,12 @@
       "kneeling single-arm high pulley row",
       "puxada unilateral ajoelhado",
       "single arm kneeling pulldown"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_Single-Arm_High_Pulley_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_Single-Arm_High_Pulley_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_Single-Arm_High_Pulley_Row/0.jpg"
   },
   {
     "id": "mach000000000182",
@@ -3812,7 +4717,12 @@
       "pullover com corda",
       "pulldown corda",
       "pulldown com corda braco reto"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rope_Straight-Arm_Pulldown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rope_Straight-Arm_Pulldown/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rope_Straight-Arm_Pulldown/0.jpg"
   },
   {
     "id": "mach000000000183",
@@ -3833,7 +4743,12 @@
       "cable incline pushdown",
       "pullover inclinado no cabo",
       "pulldown no banco inclinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Incline_Pushdown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Incline_Pushdown/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Incline_Pushdown/0.jpg"
   },
   {
     "id": "mach000000000184",
@@ -3854,7 +4769,12 @@
       "bent-arm barbell pullover",
       "pullover com barra",
       "barbell pullover"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Barbell_Pullover/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Barbell_Pullover/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Arm_Barbell_Pullover/0.jpg"
   },
   {
     "id": "mach000000000185",
@@ -3875,7 +4795,12 @@
       "bent over two-dumbbell row",
       "remada curvada halter",
       "dumbbell bent over row"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Dumbbell_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Dumbbell_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Dumbbell_Row/0.jpg"
   },
   {
     "id": "mach000000000186",
@@ -3896,7 +4821,12 @@
       "bent over two-dumbbell row with palms in",
       "remada curvada neutra halteres",
       "remada neutra halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Dumbbell_Row_With_Palms_In/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Dumbbell_Row_With_Palms_In/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Dumbbell_Row_With_Palms_In/0.jpg"
   },
   {
     "id": "mach000000000187",
@@ -3917,7 +4847,12 @@
       "reverse grip bent-over rows",
       "remada yates",
       "remada curvada supinada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Grip_Bent-Over_Rows/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Grip_Bent-Over_Rows/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Grip_Bent-Over_Rows/0.jpg"
   },
   {
     "id": "mach000000000188",
@@ -3938,7 +4873,12 @@
       "smith machine bent over row",
       "remada no smith",
       "remada smith"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Bent_Over_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Bent_Over_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Bent_Over_Row/0.jpg"
   },
   {
     "id": "mach000000000189",
@@ -3960,7 +4900,12 @@
       "high row maquina",
       "remada alta articulada",
       "remada alta na maquina articulada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_High_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_High_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_High_Row/0.jpg"
   },
   {
     "id": "mach000000000190",
@@ -3981,7 +4926,12 @@
       "lying t-bar row",
       "remada cavalinho maquina",
       "cavalinho com apoio de peito"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_T-Bar_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_T-Bar_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_T-Bar_Row/0.jpg"
   },
   {
     "id": "mach000000000191",
@@ -4002,7 +4952,12 @@
       "incline bench pull",
       "remada aberta halteres banco inclinado",
       "remada alta banco inclinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Bench_Pull/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Bench_Pull/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Bench_Pull/0.jpg"
   },
   {
     "id": "mach000000000192",
@@ -4023,7 +4978,12 @@
       "bent over one-arm long bar row",
       "remada meadows",
       "remada unilateral barra fixa no chao"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_One-Arm_Long_Bar_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_One-Arm_Long_Bar_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_One-Arm_Long_Bar_Row/0.jpg"
   },
   {
     "id": "mach000000000193",
@@ -4044,7 +5004,12 @@
       "bent over two-arm long bar row",
       "remada cavalinho livre",
       "landmine row"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Arm_Long_Bar_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Arm_Long_Bar_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent_Over_Two-Arm_Long_Bar_Row/0.jpg"
   },
   {
     "id": "mach000000000194",
@@ -4065,7 +5030,12 @@
       "seated one-arm cable pulley rows",
       "remada unilateral polia baixa",
       "single arm seated cable row"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_One-arm_Cable_Pulley_Rows/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_One-arm_Cable_Pulley_Rows/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_One-arm_Cable_Pulley_Rows/0.jpg"
   },
   {
     "id": "mach000000000195",
@@ -4087,7 +5057,12 @@
       "remada em pe unilateral no cabo",
       "standing one arm cable row",
       "remada unilateral em pe no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Shotgun_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Shotgun_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Shotgun_Row/0.jpg"
   },
   {
     "id": "mach000000000196",
@@ -4108,7 +5083,12 @@
       "inverted row",
       "remada australiana",
       "australian pull up"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Inverted_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Inverted_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Inverted_Row/0.jpg"
   },
   {
     "id": "mach000000000197",
@@ -4129,7 +5109,12 @@
       "inverted row with straps",
       "remada trx",
       "remada na fita de suspensao"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Inverted_Row_with_Straps/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Inverted_Row_with_Straps/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Inverted_Row_with_Straps/0.jpg"
   },
   {
     "id": "mach000000000198",
@@ -4150,7 +5135,12 @@
       "one-arm kettlebell row",
       "remada kettlebell",
       "kettlebell row"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Kettlebell_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Kettlebell_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One-Arm_Kettlebell_Row/0.jpg"
   },
   {
     "id": "mach000000000199",
@@ -4171,7 +5161,12 @@
       "alternating renegade row",
       "renegade row",
       "remada na prancha"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternating_Renegade_Row/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternating_Renegade_Row/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternating_Renegade_Row/0.jpg"
   },
   {
     "id": "mach000000000200",
@@ -4193,7 +5188,12 @@
       "levantamento terra",
       "terra convencional",
       "deadlift"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Deadlift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Deadlift/0.jpg"
   },
   {
     "id": "mach000000000201",
@@ -4215,7 +5215,12 @@
       "terra em deficit",
       "deadlift deficit",
       "levantamento terra em deficit"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Deficit_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Deficit_Deadlift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Deficit_Deadlift/0.jpg"
   },
   {
     "id": "mach000000000202",
@@ -4236,7 +5241,12 @@
       "rack pulls",
       "meio terra",
       "terra no rack"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rack_Pulls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rack_Pulls/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Rack_Pulls/0.jpg"
   },
   {
     "id": "mach000000000203",
@@ -4258,7 +5268,12 @@
       "levantamento terra na maquina",
       "terra maquina",
       "machine deadlift"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Deadlift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Leverage_Deadlift/0.jpg"
   },
   {
     "id": "mach000000000204",
@@ -4279,7 +5294,12 @@
       "ez-bar curl",
       "rosca barra w",
       "rosca direta ez"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/EZ-Bar_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/EZ-Bar_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/EZ-Bar_Curl/0.jpg"
   },
   {
     "id": "mach000000000205",
@@ -4300,7 +5320,12 @@
       "close-grip ez bar curl",
       "rosca fechada barra w",
       "rosca barra w fechada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_EZ_Bar_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_EZ_Bar_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_EZ_Bar_Curl/0.jpg"
   },
   {
     "id": "mach000000000206",
@@ -4321,7 +5346,12 @@
       "close-grip standing barbell curl",
       "rosca barra pegada fechada",
       "rosca fechada barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Standing_Barbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Standing_Barbell_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Close-Grip_Standing_Barbell_Curl/0.jpg"
   },
   {
     "id": "mach000000000207",
@@ -4342,7 +5372,12 @@
       "wide-grip standing barbell curl",
       "rosca barra pegada aberta",
       "rosca aberta barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Standing_Barbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Standing_Barbell_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide-Grip_Standing_Barbell_Curl/0.jpg"
   },
   {
     "id": "mach000000000208",
@@ -4363,7 +5398,12 @@
       "dumbbell bicep curl",
       "rosca simultanea halteres",
       "rosca bilateral halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bicep_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bicep_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Bicep_Curl/0.jpg"
   },
   {
     "id": "mach000000000209",
@@ -4384,7 +5424,12 @@
       "seated dumbbell curl",
       "rosca sentada",
       "rosca biceps sentado halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Dumbbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Dumbbell_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Dumbbell_Curl/0.jpg"
   },
   {
     "id": "mach000000000210",
@@ -4405,7 +5450,12 @@
       "alternate incline dumbbell curl",
       "rosca inclinada alternada",
       "rosca alternada banco inclinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternate_Incline_Dumbbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternate_Incline_Dumbbell_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternate_Incline_Dumbbell_Curl/0.jpg"
   },
   {
     "id": "mach000000000211",
@@ -4426,7 +5476,12 @@
       "spider curl",
       "rosca spider",
       "rosca aranha barra w"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Spider_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Spider_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Spider_Curl/0.jpg"
   },
   {
     "id": "mach000000000212",
@@ -4447,7 +5502,12 @@
       "dumbbell prone incline curl",
       "rosca spider halteres",
       "rosca aranha halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Prone_Incline_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Prone_Incline_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Prone_Incline_Curl/0.jpg"
   },
   {
     "id": "mach000000000213",
@@ -4469,7 +5529,12 @@
       "scott maquina",
       "rosca scott aparelho",
       "rosca scott na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Preacher_Curls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Preacher_Curls/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Preacher_Curls/0.jpg"
   },
   {
     "id": "mach000000000214",
@@ -4491,7 +5556,12 @@
       "biceps maquina",
       "rosca na maquina",
       "rosca biceps na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Bicep_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Bicep_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Bicep_Curl/0.jpg"
   },
   {
     "id": "mach000000000215",
@@ -4512,7 +5582,12 @@
       "cable preacher curl",
       "rosca scott no cabo",
       "scott polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Preacher_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Preacher_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Preacher_Curl/0.jpg"
   },
   {
     "id": "mach000000000216",
@@ -4533,7 +5608,12 @@
       "one arm dumbbell preacher curl",
       "rosca scott unilateral",
       "scott unilateral halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Arm_Dumbbell_Preacher_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Arm_Dumbbell_Preacher_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/One_Arm_Dumbbell_Preacher_Curl/0.jpg"
   },
   {
     "id": "mach000000000217",
@@ -4554,7 +5634,12 @@
       "two-arm dumbbell preacher curl",
       "rosca scott com halteres",
       "scott halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Two-Arm_Dumbbell_Preacher_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Two-Arm_Dumbbell_Preacher_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Two-Arm_Dumbbell_Preacher_Curl/0.jpg"
   },
   {
     "id": "mach000000000218",
@@ -4575,7 +5660,12 @@
       "preacher hammer dumbbell curl",
       "scott martelo",
       "rosca martelo no scott"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Preacher_Hammer_Dumbbell_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Preacher_Hammer_Dumbbell_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Preacher_Hammer_Dumbbell_Curl/0.jpg"
   },
   {
     "id": "mach000000000219",
@@ -4596,7 +5686,12 @@
       "cable hammer curls - rope attachment",
       "rosca corda",
       "martelo na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Hammer_Curls_-_Rope_Attachment/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Hammer_Curls_-_Rope_Attachment/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Hammer_Curls_-_Rope_Attachment/0.jpg"
   },
   {
     "id": "mach000000000220",
@@ -4617,7 +5712,12 @@
       "cross body hammer curl",
       "rosca martelo alternada cruzada",
       "martelo cruzado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross_Body_Hammer_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross_Body_Hammer_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross_Body_Hammer_Curl/0.jpg"
   },
   {
     "id": "mach000000000221",
@@ -4638,7 +5738,12 @@
       "incline hammer curls",
       "rosca martelo inclinada",
       "martelo banco inclinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Hammer_Curls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Hammer_Curls/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Hammer_Curls/0.jpg"
   },
   {
     "id": "mach000000000222",
@@ -4659,7 +5764,12 @@
       "zottman curl",
       "zottman",
       "rosca zottman com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Zottman_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Zottman_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Zottman_Curl/0.jpg"
   },
   {
     "id": "mach000000000223",
@@ -4680,7 +5790,12 @@
       "drag curl",
       "rosca arrastada",
       "barbell drag curl"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Drag_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Drag_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Drag_Curl/0.jpg"
   },
   {
     "id": "mach000000000224",
@@ -4703,7 +5818,12 @@
       "duplo biceps na polia",
       "rosca polia alta",
       "rosca biceps na polia alta dupla"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Cable_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Cable_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Cable_Curl/0.jpg"
   },
   {
     "id": "mach000000000225",
@@ -4724,7 +5844,12 @@
       "standing dumbbell reverse curl",
       "rosca pronada halteres",
       "rosca inversa com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Reverse_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Reverse_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Reverse_Curl/0.jpg"
   },
   {
     "id": "mach000000000226",
@@ -4746,7 +5871,12 @@
       "triceps barra v",
       "pulley barra v",
       "triceps pulley com barra v"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown_-_V-Bar_Attachment/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown_-_V-Bar_Attachment/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Triceps_Pushdown_-_V-Bar_Attachment/0.jpg"
   },
   {
     "id": "mach000000000227",
@@ -4768,7 +5898,12 @@
       "triceps inverso na polia",
       "triceps supinado pulley",
       "triceps pulley pegada invertida"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Grip_Triceps_Pushdown/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Grip_Triceps_Pushdown/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Grip_Triceps_Pushdown/0.jpg"
   },
   {
     "id": "mach000000000228",
@@ -4790,7 +5925,12 @@
       "triceps testa ez",
       "testa barra w",
       "triceps testa com barra w"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/EZ-Bar_Skullcrusher/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/EZ-Bar_Skullcrusher/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/EZ-Bar_Skullcrusher/0.jpg"
   },
   {
     "id": "mach000000000229",
@@ -4812,7 +5952,12 @@
       "triceps testa com halter",
       "extensao deitada halteres",
       "triceps testa com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Dumbbell_Tricep_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Dumbbell_Tricep_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Lying_Dumbbell_Tricep_Extension/0.jpg"
   },
   {
     "id": "mach000000000230",
@@ -4834,7 +5979,12 @@
       "triceps testa no cabo",
       "testa polia baixa",
       "triceps testa na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Lying_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Lying_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Lying_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000231",
@@ -4856,7 +6006,12 @@
       "triceps testa declinado",
       "testa declinado barra w",
       "triceps testa declinado com barra w"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_EZ_Bar_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_EZ_Bar_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_EZ_Bar_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000232",
@@ -4878,7 +6033,12 @@
       "testa declinado halteres",
       "triceps declinado halteres",
       "triceps testa declinado com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Dumbbell_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000233",
@@ -4900,7 +6060,12 @@
       "triceps inclinado barra",
       "extensao inclinada barra",
       "triceps testa inclinado com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Barbell_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Barbell_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Incline_Barbell_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000234",
@@ -4922,7 +6087,12 @@
       "frances com barra",
       "triceps frances barra w",
       "triceps frances em pe com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Overhead_Barbell_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Overhead_Barbell_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Overhead_Barbell_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000235",
@@ -4944,7 +6114,12 @@
       "triceps frances unilateral",
       "frances unilateral halter",
       "triceps frances unilateral com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_One-Arm_Dumbbell_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_One-Arm_Dumbbell_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_One-Arm_Dumbbell_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000236",
@@ -4965,7 +6140,12 @@
       "tate press",
       "supino tate",
       "tate press halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Tate_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Tate_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Tate_Press/0.jpg"
   },
   {
     "id": "mach000000000237",
@@ -4987,7 +6167,12 @@
       "frances com kettlebell",
       "extensao triceps kettlebell",
       "triceps frances com kettlebell"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000238",
@@ -5009,7 +6194,12 @@
       "frances unilateral cabo",
       "extensao unilateral acima da cabeca polia",
       "triceps frances unilateral na polia baixa"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Low-Pulley_One-Arm_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Low-Pulley_One-Arm_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Low-Pulley_One-Arm_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000239",
@@ -5031,7 +6221,12 @@
       "triceps frances ajoelhado",
       "extensao ajoelhado no cabo",
       "extensao de triceps ajoelhado na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_Cable_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_Cable_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kneeling_Cable_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000240",
@@ -5053,7 +6248,12 @@
       "triceps na maquina",
       "extensora de triceps",
       "triceps extensao na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Machine_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000241",
@@ -5075,7 +6275,12 @@
       "paralela maquina",
       "triceps maquina mergulho",
       "mergulho triceps na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dip_Machine/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dip_Machine/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dip_Machine/0.jpg"
   },
   {
     "id": "mach000000000242",
@@ -5097,7 +6302,12 @@
       "mergulho no banco com peso",
       "triceps banco lastrado",
       "triceps no banco com carga"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Bench_Dip/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Bench_Dip/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Bench_Dip/0.jpg"
   },
   {
     "id": "mach000000000243",
@@ -5118,7 +6328,12 @@
       "ring dips",
       "dips nas argolas",
       "paralela nas argolas"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ring_Dips/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ring_Dips/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ring_Dips/0.jpg"
   },
   {
     "id": "mach000000000244",
@@ -5139,7 +6354,12 @@
       "smith machine close-grip bench press",
       "supino fechado smith",
       "press fechado no smith"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Close-Grip_Bench_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Close-Grip_Bench_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Close-Grip_Bench_Press/0.jpg"
   },
   {
     "id": "mach000000000245",
@@ -5160,7 +6380,12 @@
       "jm press",
       "supino jm",
       "press jm barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/JM_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/JM_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/JM_Press/0.jpg"
   },
   {
     "id": "mach000000000246",
@@ -5183,7 +6408,12 @@
       "diamond push up",
       "flexao triceps",
       "flexao de braco diamante"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push-Ups_-_Close_Triceps_Position/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push-Ups_-_Close_Triceps_Position/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Push-Ups_-_Close_Triceps_Position/0.jpg"
   },
   {
     "id": "mach000000000247",
@@ -5205,7 +6435,12 @@
       "coice bilateral",
       "triceps coice com dois halteres",
       "coice de triceps bilateral com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension/0.jpg"
   },
   {
     "id": "mach000000000248",
@@ -5226,7 +6461,12 @@
       "front barbell squat",
       "front squat",
       "agachamento frontal"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Barbell_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Barbell_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Barbell_Squat/0.jpg"
   },
   {
     "id": "mach000000000249",
@@ -5247,7 +6487,12 @@
       "goblet squat",
       "agachamento calice",
       "agachamento taça"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Goblet_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Goblet_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Goblet_Squat/0.jpg"
   },
   {
     "id": "mach000000000250",
@@ -5268,7 +6513,12 @@
       "box squat",
       "agachamento caixa",
       "agachamento no banco"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Box_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Box_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Box_Squat/0.jpg"
   },
   {
     "id": "mach000000000251",
@@ -5288,7 +6538,12 @@
     "aliases": [
       "dumbbell squat",
       "agachamento com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Squat/0.jpg"
   },
   {
     "id": "mach000000000252",
@@ -5309,7 +6564,12 @@
       "bodyweight squat",
       "air squat",
       "agachamento livre sem peso"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bodyweight_Squat/0.jpg"
   },
   {
     "id": "mach000000000253",
@@ -5331,7 +6591,12 @@
       "sumo dumbbell squat",
       "agachamento sumo",
       "agachamento sumo com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plie_Dumbbell_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plie_Dumbbell_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plie_Dumbbell_Squat/0.jpg"
   },
   {
     "id": "mach000000000254",
@@ -5352,7 +6617,12 @@
       "wide stance barbell squat",
       "agachamento aberto com barra",
       "agachamento sumo com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide_Stance_Barbell_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide_Stance_Barbell_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wide_Stance_Barbell_Squat/0.jpg"
   },
   {
     "id": "mach000000000255",
@@ -5373,7 +6643,12 @@
       "narrow stance squats",
       "agachamento base fechada",
       "agachamento com pes fechados"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Narrow_Stance_Squats/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Narrow_Stance_Squats/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Narrow_Stance_Squats/0.jpg"
   },
   {
     "id": "mach000000000256",
@@ -5393,7 +6668,12 @@
     "aliases": [
       "zercher squats",
       "zercher squat"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Zercher_Squats/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Zercher_Squats/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Zercher_Squats/0.jpg"
   },
   {
     "id": "mach000000000257",
@@ -5415,7 +6695,12 @@
       "ohs",
       "agachamento overhead",
       "agachamento acima da cabeca"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Overhead_Squat/0.jpg"
   },
   {
     "id": "mach000000000258",
@@ -5435,7 +6720,12 @@
     "aliases": [
       "front squats with two kettlebells",
       "double kettlebell front squat"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Squats_With_Two_Kettlebells/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Squats_With_Two_Kettlebells/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Front_Squats_With_Two_Kettlebells/0.jpg"
   },
   {
     "id": "mach000000000259",
@@ -5456,7 +6746,12 @@
       "narrow stance leg press",
       "leg press fechado",
       "leg press com pes fechados"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Narrow_Stance_Leg_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Narrow_Stance_Leg_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Narrow_Stance_Leg_Press/0.jpg"
   },
   {
     "id": "mach000000000260",
@@ -5477,7 +6772,12 @@
       "trap bar deadlift",
       "hex bar deadlift",
       "terra barra hexagonal"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Trap_Bar_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Trap_Bar_Deadlift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Trap_Bar_Deadlift/0.jpg"
   },
   {
     "id": "mach000000000261",
@@ -5497,7 +6797,12 @@
     "aliases": [
       "barbell lunge",
       "lunge com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Lunge/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Lunge/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Lunge/0.jpg"
   },
   {
     "id": "mach000000000262",
@@ -5517,7 +6822,12 @@
     "aliases": [
       "barbell walking lunge",
       "passada caminhando com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Walking_Lunge/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Walking_Lunge/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Walking_Lunge/0.jpg"
   },
   {
     "id": "mach000000000263",
@@ -5538,7 +6848,12 @@
       "dumbbell rear lunge",
       "reverse lunge",
       "recuo com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Rear_Lunge/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Rear_Lunge/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Rear_Lunge/0.jpg"
   },
   {
     "id": "mach000000000264",
@@ -5559,7 +6874,12 @@
       "dumbbell step ups",
       "step up halteres",
       "step up"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Step_Ups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Step_Ups/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Step_Ups/0.jpg"
   },
   {
     "id": "mach000000000265",
@@ -5579,7 +6899,12 @@
     "aliases": [
       "barbell step ups",
       "step up com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Step_Ups/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Step_Ups/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Step_Ups/0.jpg"
   },
   {
     "id": "mach000000000266",
@@ -5601,7 +6926,12 @@
       "deficit reverse lunge",
       "recuo no step com barra",
       "afundo reverso em deficit com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elevated_Back_Lunge/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elevated_Back_Lunge/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Elevated_Back_Lunge/0.jpg"
   },
   {
     "id": "mach000000000267",
@@ -5623,7 +6953,12 @@
       "bulgaro no smith",
       "afundo no smith",
       "agachamento bulgaro no smith"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Single-Leg_Split_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Single-Leg_Split_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Single-Leg_Split_Squat/0.jpg"
   },
   {
     "id": "mach000000000268",
@@ -5644,7 +6979,12 @@
       "barbell side split squat",
       "agachamento cossaco barra",
       "side lunge barbell"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Side_Split_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Side_Split_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Side_Split_Squat/0.jpg"
   },
   {
     "id": "mach000000000269",
@@ -5665,7 +7005,12 @@
       "kettlebell pistol squat",
       "pistol squat",
       "agachamento unilateral"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kettlebell_Pistol_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kettlebell_Pistol_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kettlebell_Pistol_Squat/0.jpg"
   },
   {
     "id": "mach000000000270",
@@ -5687,7 +7032,12 @@
       "bulgaro no trx",
       "agachamento bulgaro trx",
       "agachamento bulgaro na fita de suspensao"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Suspended_Split_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Suspended_Split_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Suspended_Split_Squat/0.jpg"
   },
   {
     "id": "mach000000000271",
@@ -5707,7 +7057,12 @@
     "aliases": [
       "single-leg leg extension",
       "extensora unilateral"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single-Leg_Leg_Extension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single-Leg_Leg_Extension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single-Leg_Leg_Extension/0.jpg"
   },
   {
     "id": "mach000000000272",
@@ -5728,7 +7083,12 @@
       "weighted sissy squat",
       "sissy squat",
       "agachamento sissy"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Sissy_Squat/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Sissy_Squat/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Sissy_Squat/0.jpg"
   },
   {
     "id": "mach000000000273",
@@ -5750,7 +7110,12 @@
       "flexora vertical",
       "flexora em pe unilateral",
       "flexora em pe"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Leg_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Leg_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Leg_Curl/0.jpg"
   },
   {
     "id": "mach000000000274",
@@ -5772,7 +7137,12 @@
       "ghr",
       "ghd posteriores",
       "flexao nordica no banco ghd"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Ham_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Ham_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Ham_Raise/0.jpg"
   },
   {
     "id": "mach000000000275",
@@ -5794,7 +7164,12 @@
       "nordic hamstring curl",
       "nordica",
       "flexao nordica"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Natural_Glute_Ham_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Natural_Glute_Ham_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Natural_Glute_Ham_Raise/0.jpg"
   },
   {
     "id": "mach000000000276",
@@ -5816,7 +7191,12 @@
       "swiss ball leg curl",
       "flexora na bola",
       "flexao de pernas na bola suica"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ball_Leg_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ball_Leg_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ball_Leg_Curl/0.jpg"
   },
   {
     "id": "mach000000000277",
@@ -5837,7 +7217,12 @@
       "seated band hamstring curl",
       "flexora com elastico",
       "flexora sentada com elastico"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Band_Hamstring_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Band_Hamstring_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Band_Hamstring_Curl/0.jpg"
   },
   {
     "id": "mach000000000278",
@@ -5858,7 +7243,12 @@
       "sumo deadlift",
       "terra sumo",
       "levantamento terra sumo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sumo_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sumo_Deadlift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sumo_Deadlift/0.jpg"
   },
   {
     "id": "mach000000000279",
@@ -5879,7 +7269,12 @@
       "stiff-legged dumbbell deadlift",
       "dumbbell rdl",
       "rdl halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Stiff-Legged_Dumbbell_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Stiff-Legged_Dumbbell_Deadlift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Stiff-Legged_Dumbbell_Deadlift/0.jpg"
   },
   {
     "id": "mach000000000280",
@@ -5899,7 +7294,12 @@
     "aliases": [
       "smith machine stiff-legged deadlift",
       "stiff guiado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Stiff-Legged_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Stiff-Legged_Deadlift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Stiff-Legged_Deadlift/0.jpg"
   },
   {
     "id": "mach000000000281",
@@ -5919,7 +7319,12 @@
     "aliases": [
       "good morning",
       "good morning barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Good_Morning/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Good_Morning/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Good_Morning/0.jpg"
   },
   {
     "id": "mach000000000282",
@@ -5940,7 +7345,12 @@
       "kettlebell one-legged deadlift",
       "single leg rdl",
       "stiff unilateral"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kettlebell_One-Legged_Deadlift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kettlebell_One-Legged_Deadlift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Kettlebell_One-Legged_Deadlift/0.jpg"
   },
   {
     "id": "mach000000000283",
@@ -5962,7 +7372,12 @@
       "deficit rdl",
       "rdl em deficit",
       "levantamento terra romeno em deficit"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift_from_Deficit/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift_from_Deficit/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Romanian_Deadlift_from_Deficit/0.jpg"
   },
   {
     "id": "mach000000000284",
@@ -5983,7 +7398,12 @@
       "barbell glute bridge",
       "glute bridge barra",
       "ponte de gluteo com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Glute_Bridge/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Glute_Bridge/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Glute_Bridge/0.jpg"
   },
   {
     "id": "mach000000000285",
@@ -6005,7 +7425,12 @@
       "glute bridge",
       "elevacao pelvica solo",
       "ponte de gluteo no solo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butt_Lift_Bridge/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butt_Lift_Bridge/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Butt_Lift_Bridge/0.jpg"
   },
   {
     "id": "mach000000000286",
@@ -6026,7 +7451,12 @@
       "single leg glute bridge",
       "elevacao pelvica unilateral",
       "ponte de gluteo unilateral"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single_Leg_Glute_Bridge/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single_Leg_Glute_Bridge/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Single_Leg_Glute_Bridge/0.jpg"
   },
   {
     "id": "mach000000000287",
@@ -6047,7 +7477,12 @@
       "pull through",
       "cable pull through",
       "pull through cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pull_Through/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pull_Through/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pull_Through/0.jpg"
   },
   {
     "id": "mach000000000288",
@@ -6069,7 +7504,12 @@
       "gluteo quatro apoios",
       "coice quatro apoios",
       "coice de gluteo no solo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Glute_Kickback/0.jpg"
   },
   {
     "id": "mach000000000289",
@@ -6090,7 +7530,12 @@
       "reverse hyperextension",
       "reverse hyper",
       "hiperextensao reversa"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Hyperextension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Hyperextension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Hyperextension/0.jpg"
   },
   {
     "id": "mach000000000290",
@@ -6112,7 +7557,12 @@
       "aducao no cabo",
       "adutor na polia",
       "aducao de quadril na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Hip_Adduction/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Hip_Adduction/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Hip_Adduction/0.jpg"
   },
   {
     "id": "mach000000000291",
@@ -6133,7 +7583,12 @@
       "band hip adductions",
       "aducao com elastico",
       "aducao de quadril com elastico"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Hip_Adductions/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Hip_Adductions/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Band_Hip_Adductions/0.jpg"
   },
   {
     "id": "mach000000000292",
@@ -6154,7 +7609,12 @@
       "monster walk",
       "band lateral walk",
       "caminhada lateral elastico"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Monster_Walk/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Monster_Walk/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Monster_Walk/0.jpg"
   },
   {
     "id": "mach000000000293",
@@ -6176,7 +7636,12 @@
       "soleo maquina",
       "panturrilha sentada",
       "panturrilha sentada na maquina"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Calf_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Calf_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Calf_Raise/0.jpg"
   },
   {
     "id": "mach000000000294",
@@ -6197,7 +7662,12 @@
       "calf press on the leg press machine",
       "calf press",
       "gemeos no leg press"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Calf_Press_On_The_Leg_Press_Machine/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Calf_Press_On_The_Leg_Press_Machine/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Calf_Press_On_The_Leg_Press_Machine/0.jpg"
   },
   {
     "id": "mach000000000295",
@@ -6217,7 +7687,12 @@
     "aliases": [
       "smith machine calf raise",
       "gemeos no smith"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Calf_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Calf_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Smith_Machine_Calf_Raise/0.jpg"
   },
   {
     "id": "mach000000000296",
@@ -6238,7 +7713,12 @@
       "standing dumbbell calf raise",
       "gemeos com halteres",
       "panturrilha em pe com halteres"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Calf_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Calf_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Dumbbell_Calf_Raise/0.jpg"
   },
   {
     "id": "mach000000000297",
@@ -6259,7 +7739,12 @@
       "standing barbell calf raise",
       "gemeos com barra",
       "panturrilha em pe com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Barbell_Calf_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Barbell_Calf_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Barbell_Calf_Raise/0.jpg"
   },
   {
     "id": "mach000000000298",
@@ -6279,7 +7764,12 @@
     "aliases": [
       "dumbbell seated one-leg calf raise",
       "panturrilha unilateral sentada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Seated_One-Leg_Calf_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Seated_One-Leg_Calf_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Seated_One-Leg_Calf_Raise/0.jpg"
   },
   {
     "id": "mach000000000299",
@@ -6300,7 +7790,12 @@
       "donkey calf raises",
       "donkey calf raise",
       "gemeos burrinho"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Donkey_Calf_Raises/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Donkey_Calf_Raises/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Donkey_Calf_Raises/0.jpg"
   },
   {
     "id": "mach000000000300",
@@ -6322,7 +7817,12 @@
       "barbell wrist curl",
       "rosca punho barra",
       "flexao de punho com barra no banco"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Palms-Up_Barbell_Wrist_Curl_Over_A_Bench/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Palms-Up_Barbell_Wrist_Curl_Over_A_Bench/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Palms-Up_Barbell_Wrist_Curl_Over_A_Bench/0.jpg"
   },
   {
     "id": "mach000000000301",
@@ -6344,7 +7844,12 @@
       "reverse barbell wrist curl",
       "rosca punho inversa barra",
       "extensao de punho com barra no banco"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Palms-Down_Wrist_Curl_Over_A_Bench/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Palms-Down_Wrist_Curl_Over_A_Bench/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Palms-Down_Wrist_Curl_Over_A_Bench/0.jpg"
   },
   {
     "id": "mach000000000302",
@@ -6366,7 +7871,12 @@
       "rosca punho cabo",
       "rosca punho polia",
       "flexao de punho na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Wrist_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Wrist_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Wrist_Curl/0.jpg"
   },
   {
     "id": "mach000000000303",
@@ -6388,7 +7898,12 @@
       "behind the back wrist curl",
       "rosca punho atras das costas",
       "flexao de punho com barra atras das costas"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl/0.jpg"
   },
   {
     "id": "mach000000000304",
@@ -6409,7 +7924,12 @@
       "seated one-arm dumbbell palms-up wrist curl",
       "rosca punho unilateral",
       "flexao de punho unilateral com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl/0.jpg"
   },
   {
     "id": "mach000000000305",
@@ -6430,7 +7950,12 @@
       "seated one-arm dumbbell palms-down wrist curl",
       "extensao de punho unilateral",
       "extensao de punho unilateral com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl/0.jpg"
   },
   {
     "id": "mach000000000306",
@@ -6452,7 +7977,12 @@
       "barbell finger curls",
       "rosca de dedos",
       "flexao de dedos com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Finger_Curls/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Finger_Curls/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Finger_Curls/0.jpg"
   },
   {
     "id": "mach000000000307",
@@ -6474,7 +8004,12 @@
       "pinch grip",
       "pinca de anilha",
       "pinca de anilhas"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plate_Pinch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plate_Pinch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Plate_Pinch/0.jpg"
   },
   {
     "id": "mach000000000308",
@@ -6494,7 +8029,12 @@
     "aliases": [
       "wrist roller",
       "enrolador de punho"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wrist_Roller/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wrist_Roller/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Wrist_Roller/0.jpg"
   },
   {
     "id": "mach000000000309",
@@ -6515,7 +8055,12 @@
       "dumbbell lying pronation",
       "pronacao de punho",
       "pronacao de antebraco com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lying_Pronation/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lying_Pronation/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lying_Pronation/0.jpg"
   },
   {
     "id": "mach000000000310",
@@ -6536,7 +8081,12 @@
       "dumbbell lying supination",
       "supinacao de punho",
       "supinacao de antebraco com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lying_Supination/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lying_Supination/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Lying_Supination/0.jpg"
   },
   {
     "id": "mach000000000311",
@@ -6558,7 +8108,12 @@
       "plate hand squeeze",
       "pegada com anilha",
       "preensao de anilha em pe"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Olympic_Plate_Hand_Squeeze/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Olympic_Plate_Hand_Squeeze/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Olympic_Plate_Hand_Squeeze/0.jpg"
   },
   {
     "id": "mach000000000312",
@@ -6578,7 +8133,12 @@
     "aliases": [
       "decline crunch",
       "abdominal banco declinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Crunch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Crunch/0.jpg"
   },
   {
     "id": "mach000000000313",
@@ -6600,7 +8160,12 @@
       "swiss ball crunch",
       "crunch na bola",
       "abdominal na bola suica"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Exercise_Ball_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Exercise_Ball_Crunch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Exercise_Ball_Crunch/0.jpg"
   },
   {
     "id": "mach000000000314",
@@ -6621,7 +8186,12 @@
       "sit-up",
       "sit up",
       "abdominal sit up"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sit-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sit-Up/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Sit-Up/0.jpg"
   },
   {
     "id": "mach000000000315",
@@ -6642,7 +8212,12 @@
       "weighted crunches",
       "abdominal com anilha",
       "crunch com peso"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Crunches/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Crunches/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Crunches/0.jpg"
   },
   {
     "id": "mach000000000316",
@@ -6664,7 +8239,12 @@
       "standing cable crunch",
       "abdominal em pe no cabo",
       "abdominal em pe na polia com corda"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Rope_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Rope_Crunch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Rope_Crunch/0.jpg"
   },
   {
     "id": "mach000000000317",
@@ -6684,7 +8264,12 @@
     "aliases": [
       "cable seated crunch",
       "abdominal sentado na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Seated_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Seated_Crunch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Seated_Crunch/0.jpg"
   },
   {
     "id": "mach000000000318",
@@ -6705,7 +8290,12 @@
       "jackknife sit-up",
       "v-up",
       "canivete"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jackknife_Sit-Up/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jackknife_Sit-Up/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jackknife_Sit-Up/0.jpg"
   },
   {
     "id": "mach000000000319",
@@ -6727,7 +8317,12 @@
       "overhead crunch",
       "abdominal bracos acima da cabeca",
       "abdominal com bracos estendidos"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Crunch_-_Hands_Overhead/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Crunch_-_Hands_Overhead/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Crunch_-_Hands_Overhead/0.jpg"
   },
   {
     "id": "mach000000000320",
@@ -6749,7 +8344,12 @@
       "lying leg raise",
       "elevacao de pernas deitado",
       "elevacao de pernas no banco reto"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Flat_Bench_Lying_Leg_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Flat_Bench_Lying_Leg_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Flat_Bench_Lying_Leg_Raise/0.jpg"
   },
   {
     "id": "mach000000000321",
@@ -6770,7 +8370,12 @@
       "reverse crunch",
       "abdominal reverso solo",
       "infra solo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Crunch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Reverse_Crunch/0.jpg"
   },
   {
     "id": "mach000000000322",
@@ -6790,7 +8395,12 @@
     "aliases": [
       "decline reverse crunch",
       "infra no banco declinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Reverse_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Reverse_Crunch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Reverse_Crunch/0.jpg"
   },
   {
     "id": "mach000000000323",
@@ -6812,7 +8422,12 @@
       "toes to bar",
       "pes na barra",
       "elevacao de pernas ate a barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hanging_Pike/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hanging_Pike/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hanging_Pike/0.jpg"
   },
   {
     "id": "mach000000000324",
@@ -6832,7 +8447,12 @@
     "aliases": [
       "cable reverse crunch",
       "infra na polia"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Reverse_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Reverse_Crunch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cable_Reverse_Crunch/0.jpg"
   },
   {
     "id": "mach000000000325",
@@ -6853,7 +8473,12 @@
       "bent-knee hip raise",
       "elevacao de quadril solo",
       "elevacao de quadril com joelhos flexionados"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Knee_Hip_Raise/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Knee_Hip_Raise/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bent-Knee_Hip_Raise/0.jpg"
   },
   {
     "id": "mach000000000326",
@@ -6874,7 +8499,12 @@
       "seated leg tucks",
       "abdominal remador no banco",
       "seated flat bench leg pull-in"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Leg_Tucks/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Leg_Tucks/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Seated_Leg_Tucks/0.jpg"
   },
   {
     "id": "mach000000000327",
@@ -6895,7 +8525,12 @@
       "ab roller",
       "ab wheel rollout",
       "rodinha abdominal"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Roller/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Roller/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Ab_Roller/0.jpg"
   },
   {
     "id": "mach000000000328",
@@ -6916,7 +8551,12 @@
       "barbell ab rollout - on knees",
       "barbell ab rollout",
       "ab rollout com barra"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Ab_Rollout_-_On_Knees/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Ab_Rollout_-_On_Knees/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Barbell_Ab_Rollout_-_On_Knees/0.jpg"
   },
   {
     "id": "mach000000000329",
@@ -6936,7 +8576,12 @@
     "aliases": [
       "dead bug",
       "inseto morto"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dead_Bug/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dead_Bug/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dead_Bug/0.jpg"
   },
   {
     "id": "mach000000000330",
@@ -6958,7 +8603,12 @@
       "trx fallout",
       "fallout no trx",
       "extensao abdominal na fita de suspensao"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Suspended_Fallout/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Suspended_Fallout/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Suspended_Fallout/0.jpg"
   },
   {
     "id": "mach000000000331",
@@ -6980,7 +8630,12 @@
       "swiss ball knee tuck",
       "prancha dinamica bola",
       "flexao de joelhos na bola suica"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Exercise_Ball_Pull-In/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Exercise_Ball_Pull-In/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Exercise_Ball_Pull-In/0.jpg"
   },
   {
     "id": "mach000000000332",
@@ -7002,7 +8657,12 @@
       "giro russo",
       "abdominal russo",
       "torcao russa"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Russian_Twist/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Russian_Twist/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Russian_Twist/0.jpg"
   },
   {
     "id": "mach000000000333",
@@ -7023,7 +8683,12 @@
       "pallof press",
       "press antirrotacao",
       "pallof no cabo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pallof_Press/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pallof_Press/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Pallof_Press/0.jpg"
   },
   {
     "id": "mach000000000334",
@@ -7045,7 +8710,12 @@
       "woodchop",
       "wood chop cabo",
       "lenhador polia alta"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Wood_Chop/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Wood_Chop/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Wood_Chop/0.jpg"
   },
   {
     "id": "mach000000000335",
@@ -7066,7 +8736,12 @@
       "standing cable lift",
       "cable lift",
       "lenhador polia baixa"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Lift/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Lift/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Standing_Cable_Lift/0.jpg"
   },
   {
     "id": "mach000000000336",
@@ -7088,7 +8763,12 @@
       "side bend",
       "inclinacao lateral halter",
       "flexao lateral de tronco com halter"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Side_Bend/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Side_Bend/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Dumbbell_Side_Bend/0.jpg"
   },
   {
     "id": "mach000000000337",
@@ -7109,7 +8789,12 @@
       "decline oblique crunch",
       "obliquo banco declinado",
       "abdominal obliquo no banco declinado"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Oblique_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Oblique_Crunch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Decline_Oblique_Crunch/0.jpg"
   },
   {
     "id": "mach000000000338",
@@ -7131,7 +8816,12 @@
       "landmine twist",
       "landmine 180",
       "rotacao de tronco no landmine"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Landmine_180s/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Landmine_180s/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Landmine_180s/0.jpg"
   },
   {
     "id": "mach000000000339",
@@ -7152,7 +8842,12 @@
       "alternate heel touchers",
       "heel touches",
       "toque no calcanhar"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternate_Heel_Touchers/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternate_Heel_Touchers/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Alternate_Heel_Touchers/0.jpg"
   },
   {
     "id": "mach000000000340",
@@ -7172,7 +8867,12 @@
     "aliases": [
       "cross-body crunch",
       "abdominal obliquo solo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross-Body_Crunch/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross-Body_Crunch/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Cross-Body_Crunch/0.jpg"
   },
   {
     "id": "mach000000000341",
@@ -7193,7 +8893,12 @@
       "hyperextensions with no hyperextension bench",
       "extensao lombar no banco",
       "hiperextensao lombar no banco reto"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hyperextensions_With_No_Hyperextension_Bench/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hyperextensions_With_No_Hyperextension_Bench/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Hyperextensions_With_No_Hyperextension_Bench/0.jpg"
   },
   {
     "id": "mach000000000342",
@@ -7214,7 +8919,12 @@
       "weighted ball hyperextension",
       "extensao lombar na bola",
       "hiperextensao lombar na bola suica"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Ball_Hyperextension/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Ball_Hyperextension/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Weighted_Ball_Hyperextension/0.jpg"
   },
   {
     "id": "mach000000000343",
@@ -7235,7 +8945,12 @@
       "walking, treadmill",
       "treadmill walk",
       "caminhada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Walking_Treadmill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Walking_Treadmill/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Walking_Treadmill/0.jpg"
   },
   {
     "id": "mach000000000344",
@@ -7256,7 +8971,12 @@
       "jogging, treadmill",
       "treadmill jog",
       "corrida leve esteira"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Jogging_Treadmill/0.jpg"
   },
   {
     "id": "mach000000000345",
@@ -7277,7 +8997,12 @@
       "bicycling",
       "bike ao ar livre",
       "pedalada"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Bicycling/0.jpg"
   },
   {
     "id": "mach000000000346",
@@ -7299,7 +9024,12 @@
       "roller skating",
       "patins",
       "patinacao"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Skating/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Skating/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Skating/0.jpg"
   },
   {
     "id": "mach000000000347",
@@ -7320,7 +9050,12 @@
       "trail running/walking",
       "trail running",
       "corrida ao ar livre"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Trail_Running_Walking/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Trail_Running_Walking/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Trail_Running_Walking/0.jpg"
   },
   {
     "id": "mach000000000348",
@@ -7342,7 +9077,12 @@
       "sled push",
       "empurrada de treno",
       "sprint no treno"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Prowler_Sprint/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Prowler_Sprint/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Prowler_Sprint/0.jpg"
   },
   {
     "id": "mach000000000349",
@@ -7363,7 +9103,12 @@
       "mountain climbers",
       "mountain climber",
       "corrida no solo"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Mountain_Climbers/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Mountain_Climbers/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Mountain_Climbers/0.jpg"
   },
   {
     "id": "mach000000000350",
@@ -7384,6 +9129,11 @@
       "box jump (multiple response)",
       "box jump",
       "salto caixa"
-    ]
+    ],
+    "images": [
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Box_Jump_Multiple_Response/0.jpg",
+      "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Box_Jump_Multiple_Response/1.jpg"
+    ],
+    "photo": "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/Box_Jump_Multiple_Response/0.jpg"
   }
 ]

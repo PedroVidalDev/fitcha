@@ -55,6 +55,7 @@ func InitDB() (*gorm.DB, error) {
 		&models.PasswordResetToken{},
 		&models.Payment{},
 		&models.Machine{},
+		&models.MachineImage{},
 		&models.UserMachine{},
 		&models.Workout{},
 		&models.WorkoutMachine{},

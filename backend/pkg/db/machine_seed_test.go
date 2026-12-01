@@ -55,6 +55,17 @@ func TestLoadCatalogMachinesIntegrity(t *testing.T) {
 		if len(machine.Aliases) == 0 {
 			t.Errorf("empty aliases for slug %q", machine.Slug)
 		}
+		if len(machine.Images) == 0 {
+			t.Errorf("expected at least 1 image for slug %q", machine.Slug)
+		}
+		for idx, image := range machine.Images {
+			if strings.TrimSpace(image.URL) == "" {
+				t.Errorf("empty image url at position %d for slug %q", idx, machine.Slug)
+			}
+			if image.Position != idx {
+				t.Errorf("unexpected image position %d (want %d) for slug %q", image.Position, idx, machine.Slug)
+			}
+		}
 
 		groupCounts[machine.SubstitutionGroup]++
 	}
