@@ -49,11 +49,15 @@ export default function MachineDetailScreen() {
     const {
         machine,
         isCatalogPreview,
+        period,
+        changePeriod,
         history,
-        statsHistory,
+        chartHistory,
+        recordHistory,
         historyPage,
         historyTotalPages,
         isHistoryLoading,
+        isChartLoading,
         historyError,
         changeHistoryPage,
         updatePhoto,
@@ -438,13 +442,18 @@ export default function MachineDetailScreen() {
 
                             <ProgressChartCard
                                 machine={machine}
-                                history={statsHistory}
+                                history={chartHistory}
+                                period={period}
+                                isLoading={isChartLoading}
+                                onChangePeriod={(nextPeriod) =>
+                                    void changePeriod(nextPeriod)
+                                }
                                 width={chartWidth}
                             />
 
                             <MachineRecordCard
                                 machine={machine}
-                                history={statsHistory}
+                                history={recordHistory}
                                 width={chartWidth}
                             />
                         </>
@@ -454,6 +463,10 @@ export default function MachineDetailScreen() {
                         <MachineHistorySection
                             machine={machine}
                             history={history}
+                            period={period}
+                            onChangePeriod={(nextPeriod) =>
+                                void changePeriod(nextPeriod)
+                            }
                             page={historyPage}
                             totalPages={historyTotalPages}
                             isLoading={isHistoryLoading}

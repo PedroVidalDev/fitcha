@@ -7,6 +7,7 @@ import { Machine } from '../../../dtos/Machine'
 import {
     getMachineHistoryRecord,
     HistoryApiEntry,
+    HistoryPeriod,
     TransferMachineHistoryInput,
 } from '../../../services/history'
 import {
@@ -24,7 +25,8 @@ import {
     loadWorkoutData,
 } from '../../../services/workoutData'
 
-const HISTORY_PAGE_LIMIT = 20
+const HISTORY_PAGE_LIMIT = 10
+const CHART_HISTORY_LIMIT = 100
 
 function toCatalogPreviewMachine(catalogMachine: CatalogMachine): Machine {
     return {
@@ -53,14 +55,22 @@ export function useMachineDetail(
     const [resolvedMachineId, setResolvedMachineId] = useState<string | null>(
         catalogMachine ? null : machineId,
     )
+    const [period, setPeriod] = useState<HistoryPeriod>('all')
     const [rawHistory, setRawHistory] = useState<HistoryApiEntry[]>([])
-    const [recentHistory, setRecentHistory] = useState<HistoryApiEntry[]>([])
+    const [chartRawHistory, setChartRawHistory] = useState<HistoryApiEntry[]>(
+        [],
+    )
+    const [allTimeRecentHistory, setAllTimeRecentHistory] = useState<
+        HistoryApiEntry[]
+    >([])
     const [recordEntry, setRecordEntry] = useState<HistoryApiEntry | null>(null)
     const [historyPage, setHistoryPage] = useState(1)
     const [historyTotalPages, setHistoryTotalPages] = useState(0)
     const [isHistoryLoading, setIsHistoryLoading] = useState(!catalogMachine)
+    const [isChartLoading, setIsChartLoading] = useState(!catalogMachine)
     const [historyError, setHistoryError] = useState('')
-    const requestIdRef = useRef(0)
+    const historyRequestIdRef = useRef(0)
+    const chartRequestIdRef = useRef(0)
 
     const formatEntries = useCallback(
         (entries: HistoryApiEntry[]): HistoryEntry[] =>
@@ -77,8 +87,14 @@ export function useMachineDetail(
         () => formatEntries(rawHistory),
         [formatEntries, rawHistory],
     )
-    const statsHistory = useMemo(() => {
-        const entries = [...recentHistory]
+
+    const chartHistory = useMemo(
+        () => formatEntries(chartRawHistory),
+        [chartRawHistory, formatEntries],
+    )
+
+    const recordHistory = useMemo(() => {
+        const entries = [...allTimeRecentHistory]
         if (
             recordEntry &&
             !entries.some((entry) => entry.id === recordEntry.id)
@@ -86,7 +102,7 @@ export function useMachineDetail(
             entries.push(recordEntry)
         }
         return formatEntries(entries)
-    }, [formatEntries, recentHistory, recordEntry])
+    }, [allTimeRecentHistory, formatEntries, recordEntry])
 
     const loadRecord = useCallback(async (targetMachineId: string) => {
         try {
@@ -98,8 +114,12 @@ export function useMachineDetail(
     }, [])
 
     const loadHistoryPageForMachine = useCallback(
-        async (targetMachineId: string, page: number) => {
-            const requestId = ++requestIdRef.current
+        async (
+            targetMachineId: string,
+            page: number,
+            targetPeriod: HistoryPeriod,
+        ) => {
+            const requestId = ++historyRequestIdRef.current
             setIsHistoryLoading(true)
             setHistoryError('')
 
@@ -108,21 +128,21 @@ export function useMachineDetail(
                     targetMachineId,
                     page,
                     HISTORY_PAGE_LIMIT,
+                    targetPeriod,
                 )
-                if (requestId !== requestIdRef.current) return
+                if (requestId !== historyRequestIdRef.current) return
                 setRawHistory(response.items)
-                if (page === 1) setRecentHistory(response.items)
                 setHistoryPage(response.page)
                 setHistoryTotalPages(response.totalPages)
             } catch (error) {
-                if (requestId !== requestIdRef.current) return
+                if (requestId !== historyRequestIdRef.current) return
                 setHistoryError(
                     error instanceof Error
                         ? error.message
                         : t('services.history.loadError'),
                 )
             } finally {
-                if (requestId === requestIdRef.current) {
+                if (requestId === historyRequestIdRef.current) {
                     setIsHistoryLoading(false)
                 }
             }
@@ -130,18 +150,69 @@ export function useMachineDetail(
         [t],
     )
 
+    const loadChartHistoryForMachine = useCallback(
+        async (targetMachineId: string, targetPeriod: HistoryPeriod) => {
+            const requestId = ++chartRequestIdRef.current
+            setIsChartLoading(true)
+
+            try {
+                const response = await loadMachineHistoryData(
+                    targetMachineId,
+                    1,
+                    CHART_HISTORY_LIMIT,
+                    targetPeriod,
+                )
+                if (requestId !== chartRequestIdRef.current) return
+                setChartRawHistory(response.items)
+                if (targetPeriod === 'all') {
+                    setAllTimeRecentHistory(response.items)
+                }
+            } catch {
+                if (requestId !== chartRequestIdRef.current) return
+                setChartRawHistory([])
+            } finally {
+                if (requestId === chartRequestIdRef.current) {
+                    setIsChartLoading(false)
+                }
+            }
+        },
+        [],
+    )
+
     const changeHistoryPage = useCallback(
         async (page: number) => {
             if (!resolvedMachineId) return
-            await loadHistoryPageForMachine(resolvedMachineId, page)
+            await loadHistoryPageForMachine(resolvedMachineId, page, period)
         },
-        [loadHistoryPageForMachine, resolvedMachineId],
+        [loadHistoryPageForMachine, period, resolvedMachineId],
+    )
+
+    const changePeriod = useCallback(
+        async (nextPeriod: HistoryPeriod) => {
+            if (nextPeriod === period) return
+            setPeriod(nextPeriod)
+            setHistoryPage(1)
+
+            if (!resolvedMachineId) return
+            await Promise.all([
+                loadHistoryPageForMachine(resolvedMachineId, 1, nextPeriod),
+                loadChartHistoryForMachine(resolvedMachineId, nextPeriod),
+            ])
+        },
+        [
+            loadChartHistoryForMachine,
+            loadHistoryPageForMachine,
+            period,
+            resolvedMachineId,
+        ],
     )
 
     useEffect(() => {
         let active = true
+        setPeriod('all')
         setRawHistory([])
-        setRecentHistory([])
+        setChartRawHistory([])
+        setAllTimeRecentHistory([])
         setRecordEntry(null)
         setHistoryPage(1)
         setHistoryTotalPages(0)
@@ -151,6 +222,7 @@ export function useMachineDetail(
             setMachine(toCatalogPreviewMachine(catalogMachine))
             setResolvedMachineId(null)
             setIsHistoryLoading(false)
+            setIsChartLoading(false)
 
             void (async () => {
                 const cachedData = await getCachedWorkoutData()
@@ -178,7 +250,8 @@ export function useMachineDetail(
                 try {
                     const [loadedMachine] = await Promise.all([
                         loadMachineData(linkedMachine.id),
-                        loadHistoryPageForMachine(linkedMachine.id, 1),
+                        loadHistoryPageForMachine(linkedMachine.id, 1, 'all'),
+                        loadChartHistoryForMachine(linkedMachine.id, 'all'),
                         loadRecord(linkedMachine.id),
                     ])
                     if (active) setMachine(loadedMachine)
@@ -189,7 +262,8 @@ export function useMachineDetail(
 
             return () => {
                 active = false
-                requestIdRef.current += 1
+                historyRequestIdRef.current += 1
+                chartRequestIdRef.current += 1
             }
         }
 
@@ -203,7 +277,8 @@ export function useMachineDetail(
             try {
                 const [loadedMachine] = await Promise.all([
                     loadMachineData(machineId),
-                    loadHistoryPageForMachine(machineId, 1),
+                    loadHistoryPageForMachine(machineId, 1, 'all'),
+                    loadChartHistoryForMachine(machineId, 'all'),
                     loadRecord(machineId),
                 ])
                 if (active) setMachine(loadedMachine)
@@ -214,9 +289,16 @@ export function useMachineDetail(
 
         return () => {
             active = false
-            requestIdRef.current += 1
+            historyRequestIdRef.current += 1
+            chartRequestIdRef.current += 1
         }
-    }, [catalogMachine, loadHistoryPageForMachine, loadRecord, machineId])
+    }, [
+        catalogMachine,
+        loadChartHistoryForMachine,
+        loadHistoryPageForMachine,
+        loadRecord,
+        machineId,
+    ])
 
     const updatePhoto = useCallback(
         async (uri: string) => {
@@ -245,14 +327,21 @@ export function useMachineDetail(
                     ? historyPage - 1
                     : historyPage
             await Promise.all([
-                loadHistoryPageForMachine(resolvedMachineId, targetPage),
+                loadHistoryPageForMachine(
+                    resolvedMachineId,
+                    targetPage,
+                    period,
+                ),
+                loadChartHistoryForMachine(resolvedMachineId, period),
                 loadRecord(resolvedMachineId),
             ])
         },
         [
             historyPage,
+            loadChartHistoryForMachine,
             loadHistoryPageForMachine,
             loadRecord,
+            period,
             rawHistory.length,
             resolvedMachineId,
         ],
@@ -268,7 +357,8 @@ export function useMachineDetail(
                 input,
             )
             setRawHistory([])
-            setRecentHistory([])
+            setChartRawHistory([])
+            setAllTimeRecentHistory([])
             setRecordEntry(null)
             setHistoryPage(1)
             setHistoryTotalPages(0)
@@ -280,11 +370,15 @@ export function useMachineDetail(
     return {
         machine,
         isCatalogPreview: Boolean(catalogMachine && !resolvedMachineId),
+        period,
+        changePeriod,
         history,
-        statsHistory,
+        chartHistory,
+        recordHistory,
         historyPage,
         historyTotalPages,
         isHistoryLoading,
+        isChartLoading,
         historyError,
         changeHistoryPage,
         updatePhoto,

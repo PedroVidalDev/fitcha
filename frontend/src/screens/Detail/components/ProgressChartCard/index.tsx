@@ -3,7 +3,7 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 import { HistoryEntry } from '@/src/dtos/HistoryEntry'
 import { formatDurationSeconds } from '@/src/utils/workoutRecords'
 import { useEffect, useMemo, useState } from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native'
 import Svg, {
     Circle,
     G,
@@ -19,7 +19,6 @@ type ChartMetricMode =
     | 'totalReps'
     | 'maxReps'
     | 'duration'
-type PeriodFilter = '3m' | '1y' | 'all'
 
 type ChartPoint = {
     id: string
@@ -62,7 +61,14 @@ function formatMetricValue(
 }
 
 export function ProgressChartCard(props: ProgressChartCardProps) {
-    const { history, machine, width } = props
+    const {
+        history,
+        machine,
+        width,
+        period = 'all',
+        isLoading = false,
+        onChangePeriod,
+    } = props
     const { t } = useTheme()
     const { t: translate } = useI18n()
 
@@ -108,7 +114,6 @@ export function ProgressChartCard(props: ProgressChartCardProps) {
     const [metricMode, setMetricMode] = useState<ChartMetricMode>(
         availableMetrics[0].key,
     )
-    const [period, setPeriod] = useState<PeriodFilter>('all')
 
     useEffect(() => {
         if (!availableMetrics.some((m) => m.key === metricMode)) {
@@ -119,24 +124,9 @@ export function ProgressChartCard(props: ProgressChartCardProps) {
     const kgUnit = translate('common.units.kg')
 
     const points = useMemo<ChartPoint[]>(() => {
-        const now = Date.now()
-        const cutoff =
-            period === '3m'
-                ? now - 90 * 24 * 60 * 60 * 1000
-                : period === '1y'
-                  ? now - 365 * 24 * 60 * 60 * 1000
-                  : 0
-
-        const sorted = [...history]
-            .filter((entry) => {
-                if (!cutoff) return true
-                const ts = new Date(entry.date).getTime()
-                return Number.isNaN(ts) || ts >= cutoff
-            })
-            .sort(
-                (a, b) =>
-                    new Date(a.date).getTime() - new Date(b.date).getTime(),
-            )
+        const sorted = [...history].sort(
+            (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+        )
 
         return sorted.map((entry) => {
             const value = getMetricValue(entry, metricMode)
@@ -147,7 +137,7 @@ export function ProgressChartCard(props: ProgressChartCardProps) {
                 formattedValue: formatMetricValue(value, metricMode, kgUnit),
             }
         })
-    }, [history, kgUnit, metricMode, period])
+    }, [history, kgUnit, metricMode])
 
     const [selectedIndex, setSelectedIndex] = useState<number>(0)
 
@@ -257,7 +247,8 @@ export function ProgressChartCard(props: ProgressChartCardProps) {
                             <TouchableOpacity
                                 key={opt.key}
                                 activeOpacity={0.75}
-                                onPress={() => setPeriod(opt.key)}
+                                disabled={isLoading || !onChangePeriod}
+                                onPress={() => onChangePeriod?.(opt.key)}
                                 style={{
                                     paddingHorizontal: 10,
                                     paddingVertical: 5,
@@ -265,6 +256,7 @@ export function ProgressChartCard(props: ProgressChartCardProps) {
                                     backgroundColor: isSelected
                                         ? t.accentSoft
                                         : 'transparent',
+                                    opacity: isLoading && !isSelected ? 0.5 : 1,
                                 }}
                             >
                                 <Text
@@ -284,7 +276,19 @@ export function ProgressChartCard(props: ProgressChartCardProps) {
                 </View>
             </View>
 
-            {points.length === 0 ? (
+            {isLoading && points.length === 0 ? (
+                <View
+                    style={{
+                        height: 132,
+                        borderRadius: 12,
+                        backgroundColor: t.surface,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    <ActivityIndicator size='small' color={t.accent} />
+                </View>
+            ) : points.length === 0 ? (
                 <View
                     style={{
                         height: 132,

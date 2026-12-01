@@ -1,6 +1,7 @@
 import {
     deleteHistoryEntry,
     getMachineHistory,
+    HistoryPeriod,
     transferMachineHistory,
     TransferMachineHistoryInput,
 } from './history'
@@ -12,8 +13,9 @@ export async function loadMachineHistoryData(
     machineId: string,
     page: number,
     limit: number,
+    period?: HistoryPeriod,
 ) {
-    return getMachineHistory(machineId, { page, limit })
+    return getMachineHistory(machineId, { page, limit, period })
 }
 
 export async function deleteMachineHistoryData(historyId: string) {

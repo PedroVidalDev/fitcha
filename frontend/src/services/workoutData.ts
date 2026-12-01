@@ -6,8 +6,9 @@ import { WorkoutPlan } from '../dtos/WorkoutPlan'
 import { getRecordHistoryEntry } from '../utils/workoutRecords'
 import {
     createWorkoutHistory,
-    getMyHistory,
+    getMyHistorySummary,
     HistoryApiEntry,
+    HistorySummaryApiResponse,
     WorkoutHistoryInput,
 } from './history'
 import { getMyMachines } from './machines'
@@ -108,18 +109,43 @@ function computeHistorySummary(
     }
 }
 
+function toHistorySummary(
+    apiSummary: HistorySummaryApiResponse,
+): HistorySummary {
+    const byMachine: Record<string, MachineHistorySummary> = {}
+
+    Object.entries(apiSummary.byMachine ?? {}).forEach(([machineId, item]) => {
+        byMachine[machineId] = {
+            latest: item.latest ? toHistoryEntry(item.latest) : null,
+            previous: item.previous ? toHistoryEntry(item.previous) : null,
+            first: item.first ? toHistoryEntry(item.first) : null,
+            record: item.record ? toHistoryEntry(item.record) : null,
+            sessionCount: item.sessionCount ?? 0,
+            recent: Array.isArray(item.recent)
+                ? item.recent.map(toHistoryEntry)
+                : [],
+        }
+    })
+
+    return {
+        workoutDates: Array.isArray(apiSummary.workoutDates)
+            ? sortWorkoutDates(apiSummary.workoutDates)
+            : [],
+        byMachine,
+    }
+}
+
 function buildAppData(
     machines: Machine[],
     workouts: WorkoutPlan[],
-    historyEntries: HistoryApiEntry[],
+    historySummary: HistorySummaryApiResponse | null,
+    fallbackSummary: HistorySummary,
 ): AppData {
     const data = createEmptyAppData()
-    const machineMap: Record<string, Machine> = {}
 
     machines.forEach((machine) => {
         const normalized = normalizeMachine(machine) ?? machine
         data.machines[machine.id] = normalized
-        machineMap[machine.id] = normalized
     })
 
     workouts.forEach((workout) => {
@@ -127,16 +153,9 @@ function buildAppData(
         data.workoutOrder.push(workout.id)
     })
 
-    const groupedEntries: Record<string, HistoryEntry[]> = {}
-    historyEntries.forEach((entry) => {
-        if (!groupedEntries[entry.machineId]) {
-            groupedEntries[entry.machineId] = []
-        }
-
-        groupedEntries[entry.machineId].push(toHistoryEntry(entry))
-    })
-
-    data.historySummary = computeHistorySummary(groupedEntries, machineMap)
+    data.historySummary = historySummary
+        ? toHistorySummary(historySummary)
+        : fallbackSummary
 
     return data
 }
@@ -681,16 +700,18 @@ async function syncWorkoutData() {
     syncPromise = (async () => {
         const syncRevision = workoutDataRevision
         const cachedData = await getNormalizedData()
-        const [machines, workouts, historyEntries] = await Promise.all([
+        const [machines, workouts, historySummary] = await Promise.all([
             getMyMachines(),
             getMyWorkouts(),
-            getMyHistory().catch(() => null),
+            getMyHistorySummary().catch(() => null),
         ])
 
-        const nextData = buildAppData(machines, workouts, historyEntries ?? [])
-        if (!historyEntries) {
-            nextData.historySummary = cachedData.historySummary
-        }
+        const nextData = buildAppData(
+            machines,
+            workouts,
+            historySummary,
+            cachedData.historySummary,
+        )
 
         if (syncRevision !== workoutDataRevision) {
             return getNormalizedData()
