@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"errors"
+	"os"
 	"strconv"
 	"strings"
 
@@ -112,4 +113,26 @@ func getStringListQuery(ctx *gin.Context, key string) []string {
 		}
 	}
 	return values
+}
+
+func buildPublicUploadURL(ctx *gin.Context, relativeURL string) string {
+	if baseURL := strings.TrimRight(strings.TrimSpace(os.Getenv("API_BASE_URL")), "/"); baseURL != "" {
+		return baseURL + relativeURL
+	}
+
+	scheme := strings.TrimSpace(ctx.GetHeader("X-Forwarded-Proto"))
+	if scheme == "" {
+		if ctx.Request.TLS != nil {
+			scheme = "https"
+		} else {
+			scheme = "http"
+		}
+	}
+
+	host := strings.TrimSpace(ctx.GetHeader("X-Forwarded-Host"))
+	if host == "" {
+		host = ctx.Request.Host
+	}
+
+	return scheme + "://" + host + relativeURL
 }

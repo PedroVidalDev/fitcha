@@ -27,6 +27,7 @@ import {
 } from '../../services/axios'
 import { clearScheduledNotifications } from '../../services/notifications'
 import { clearData } from '../../services/storage'
+import { getMe } from '../../services/userProfile'
 import { resetWorkoutSyncState } from '../../services/workoutData'
 import { clearMachineCache } from '../../services/machineCache'
 
@@ -57,6 +58,8 @@ const AuthContext = createContext<AuthContextValue>({
     logout: async () => {},
     changePassword: async () => {},
     setCredits: async () => {},
+    setAvatar: async () => {},
+    refreshUser: async () => {},
 })
 
 export class AuthRequestError extends Error {
@@ -79,6 +82,7 @@ function normalizeUser(user: ApiUser): User {
         updatedAt: user.UpdatedAt,
         credits: typeof user.credits === 'number' ? user.credits : 0,
         verified: user.verified !== false,
+        avatar: typeof user.avatar === 'string' ? user.avatar : '',
         name: user.name,
         email: user.email,
     }
@@ -121,6 +125,10 @@ function parseStoredSession(raw: string): StoredAuthSession | null {
                 typeof (parsed.user as User).verified === 'boolean'
                     ? (parsed.user as User).verified
                     : true,
+            avatar:
+                typeof (parsed.user as User).avatar === 'string'
+                    ? (parsed.user as User).avatar
+                    : '',
             name: parsed.user.name,
             email: parsed.user.email,
         })
@@ -466,6 +474,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         [persistSession, session],
     )
 
+    const setAvatar = useCallback(
+        async (avatar: string) => {
+            if (!session || (session.user.avatar ?? '') === avatar) return
+
+            const nextSession = buildSession(session.token, {
+                ...session.user,
+                avatar,
+            })
+
+            await persistSession(nextSession)
+        },
+        [persistSession, session],
+    )
+
+    const refreshUser = useCallback(async () => {
+        if (!session) return
+
+        try {
+            const apiUser = await getMe()
+            const normalized = normalizeUser(apiUser)
+            const nextSession = buildSession(session.token, normalized)
+            await persistSession(nextSession)
+        } catch {
+            // Keep cached session if offline
+        }
+    }, [persistSession, session])
+
     const logout = useCallback(async () => {
         await clearSession()
     }, [clearSession])
@@ -500,6 +535,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 logout,
                 changePassword,
                 setCredits,
+                setAvatar,
+                refreshUser,
             }}
         >
             {children}

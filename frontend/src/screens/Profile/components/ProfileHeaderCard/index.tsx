@@ -1,12 +1,18 @@
+import { UserAvatar } from '@/src/components/UserAvatar'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { Text, View } from 'react-native'
-import { getUserInitial } from '../../helpers'
+import { Text, TouchableOpacity, View } from 'react-native'
 import { ProfileCard } from '../ProfileCard'
 import { type ProfileHeaderCardProps } from './types'
 
 export function ProfileHeaderCard(props: ProfileHeaderCardProps) {
-    const { name, email } = props
+    const {
+        name,
+        email,
+        avatar,
+        isUpdatingAvatar = false,
+        onPressAvatar,
+    } = props
     const { t: theme } = useTheme()
     const { t } = useI18n()
 
@@ -19,26 +25,21 @@ export function ProfileHeaderCard(props: ProfileHeaderCardProps) {
                     gap: 14,
                 }}
             >
-                <View
-                    style={{
-                        width: 54,
-                        height: 54,
-                        borderRadius: 27,
-                        backgroundColor: theme.accent,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                    }}
+                <TouchableOpacity
+                    activeOpacity={0.8}
+                    disabled={!onPressAvatar || isUpdatingAvatar}
+                    onPress={onPressAvatar}
+                    accessibilityRole='button'
+                    accessibilityLabel={t('profile.avatar.changeAccessibility')}
                 >
-                    <Text
-                        style={{
-                            color: theme.btnColor,
-                            fontSize: 20,
-                            fontWeight: '700',
-                        }}
-                    >
-                        {getUserInitial(name)}
-                    </Text>
-                </View>
+                    <UserAvatar
+                        name={name}
+                        avatar={avatar}
+                        size={58}
+                        showEditBadge={Boolean(onPressAvatar)}
+                        isLoading={isUpdatingAvatar}
+                    />
+                </TouchableOpacity>
 
                 <View style={{ flex: 1, minWidth: 0 }}>
                     <Text

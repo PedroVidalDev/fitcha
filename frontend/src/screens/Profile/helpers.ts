@@ -12,7 +12,3 @@ export function formatDate(value: string | null | undefined, locale: string) {
         minute: '2-digit',
     }).format(date)
 }
-
-export function getUserInitial(name: string) {
-    return name.trim().charAt(0).toUpperCase() || 'U'
-}

@@ -128,6 +128,15 @@ export const ptBR = {
         'Defina o tempo padrão do cronômetro entre séries durante o treino.',
     'profile.preferences.title': 'Preferências',
     'profile.preferences.subtitle': 'Descanso {rest} · {theme} · {language}',
+    'profile.avatar.addTitle': 'Adicionar foto de perfil',
+    'profile.avatar.changeTitle': 'Foto de perfil',
+    'profile.avatar.description':
+        'Sua foto aparece na lista de amigos e no ranking Top 3 das máquinas.',
+    'profile.avatar.changeAccessibility': 'Alterar foto de perfil',
+    'profile.avatar.removeAction': 'Remover foto',
+    'profile.avatar.errorTitle': 'Foto de perfil',
+    'profile.avatar.uploadError': 'Não foi possível enviar a foto de perfil.',
+    'profile.avatar.deleteError': 'Não foi possível remover a foto de perfil.',
     'profile.logout': 'Sair da conta',
     'profile.language.description':
         'Escolha o idioma padrão salvo neste dispositivo. As telas já migradas mudam na hora.',

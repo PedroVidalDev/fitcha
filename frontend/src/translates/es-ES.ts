@@ -131,6 +131,15 @@ export const esES: TranslationDictionary = {
         'Define el tiempo predeterminado del temporizador entre series durante el entrenamiento.',
     'profile.preferences.title': 'Preferencias',
     'profile.preferences.subtitle': 'Descanso {rest} · {theme} · {language}',
+    'profile.avatar.addTitle': 'Agregar foto de perfil',
+    'profile.avatar.changeTitle': 'Foto de perfil',
+    'profile.avatar.description':
+        'Tu foto aparece en la lista de amigos y en el Top 3 de las máquinas.',
+    'profile.avatar.changeAccessibility': 'Cambiar foto de perfil',
+    'profile.avatar.removeAction': 'Eliminar foto',
+    'profile.avatar.errorTitle': 'Foto de perfil',
+    'profile.avatar.uploadError': 'No se pudo subir la foto de perfil.',
+    'profile.avatar.deleteError': 'No se pudo eliminar la foto de perfil.',
     'profile.logout': 'Cerrar sesión',
     'profile.language.description':
         'Elige el idioma predeterminado guardado en este dispositivo. Las pantallas ya migradas cambian al instante.',

@@ -226,6 +226,32 @@ func (s *AuthService) ResetPassword(token, newPassword string) error {
 	return nil
 }
 
+func (s *AuthService) GetProfile(userID uint) (models.User, error) {
+	user, err := s.repo.FindByID(userID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return models.User{}, newAuthError(AuthErrorUserNotFound, "usuario nao encontrado")
+		}
+
+		return models.User{}, err
+	}
+
+	return user, nil
+}
+
+func (s *AuthService) UpdateAvatar(userID uint, avatarURL string) (models.User, error) {
+	user, err := s.repo.UpdateAvatar(userID, strings.TrimSpace(avatarURL))
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return models.User{}, newAuthError(AuthErrorUserNotFound, "usuario nao encontrado")
+		}
+
+		return models.User{}, err
+	}
+
+	return user, nil
+}
+
 func (s *AuthService) ChangePassword(userID uint, currentPassword, newPassword string) error {
 	user, err := s.repo.FindByID(userID)
 	if err != nil {

@@ -130,6 +130,15 @@ export const enUS: TranslationDictionary = {
         'Set the default rest timer duration between sets during workouts.',
     'profile.preferences.title': 'Preferences',
     'profile.preferences.subtitle': 'Rest {rest} · {theme} · {language}',
+    'profile.avatar.addTitle': 'Add profile photo',
+    'profile.avatar.changeTitle': 'Profile photo',
+    'profile.avatar.description':
+        'Your photo appears in your friends list and machine Top 3 rankings.',
+    'profile.avatar.changeAccessibility': 'Change profile photo',
+    'profile.avatar.removeAction': 'Remove photo',
+    'profile.avatar.errorTitle': 'Profile photo',
+    'profile.avatar.uploadError': 'Could not upload the profile photo.',
+    'profile.avatar.deleteError': 'Could not remove the profile photo.',
     'profile.logout': 'Log out',
     'profile.language.description':
         'Choose the default language saved on this device. Already migrated screens update immediately.',

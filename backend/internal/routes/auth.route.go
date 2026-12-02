@@ -18,5 +18,8 @@ func RegisterAuthRoutes(r *gin.Engine, controller *controllers.AuthController) {
 
 	authenticated := r.Group("/me")
 	authenticated.Use(middlewares.AuthMiddleware())
+	authenticated.GET("", controller.Me)
+	authenticated.POST("/avatar", controller.UploadAvatar)
+	authenticated.DELETE("/avatar", controller.DeleteAvatar)
 	authenticated.PATCH("/password", controller.ChangePassword)
 }

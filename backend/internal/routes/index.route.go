@@ -33,7 +33,11 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB) {
 		passwordResetTokenRepo,
 		emailJobs,
 	)
-	authController := controllers.NewAuthController(authService)
+	userAvatarStorage, err := services.NewUserAvatarStorage(os.Getenv("USER_AVATAR_DIR"))
+	if err != nil {
+		panic(err)
+	}
+	authController := controllers.NewAuthController(authService, userAvatarStorage)
 
 	paymentRepo := repositories.NewPaymentRepository(db)
 	machineRepo := repositories.NewMachineRepository(db)
@@ -72,6 +76,13 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB) {
 		ctx.Next()
 	})
 	uploads.Static("/", machinePhotoStorage.RootDir())
+
+	avatarUploads := r.Group("/uploads/avatars")
+	avatarUploads.Use(func(ctx *gin.Context) {
+		ctx.Header("Cache-Control", "public, max-age=31536000, immutable")
+		ctx.Next()
+	})
+	avatarUploads.Static("/", userAvatarStorage.RootDir())
 
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{

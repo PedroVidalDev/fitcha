@@ -25,9 +25,11 @@ import {
     formatRestIntervalLabel,
     getRestIntervalSeconds,
 } from '../../services/restTimerSettings'
+import { AvatarActionsModal } from './components/AvatarActionsModal'
 import { ProfileCreditsModal } from './components/ProfileCreditsModal'
 import { ProfileHeaderCard } from './components/ProfileHeaderCard'
 import { formatDate } from './helpers'
+import { useProfileAvatar } from './hooks/useProfileAvatar'
 import { type ProfileScreenProps } from './types'
 
 type Navigation = CompositeNavigationProp<
@@ -39,9 +41,18 @@ export default function ProfileScreen(props: ProfileScreenProps) {
     void props
 
     const { t: theme } = useTheme()
-    const { user, logout } = useAuth()
+    const { user, logout, refreshUser } = useAuth()
     const { locale, t } = useI18n()
     const navigation = useNavigation<Navigation>()
+    const {
+        isAvatarModalVisible,
+        isUpdatingAvatar,
+        openAvatarModal,
+        closeAvatarModal,
+        takeAvatarPhoto,
+        pickAvatarFromGallery,
+        removeAvatarPhoto,
+    } = useProfileAvatar()
 
     const {
         payment,
@@ -73,8 +84,9 @@ export default function ProfileScreen(props: ProfileScreenProps) {
     useFocusEffect(
         useCallback(() => {
             void reloadSummary()
+            void refreshUser()
             void getRestIntervalSeconds().then(setRestIntervalSeconds)
-        }, [reloadSummary]),
+        }, [refreshUser, reloadSummary]),
     )
 
     if (!user) return null
@@ -102,7 +114,13 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                 }}
                 showsVerticalScrollIndicator={false}
             >
-                <ProfileHeaderCard name={user.name} email={user.email} />
+                <ProfileHeaderCard
+                    name={user.name}
+                    email={user.email}
+                    avatar={user.avatar}
+                    isUpdatingAvatar={isUpdatingAvatar}
+                    onPressAvatar={openAvatarModal}
+                />
 
                 <View
                     style={{
@@ -450,6 +468,16 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                 onBack={goBackStep}
                 onGenerateCheckout={() => void generateCheckout()}
                 onRefreshStatus={() => void refreshStatus()}
+            />
+
+            <AvatarActionsModal
+                visible={isAvatarModalVisible}
+                hasAvatar={Boolean(user.avatar?.trim())}
+                isBusy={isUpdatingAvatar}
+                onClose={closeAvatarModal}
+                onTakePhoto={() => void takeAvatarPhoto()}
+                onPickFromGallery={() => void pickAvatarFromGallery()}
+                onRemovePhoto={() => void removeAvatarPhoto()}
             />
         </View>
     )

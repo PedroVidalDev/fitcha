@@ -1,0 +1,2 @@
+ALTER TABLE IF EXISTS tb_users
+    DROP COLUMN IF EXISTS avatar;
