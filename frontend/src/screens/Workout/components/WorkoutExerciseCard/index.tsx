@@ -1,8 +1,10 @@
 import { CategoryBadge } from '@/src/components/CategoryBadge'
 import { resolveMachineImages } from '@/src/components/ExerciseImageGalleryModal/helpers'
+import { MachineFriendsLeaderboard } from '@/src/components/MachineFriendsLeaderboard'
 import { MachineImage } from '@/src/components/MachineImage'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { MachineLeaderboardEntry } from '@/src/dtos/Friend'
 import { Ionicons } from '@expo/vector-icons'
 import { Text, TextInput, TouchableOpacity, View } from 'react-native'
 import {
@@ -16,6 +18,7 @@ export type WorkoutExerciseCardProps = {
     item: WorkoutExerciseItem
     position: number
     total: number
+    leaderboardEntries?: MachineLeaderboardEntry[]
     onChangeField: (
         machineId: string,
         field: WorkoutSetKey,
@@ -36,6 +39,7 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
         item,
         position,
         total,
+        leaderboardEntries = [],
         onChangeField,
         onToggleConfirm,
         onFillPrevious,
@@ -355,6 +359,11 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
                         </Text>
                     </View>
                 ) : null}
+
+                <MachineFriendsLeaderboard
+                    entries={leaderboardEntries}
+                    variant='compact'
+                />
             </View>
 
             {machine.trackingType === 'duration' && durationConfig ? (

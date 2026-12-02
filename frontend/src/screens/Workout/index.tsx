@@ -23,6 +23,7 @@ import { WorkoutLoadingState } from './components/WorkoutLoadingState'
 import { WorkoutPrCelebration } from './components/WorkoutPrCelebration'
 import { WorkoutRestTimerCard } from './components/WorkoutRestTimerCard'
 import { buildYouTubeTutorialUrl } from './helpers'
+import { useWorkoutLeaderboards } from './hooks/useWorkoutLeaderboards'
 import {
     type WorkoutExerciseItem,
     type WorkoutMachine,
@@ -69,6 +70,14 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
         handleFillFromPrevious,
         handleDurationAction,
     } = useWorkoutScreen(props)
+
+    const leaderboardsByCatalogId = useWorkoutLeaderboards(
+        sessionCatalogMachineIds,
+    )
+    const currentLeaderboardEntries = currentExercise?.machine.catalogMachineId
+        ? (leaderboardsByCatalogId[currentExercise.machine.catalogMachineId] ??
+          [])
+        : []
 
     const [isAddMachineModalVisible, setIsAddMachineModalVisible] =
         useState(false)
@@ -230,6 +239,7 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
                         item={currentExercise}
                         position={currentIdx + 1}
                         total={exercises.length}
+                        leaderboardEntries={currentLeaderboardEntries}
                         onChangeField={handleUpdateDraftField}
                         onToggleConfirm={handleToggleConfirmDraftField}
                         onFillPrevious={handleFillFromPrevious}
