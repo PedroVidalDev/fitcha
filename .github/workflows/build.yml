@@ -8,11 +8,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Release mode (ota = EAS Update only, apk = full Android APK build & GitHub Release)'
+        description: 'Release mode (both = OTA + APK release, ota = EAS Update only, apk = Android APK build & GitHub Release)'
         required: true
-        default: 'ota'
+        default: 'both'
         type: choice
         options:
+          - both
           - ota
           - apk
 
@@ -56,15 +57,23 @@ jobs:
           set -euo pipefail
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.mode }}" = "apk" ]; then
-              echo "should_publish_ota=false" >> "$GITHUB_OUTPUT"
-              echo "should_build_apk=true" >> "$GITHUB_OUTPUT"
-              echo "Manual workflow_dispatch: full APK build."
-            else
-              echo "should_publish_ota=true" >> "$GITHUB_OUTPUT"
-              echo "should_build_apk=false" >> "$GITHUB_OUTPUT"
-              echo "Manual workflow_dispatch: OTA update only."
-            fi
+            case "${{ inputs.mode }}" in
+              both)
+                echo "should_publish_ota=true" >> "$GITHUB_OUTPUT"
+                echo "should_build_apk=true" >> "$GITHUB_OUTPUT"
+                echo "Manual workflow_dispatch: OTA update + full APK build."
+                ;;
+              apk)
+                echo "should_publish_ota=false" >> "$GITHUB_OUTPUT"
+                echo "should_build_apk=true" >> "$GITHUB_OUTPUT"
+                echo "Manual workflow_dispatch: full APK build."
+                ;;
+              *)
+                echo "should_publish_ota=true" >> "$GITHUB_OUTPUT"
+                echo "should_build_apk=false" >> "$GITHUB_OUTPUT"
+                echo "Manual workflow_dispatch: OTA update only."
+                ;;
+            esac
             exit 0
           fi
 
@@ -117,8 +126,8 @@ jobs:
 
           if [ "$has_safe_frontend_change" = true ]; then
             echo "should_publish_ota=true" >> "$GITHUB_OUTPUT"
-            echo "should_build_apk=false" >> "$GITHUB_OUTPUT"
-            echo "OTA-safe frontend changes only: publishing EAS Update and skipping APK build."
+            echo "should_build_apk=true" >> "$GITHUB_OUTPUT"
+            echo "OTA-safe frontend changes detected: publishing EAS Update and rebuilding APK for landing-page downloads."
             exit 0
           fi
 
@@ -128,6 +137,8 @@ jobs:
 
       - name: Publish preview OTA update
         if: steps.release_mode.outputs.should_publish_ota == 'true'
+        env:
+          EAS_SKIP_AUTO_FINGERPRINT: '1'
         run: |
           UPDATE_MESSAGE=$(git log -1 --pretty=%s | tr '\n' ' ' | cut -c1-120)
           UPDATE_MESSAGE=${UPDATE_MESSAGE:-main@${GITHUB_SHA::7}}
