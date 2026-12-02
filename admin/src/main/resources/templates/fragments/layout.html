@@ -3,8 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0B1118">
+    <meta name="theme-color" content="#F7F8FA">
     <title th:text="${pageTitle + ' · Fitcha Admin'}">Fitcha Admin</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('fitcha_admin_theme');
+                if (saved === 'dark' || saved === 'light') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="stylesheet" th:href="@{/css/admin.css}">
 </head>
 <body>
@@ -50,6 +60,14 @@
                     <span class="nav-icon" aria-hidden="true">M</span>
                     <span>Máquinas</span>
                 </a>
+
+                <span class="nav-section-label">Observabilidade</span>
+                <a th:href="@{/errors}"
+                   class="nav-link"
+                   th:classappend="${activePage == 'errors'} ? ' is-active' : ''">
+                    <span class="nav-icon" aria-hidden="true">E</span>
+                    <span>Erros</span>
+                </a>
             </nav>
 
             <div class="sidebar-footer">
@@ -80,6 +98,9 @@
                 </div>
 
                 <div class="topbar-actions">
+                    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema claro e escuro" title="Alternar tema">
+                        <span class="theme-toggle-icon" data-theme-icon aria-hidden="true">🌙</span>
+                    </button>
                     <div class="admin-chip">
                         <span class="admin-avatar" aria-hidden="true">A</span>
                         <span>

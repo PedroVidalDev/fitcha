@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useCallback, useEffect, useRef } from 'react'
 import {
     Animated,
@@ -9,6 +8,7 @@ import {
     ScrollView,
     Text,
     TouchableOpacity,
+    View,
 } from 'react-native'
 import { ConfirmModal } from '../../components/ConfirmModal'
 import { Input } from '../../components/Input'
@@ -69,7 +69,7 @@ export default function Register() {
     }, [clearSuccessMessage, navigation])
 
     return (
-        <LinearGradient colors={theme.gradientScreen} style={{ flex: 1 }}>
+        <View style={{ flex: 1, backgroundColor: theme.bg }}>
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 style={{ flex: 1 }}
@@ -78,8 +78,11 @@ export default function Register() {
                     contentContainerStyle={{
                         flexGrow: 1,
                         justifyContent: 'center',
-                        paddingHorizontal: 28,
+                        paddingHorizontal: 24,
                         paddingVertical: 40,
+                        width: '100%',
+                        maxWidth: 440,
+                        alignSelf: 'center',
                     }}
                     showsVerticalScrollIndicator={false}
                     bounces={false}
@@ -117,9 +120,9 @@ export default function Register() {
 
                         <Text
                             style={{
-                                fontSize: 28,
-                                fontWeight: '900',
-                                color: theme.accent,
+                                fontSize: 26,
+                                fontWeight: '700',
+                                color: theme.textPrimary,
                                 marginBottom: 6,
                             }}
                         >
@@ -179,36 +182,29 @@ export default function Register() {
                         />
 
                         <TouchableOpacity
-                            activeOpacity={0.8}
+                            activeOpacity={0.82}
                             disabled={isSubmitting}
                             onPress={handleRegister}
                             style={{
-                                marginTop: 12,
-                                opacity: isSubmitting ? 0.8 : 1,
+                                marginTop: 10,
+                                backgroundColor: theme.accent,
+                                paddingVertical: 14,
+                                borderRadius: 10,
+                                alignItems: 'center',
+                                opacity: isSubmitting ? 0.75 : 1,
                             }}
                         >
-                            <LinearGradient
-                                colors={theme.gradientAccent}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 0 }}
+                            <Text
                                 style={{
-                                    paddingVertical: 16,
-                                    borderRadius: 14,
-                                    alignItems: 'center',
+                                    color: btnColor,
+                                    fontSize: 16,
+                                    fontWeight: '700',
                                 }}
                             >
-                                <Text
-                                    style={{
-                                        color: btnColor,
-                                        fontSize: 17,
-                                        fontWeight: '900',
-                                    }}
-                                >
-                                    {isSubmitting
-                                        ? t('auth.register.submitting')
-                                        : t('auth.register.submit')}
-                                </Text>
-                            </LinearGradient>
+                                {isSubmitting
+                                    ? t('auth.register.submitting')
+                                    : t('auth.register.submit')}
+                            </Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -262,6 +258,6 @@ export default function Register() {
                 onClose={closeSuccessModal}
                 onConfirm={closeSuccessModal}
             />
-        </LinearGradient>
+        </View>
     )
 }

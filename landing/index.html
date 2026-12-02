@@ -3,127 +3,191 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#F7F8FA" />
         <meta
             name="description"
-            content="Fitcha e sua ficha de treino digital para organizar treinos, registrar cargas e acompanhar sua evolu&ccedil;&atilde;o direto no celular."
+            content="Fitcha é sua ficha de treino digital para organizar rotinas, registrar cargas em segundos e acompanhar sua evolução direto no celular."
         />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Fitcha | Sua ficha de treino digital" />
         <meta
             property="og:description"
-            content="Organize seus treinos, registre cargas e acompanhe sua evolu&ccedil;&atilde;o direto no celular."
+            content="Organize seus treinos, registre cargas e acompanhe sua evolução direto no celular."
         />
         <meta property="og:image" content="./assets/images/fitcha-icon.png" />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="Fitcha | Sua ficha de treino digital" />
         <meta
             name="twitter:description"
-            content="Organize seus treinos, registre cargas e acompanhe sua evolu&ccedil;&atilde;o direto no celular."
+            content="Organize seus treinos, registre cargas e acompanhe sua evolução direto no celular."
         />
         <meta name="twitter:image" content="./assets/images/fitcha-icon.png" />
         <title>Fitcha | Sua ficha de treino digital</title>
         <link rel="icon" href="./assets/images/fitcha-icon.png" type="image/png" />
+        <script>
+            (function () {
+                try {
+                    var saved = localStorage.getItem('fitcha_landing_theme')
+                    if (saved === 'dark' || saved === 'light') {
+                        document.documentElement.setAttribute('data-theme', saved)
+                    }
+                } catch (e) {}
+            })()
+        </script>
         <link rel="stylesheet" href="./assets/styles/style.css" />
     </head>
     <body>
         <header class="site-header">
-            <a class="brand" href="#" aria-label="Fitcha">
-                <img
-                    src="./assets/images/fitcha-icon.png"
-                    alt=""
-                    class="brand__icon"
-                />
-                <span>Fitcha</span>
-            </a>
+            <div class="site-header__inner">
+                <a class="brand" href="#" aria-label="Fitcha">
+                    <img
+                        src="./assets/images/fitcha-icon.png"
+                        alt=""
+                        class="brand__icon"
+                    />
+                    <span>Fitcha</span>
+                </a>
 
-            <nav class="site-nav" aria-label="Navega&ccedil;&atilde;o principal">
-                <a href="#features">Recursos</a>
-                <a href="#flow">Fluxo</a>
-                <a href="#ai">IA</a>
-            </nav>
+                <nav class="site-nav" aria-label="Navegação principal">
+                    <a href="#features">Recursos</a>
+                    <a href="#flow">Fluxo</a>
+                    <a href="#ai">Fitcha AI</a>
+                </nav>
 
-            <a
-                class="header-action js-download-link"
-                href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
-                >Baixar app</a
-            >
+                <div class="site-header__actions">
+                    <button
+                        type="button"
+                        class="theme-toggle"
+                        data-theme-toggle
+                        aria-label="Alternar tema claro e escuro"
+                        title="Alternar tema"
+                    >
+                        <span class="theme-toggle__icon" data-theme-icon aria-hidden="true">🌙</span>
+                    </button>
+                    <a
+                        class="button button--primary button--sm js-download-link"
+                        href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
+                        >Baixar app</a
+                    >
+                </div>
+            </div>
         </header>
 
         <main>
             <section class="hero" aria-labelledby="hero-title">
-                <div class="hero__media" aria-hidden="true">
-                    <div class="phone-frame">
-                        <div class="phone-frame__screen">
-                            <div class="app-screenshots">
-                                <img
-                                    class="app-screenshot is-active"
-                                    src="./assets/images/fitcha-home-screenshot.jpg"
-                                    alt=""
-                                />
-                                <img
-                                    class="app-screenshot"
-                                    src="./assets/images/fitcha-week-screenshot.jpg"
-                                    alt=""
-                                />
-                                <img
-                                    class="app-screenshot"
-                                    src="./assets/images/fitcha-workout-screenshot.jpg"
-                                    alt=""
-                                />
+                <div class="section__inner hero__grid">
+                    <div class="hero__content">
+                        <span class="eyebrow-pill">
+                            <span class="eyebrow-pill__dot" aria-hidden="true"></span>
+                            Sua ficha de treino digital
+                        </span>
+                        <h1 id="hero-title">
+                            Organize seus treinos e evolua sem planilhas.
+                        </h1>
+                        <p class="hero__lead">
+                            Monte suas rotinas, registre cargas e repetições em
+                            uma tabela rápida e acompanhe gráficos e recordes por
+                            máquina — tudo pensado para usar com uma mão só na
+                            academia.
+                        </p>
+                        <div class="hero__actions">
+                            <a
+                                class="button button--primary js-download-link"
+                                href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
+                                >Baixar para Android</a
+                            >
+                            <a class="button button--secondary" href="#features"
+                                >Ver recursos</a
+                            >
+                        </div>
+
+                        <ul class="hero__stats" aria-label="Destaques do Fitcha">
+                            <li>
+                                <strong>1 toque</strong>
+                                <span>Para iniciar o treino</span>
+                            </li>
+                            <li>
+                                <strong>Tabela rápida</strong>
+                                <span>Séries, carga e recorde</span>
+                            </li>
+                            <li>
+                                <strong>Fitcha AI</strong>
+                                <span>Divisão sob medida</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="hero__media">
+                        <div class="phone-frame">
+                            <div class="phone-frame__screen">
+                                <div class="app-screenshots">
+                                    <img
+                                        class="app-screenshot is-active"
+                                        src="./assets/images/fitcha-home-screenshot.jpg"
+                                        alt="Tela inicial do Fitcha"
+                                    />
+                                    <img
+                                        class="app-screenshot"
+                                        src="./assets/images/fitcha-week-screenshot.jpg"
+                                        alt="Lista de rotinas do Fitcha"
+                                    />
+                                    <img
+                                        class="app-screenshot"
+                                        src="./assets/images/fitcha-workout-screenshot.jpg"
+                                        alt="Tela de treino ativo do Fitcha"
+                                    />
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <div class="hero__content">
-                    <p class="eyebrow">Sua ficha de treino digital</p>
-                    <h1 id="hero-title">
-                        Organize seus treinos e acompanhe sua evolu&ccedil;&atilde;o sem
-                        planilhas.
-                    </h1>
-                    <p class="hero__lead">
-                        Monte sua semana, registre cargas por s&eacute;rie e veja seu
-                        progresso por m&aacute;quina. Tudo em um fluxo simples para
-                        usar durante o treino.
-                    </p>
-                    <div class="hero__actions">
-                        <a
-                            class="button button--primary js-download-link"
-                            href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
-                            >Come&ccedil;ar agora</a
+                        <div
+                            class="screenshot-tabs"
+                            role="tablist"
+                            aria-label="Telas do aplicativo"
                         >
-                        <a class="button button--secondary" href="#features"
-                            >Ver recursos</a
-                        >
+                            <button
+                                type="button"
+                                class="screenshot-tab is-active"
+                                data-slide-to="0"
+                                role="tab"
+                                aria-selected="true"
+                            >
+                                Início
+                            </button>
+                            <button
+                                type="button"
+                                class="screenshot-tab"
+                                data-slide-to="1"
+                                role="tab"
+                                aria-selected="false"
+                            >
+                                Rotinas
+                            </button>
+                            <button
+                                type="button"
+                                class="screenshot-tab"
+                                data-slide-to="2"
+                                role="tab"
+                                aria-selected="false"
+                            >
+                                Treino ativo
+                            </button>
+                        </div>
                     </div>
-                    <ul class="hero__stats" aria-label="Destaques do Fitcha">
-                        <li>
-                            <strong>7 dias</strong>
-                            <span>Semana visual</span>
-                        </li>
-                        <li>
-                            <strong>3 s&eacute;ries</strong>
-                            <span>Registro guiado</span>
-                        </li>
-                        <li>
-                            <strong>IA</strong>
-                            <span>Plano personalizado</span>
-                        </li>
-                    </ul>
                 </div>
             </section>
 
             <section class="section intro" aria-label="Resumo">
-                <div class="section__inner intro__grid">
+                <div class="section__inner intro__card">
                     <div>
-                        <p class="eyebrow">Menos improviso</p>
-                        <h2>Um app para treinar com clareza do in&iacute;cio ao fim.</h2>
+                        <p class="eyebrow">Menos atrito</p>
+                        <h2>Clareza do aquecimento à última série.</h2>
                     </div>
                     <p>
-                        O Fitcha troca a ficha perdida, a anota&ccedil;&atilde;o solta e a
-                        planilha manual por uma rotina organizada: escolha o dia,
-                        acompanhe as m&aacute;quinas, registre o treino e volte depois
-                        para ver sua evolu&ccedil;&atilde;o.
+                        O Fitcha substitui a ficha de papel e a planilha manual
+                        por uma interface limpa e direta: escolha sua rotina,
+                        confira seu recorde anterior, marque cada série com um
+                        toque e acompanhe sua evolução ao longo das semanas.
                     </p>
                 </div>
             </section>
@@ -132,57 +196,62 @@
                 <div class="section__inner">
                     <div class="section__heading">
                         <p class="eyebrow">Recursos</p>
-                        <h2 id="features-title">Feito para o treino real.</h2>
+                        <h2 id="features-title">Feito para o ritmo real da academia.</h2>
                     </div>
 
                     <div class="feature-grid">
-                        <article class="feature-card feature-card--warm">
+                        <article class="feature-card">
                             <span class="feature-card__icon">01</span>
-                            <h3>Semana visual</h3>
+                            <h3>Home acionável</h3>
                             <p>
-                                Veja seus treinos por dia, com categorias em
-                                destaque e foco r&aacute;pido no que fazer hoje.
+                                Acompanhe sua constância dos últimos 7 dias,
+                                selecione a rotina do dia e comece o treino em
+                                um único toque.
                             </p>
                         </article>
-                        <article class="feature-card feature-card--cyan">
+                        <article class="feature-card">
                             <span class="feature-card__icon">02</span>
-                            <h3>Treino ativo</h3>
+                            <h3>Treino guiado e tabular</h3>
                             <p>
-                                Inicie o treino do dia, avance m&aacute;quina por
-                                m&aacute;quina e registre carga, repeti&ccedil;&otilde;es ou tempo.
+                                Foque em uma máquina por vez com tabela limpa de
+                                séries, referência do recorde anterior e
+                                confirmação instantânea em verde.
                             </p>
                         </article>
-                        <article class="feature-card feature-card--violet">
+                        <article class="feature-card">
                             <span class="feature-card__icon">03</span>
-                            <h3>Hist&oacute;rico por m&aacute;quina</h3>
+                            <h3>Descanso sob medida</h3>
                             <p>
-                                Acompanhe recordes, &uacute;ltimos registros e
-                                compara&ccedil;&otilde;es para entender onde est&aacute; evoluindo.
+                                Cronômetro flutuante com ajuste rápido (-15s /
+                                +15s) e tempo padrão customizável nas
+                                preferências da sua conta.
                             </p>
                         </article>
-                        <article class="feature-card feature-card--warm">
+                        <article class="feature-card">
                             <span class="feature-card__icon">04</span>
-                            <h3>Fotos e categorias</h3>
+                            <h3>Gráficos e recordes</h3>
                             <p>
-                                Identifique equipamentos com foto e organize
-                                tudo por peito, costas, pernas, core e cardio.
+                                Visualize evolução de carga, volume e repetições
+                                por período, além do histórico completo e
+                                recordes pessoais de cada exercício.
                             </p>
                         </article>
-                        <article class="feature-card feature-card--cyan">
+                        <article class="feature-card">
                             <span class="feature-card__icon">05</span>
-                            <h3>Lembretes de treino</h3>
+                            <h3>Catálogo e máquinas próprias</h3>
                             <p>
-                                Receba notifica&ccedil;&otilde;es nos dias planejados para
-                                manter a const&acirc;ncia sem precisar decorar a
-                                rotina.
+                                Use o catálogo pronto, crie exercícios
+                                personalizados com foto, consulte tutoriais e
+                                substitua máquinas durante o treino.
                             </p>
                         </article>
-                        <article class="feature-card feature-card--violet">
+                        <article class="feature-card">
                             <span class="feature-card__icon">06</span>
                             <h3>Tema claro e escuro</h3>
                             <p>
-                                Use o app no visual que combina com seu momento,
-                                com prefer&ecirc;ncia salva no dispositivo.
+                                Visual plano de alto contraste que se adapta ao
+                                seu ambiente, com alternância rápida e
+                                preferência salva no aparelho.
                             </p>
                         </article>
                     </div>
@@ -193,30 +262,30 @@
                 <div class="section__inner flow__grid">
                     <div class="section__heading">
                         <p class="eyebrow">Fluxo</p>
-                        <h2 id="flow-title">Da semana ao hist&oacute;rico em poucos toques.</h2>
+                        <h2 id="flow-title">Da rotina ao histórico em poucos toques.</h2>
                         <p>
-                            O caminho foi pensado para acompanhar o ritmo da
-                            academia: abrir o treino, preencher o que importa e
-                            salvar sem atrito.
+                            Cada tela foi pensada para reduzir distrações entre
+                            uma série e outra: menos cliques, leitura imediata e
+                            dados sempre à mão.
                         </p>
                     </div>
 
                     <ol class="flow-list">
                         <li>
-                            <span>Semana</span>
-                            <strong>Escolha o dia e veja as categorias.</strong>
-                        </li>
-                        <li>
-                            <span>Dia</span>
-                            <strong>Confira m&aacute;quinas, fotos e &uacute;ltimo peso.</strong>
+                            <span>Início e Rotinas</span>
+                            <strong>Veja sua semana e inicie o treino direto do card.</strong>
                         </li>
                         <li>
                             <span>Treino ativo</span>
-                            <strong>Registre s&eacute;ries em um fluxo guiado.</strong>
+                            <strong>Avance máquina por máquina com tabela rápida e timer flutuante.</strong>
                         </li>
                         <li>
-                            <span>Detalhe</span>
-                            <strong>Revise hist&oacute;rico, recordes e progresso.</strong>
+                            <span>Evolução por exercício</span>
+                            <strong>Acompanhe gráficos limpos por métrica, período e recordes.</strong>
+                        </li>
+                        <li>
+                            <span>Preferências</span>
+                            <strong>Personalize descanso padrão, idioma e tema claro ou escuro.</strong>
                         </li>
                     </ol>
                 </div>
@@ -226,11 +295,11 @@
                 <div class="section__inner ai__panel">
                     <div>
                         <p class="eyebrow">Fitcha AI</p>
-                        <h2 id="ai-title">Gere uma divis&atilde;o de treino a partir do seu objetivo.</h2>
+                        <h2 id="ai-title">Gere uma divisão de treino a partir do seu objetivo.</h2>
                         <p>
-                            Informe altura, peso, dias dispon&iacute;veis,
-                            intensidade e prefer&ecirc;ncias. O Fitcha monta uma
-                            rotina inicial para voc&ecirc; ajustar e seguir.
+                            Informe altura, peso, dias disponíveis, intensidade
+                            e observações. O Fitcha monta uma rotina estruturada
+                            para você ajustar e começar a treinar hoje.
                         </p>
                     </div>
                     <a
@@ -246,8 +315,8 @@
                     <p class="eyebrow">Pronto para treinar melhor?</p>
                     <h2 id="final-title">Leve sua ficha para o celular.</h2>
                     <p>
-                        Organize sua rotina, registre seus treinos e acompanhe
-                        a evolu&ccedil;&atilde;o que antes ficava espalhada.
+                        Organize suas rotinas, registre suas séries sem atrito e
+                        acompanhe a evolução que antes ficava espalhada.
                     </p>
                     <a
                         class="button button--primary js-download-link"
@@ -259,8 +328,10 @@
         </main>
 
         <footer class="site-footer">
-            <span>Fitcha</span>
-            <a href="mailto:yfitchaofficial@gmail.com?subject=Contato%20sobre%20o%20Fitcha">Contato</a>
+            <div class="section__inner site-footer__inner">
+                <span class="site-footer__brand">Fitcha</span>
+                <a href="mailto:yfitchaofficial@gmail.com?subject=Contato%20sobre%20o%20Fitcha">Contato</a>
+            </div>
         </footer>
         <script src="./assets/scripts/main.js"></script>
     </body>

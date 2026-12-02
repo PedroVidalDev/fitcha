@@ -9,21 +9,22 @@ export function AddMachineCategoryChip(props: AddMachineCategoryChipProps) {
     return (
         <TouchableOpacity
             onPress={onPress}
-            activeOpacity={0.7}
+            activeOpacity={0.75}
             style={{
                 paddingHorizontal: 14,
                 paddingVertical: 8,
-                borderRadius: 10,
-                backgroundColor: active ? activeColor : t.inputBg,
-                borderWidth: 0.5,
+                borderRadius: 999,
+                backgroundColor: active ? activeColor : t.surface,
+                borderWidth: 1,
                 borderColor: active ? activeColor : t.border,
             }}
         >
             <Text
+                numberOfLines={1}
                 style={{
                     fontSize: 13,
-                    fontWeight: '700',
-                    color: active ? t.btnColor : t.textMuted,
+                    fontWeight: '600',
+                    color: active ? '#FFFFFF' : t.textPrimary,
                 }}
             >
                 {label}

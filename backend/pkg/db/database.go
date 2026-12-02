@@ -55,11 +55,13 @@ func InitDB() (*gorm.DB, error) {
 		&models.PasswordResetToken{},
 		&models.Payment{},
 		&models.Machine{},
+		&models.MachineImage{},
 		&models.UserMachine{},
 		&models.Workout{},
 		&models.WorkoutMachine{},
 		&models.HistoryEntry{},
 		&models.HistorySet{},
+		&models.ErrorLog{},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("erro na migracao")

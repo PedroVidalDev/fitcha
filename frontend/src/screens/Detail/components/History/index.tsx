@@ -25,35 +25,33 @@ export const History = (props: HistoryProps) => {
             >
                 <View
                     style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        backgroundColor: t.histBg,
+                        backgroundColor: t.card,
                         borderRadius: 12,
-                        paddingHorizontal: 16,
-                        paddingVertical: 12,
-                        borderWidth: 0.5,
+                        paddingHorizontal: 14,
+                        paddingVertical: 13,
+                        borderWidth: 1,
                         borderColor: t.border,
                         opacity: isBusy ? 0.55 : 1,
+                        gap: 6,
                     }}
                 >
                     <Text
                         style={{
                             color: t.textMuted,
-                            fontSize: 13,
-                            fontWeight: '500',
+                            fontSize: 12,
+                            fontWeight: '600',
                         }}
                     >
                         {item.label}
                     </Text>
                     <Text
                         style={{
-                            color: t.accent,
-                            fontSize: 14,
+                            color: t.textPrimary,
+                            fontSize: 15,
                             fontWeight: '700',
                         }}
                     >
-                        {formatSetSequence(item.sets, ' / ', machine)}
+                        {formatSetSequence(item.sets, '  ·  ', machine)}
                     </Text>
                 </View>
             </HoldToActionCard>

@@ -1,8 +1,7 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import { Text, TouchableOpacity, View } from 'react-native'
-import { AppModal } from '../AppModal'
 import { useI18n } from '../../contexts/I18nContext'
 import { useTheme } from '../../contexts/ThemeContext'
+import { AppModal } from '../AppModal'
 import { ConfirmModalProps } from './types'
 
 export const ConfirmModal = (props: ConfirmModalProps) => {
@@ -35,10 +34,10 @@ export const ConfirmModal = (props: ConfirmModalProps) => {
         >
             <Text
                 style={{
-                    color: t.accent,
-                    fontSize: 20,
-                    fontWeight: '800',
-                    marginBottom: 10,
+                    color: t.textPrimary,
+                    fontSize: 18,
+                    fontWeight: '700',
+                    marginBottom: 8,
                 }}
             >
                 {title}
@@ -57,19 +56,25 @@ export const ConfirmModal = (props: ConfirmModalProps) => {
                 style={{
                     flexDirection: 'row',
                     justifyContent: 'flex-end',
-                    gap: 12,
+                    gap: 10,
                 }}
             >
                 {!hideCancel && (
                     <TouchableOpacity
                         onPress={onClose}
                         disabled={isBusy}
-                        style={{ padding: 12, justifyContent: 'center' }}
+                        style={{
+                            paddingHorizontal: 16,
+                            paddingVertical: 11,
+                            borderRadius: 10,
+                            backgroundColor: t.surface,
+                            justifyContent: 'center',
+                        }}
                     >
                         <Text
                             style={{
-                                color: t.textMuted,
-                                fontSize: 15,
+                                color: t.textPrimary,
+                                fontSize: 14,
                                 fontWeight: '600',
                                 opacity: isBusy ? 0.5 : 1,
                             }}
@@ -80,50 +85,26 @@ export const ConfirmModal = (props: ConfirmModalProps) => {
                 )}
                 <TouchableOpacity
                     onPress={onConfirm}
-                    activeOpacity={0.75}
+                    activeOpacity={0.8}
                     disabled={isBusy}
+                    style={{
+                        backgroundColor:
+                            confirmVariant === 'accent' ? t.accent : t.danger,
+                        paddingHorizontal: 20,
+                        paddingVertical: 11,
+                        borderRadius: 10,
+                        opacity: isBusy ? 0.75 : 1,
+                    }}
                 >
-                    {confirmVariant === 'accent' ? (
-                        <LinearGradient
-                            colors={t.gradientAccent}
-                            style={{
-                                paddingHorizontal: 24,
-                                paddingVertical: 12,
-                                borderRadius: 12,
-                                opacity: isBusy ? 0.8 : 1,
-                            }}
-                        >
-                            <Text
-                                style={{
-                                    color: t.btnColor,
-                                    fontSize: 15,
-                                    fontWeight: '800',
-                                }}
-                            >
-                                {resolvedConfirmLabel}
-                            </Text>
-                        </LinearGradient>
-                    ) : (
-                        <View
-                            style={{
-                                backgroundColor: '#EF5350',
-                                paddingHorizontal: 24,
-                                paddingVertical: 12,
-                                borderRadius: 12,
-                                opacity: isBusy ? 0.8 : 1,
-                            }}
-                        >
-                            <Text
-                                style={{
-                                    color: '#FFF',
-                                    fontSize: 15,
-                                    fontWeight: '800',
-                                }}
-                            >
-                                {resolvedConfirmLabel}
-                            </Text>
-                        </View>
-                    )}
+                    <Text
+                        style={{
+                            color: '#FFFFFF',
+                            fontSize: 14,
+                            fontWeight: '700',
+                        }}
+                    >
+                        {resolvedConfirmLabel}
+                    </Text>
                 </TouchableOpacity>
             </View>
         </AppModal>

@@ -1,3 +1,4 @@
+import { type CatalogMachine } from '@/src/dtos/CatalogMachine'
 import { type NavigatorScreenParams } from '@react-navigation/native'
 
 export type MainTabParamList = {
@@ -13,6 +14,8 @@ export type RootStackParamList = {
 
     MainTabs: NavigatorScreenParams<MainTabParamList> | undefined
     Day: { workoutId: number }
-    MachineDetail: { machineId: string }
+    MachineDetail: { machineId: string; catalogMachine?: CatalogMachine }
     Workout: { workoutId: number; resume?: boolean }
+    ProfilePreferences: undefined
+    ProfileSecurity: undefined
 }

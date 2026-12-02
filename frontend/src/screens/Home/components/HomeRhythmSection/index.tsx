@@ -13,21 +13,9 @@ export function HomeRhythmSection(props: HomeRhythmSectionProps) {
         <DashboardPanel>
             <Text
                 style={{
-                    color: t.textDim,
-                    fontSize: 11,
-                    fontWeight: '700',
-                    textTransform: 'uppercase',
-                    letterSpacing: 2,
-                }}
-            >
-                {translate('home.rhythm.kicker')}
-            </Text>
-            <Text
-                style={{
                     color: t.textPrimary,
-                    fontSize: 24,
-                    fontWeight: '900',
-                    marginTop: 8,
+                    fontSize: 17,
+                    fontWeight: '700',
                 }}
             >
                 {summary.scheduledDayCount > 0
@@ -43,7 +31,7 @@ export function HomeRhythmSection(props: HomeRhythmSectionProps) {
                     color: t.textMuted,
                     fontSize: 13,
                     lineHeight: 19,
-                    marginTop: 6,
+                    marginTop: 4,
                 }}
             >
                 {summary.nextPlannedDayLabel
@@ -57,8 +45,8 @@ export function HomeRhythmSection(props: HomeRhythmSectionProps) {
                 style={{
                     flexDirection: 'row',
                     flexWrap: 'wrap',
-                    gap: 10,
-                    marginTop: 18,
+                    gap: 8,
+                    marginTop: 14,
                 }}
             >
                 {summary.weekPlan.map((day) => {
@@ -68,26 +56,24 @@ export function HomeRhythmSection(props: HomeRhythmSectionProps) {
                         <View
                             key={day.dayIndex}
                             style={{
-                                width: '22%',
+                                width: '22.5%',
                                 minWidth: 68,
                                 backgroundColor: day.isToday
-                                    ? t.chipBg
-                                    : t.inputBg,
-                                borderRadius: 18,
-                                paddingVertical: 12,
+                                    ? t.accentSoft
+                                    : t.surface,
+                                borderRadius: 10,
+                                paddingVertical: 10,
                                 paddingHorizontal: 10,
-                                borderWidth: 0.5,
+                                borderWidth: 1,
                                 borderColor: day.isToday ? t.accent : t.border,
                                 opacity: isActive ? 1 : 0.72,
                             }}
                         >
                             <Text
                                 style={{
-                                    color: day.isToday ? t.accent : t.textDim,
+                                    color: day.isToday ? t.accent : t.textMuted,
                                     fontSize: 11,
-                                    fontWeight: '800',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: 1.2,
+                                    fontWeight: '700',
                                 }}
                             >
                                 {day.shortLabel}
@@ -97,17 +83,18 @@ export function HomeRhythmSection(props: HomeRhythmSectionProps) {
                                     color: isActive
                                         ? t.textPrimary
                                         : t.textMuted,
-                                    fontSize: 20,
-                                    fontWeight: '900',
-                                    marginTop: 8,
+                                    fontSize: 18,
+                                    fontWeight: '700',
+                                    marginTop: 4,
                                 }}
                             >
                                 {day.machineCount}
                             </Text>
                             <Text
+                                numberOfLines={1}
                                 style={{
-                                    color: t.textMuted,
-                                    fontSize: 11,
+                                    color: t.textDim,
+                                    fontSize: 10,
                                     marginTop: 2,
                                 }}
                             >

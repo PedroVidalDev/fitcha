@@ -1,9 +1,16 @@
-import { useWorkoutMachines } from '@/src/hooks/useWorkoutMachines'
 import { AddMachineOption } from '@/src/components/AddMachineModal/types'
+import { HistorySet } from '@/src/dtos/HistoryEntry'
+import { useWorkoutMachines } from '@/src/hooks/useWorkoutMachines'
+import { getMachineHistoryRecord } from '@/src/services/history'
+import {
+    DEFAULT_REST_INTERVAL_SECONDS,
+    getRestIntervalSeconds,
+} from '@/src/services/restTimerSettings'
+import { getCachedWorkoutData } from '@/src/services/workoutData'
 import { getHistoryEntryPrimaryMetric } from '@/src/utils/workoutRecords'
 import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Animated as RNAnimated, ScrollView } from 'react-native'
+import { BackHandler } from 'react-native'
 import { useI18n } from '../../contexts/I18nContext'
 import {
     clearActiveWorkoutSession,
@@ -22,24 +29,75 @@ import {
 } from './helpers'
 import { useSaveWorkout } from './hooks/useSaveWorkout'
 import {
+    type TemporaryWorkoutMachine,
     type UseWorkoutScreenParams,
     type WorkoutDraftFieldKey,
-    type WorkoutDurationConfig,
     type WorkoutDraftMap,
-    type WorkoutMachineProgressItem,
+    type WorkoutDurationConfig,
+    type WorkoutExerciseItem,
+    type WorkoutMachine,
     type WorkoutModalConfig,
     type WorkoutPrCelebrationState,
     type WorkoutResult,
     type WorkoutSeriesField,
     type WorkoutSetKey,
-    type TemporaryWorkoutMachine,
-    type WorkoutMachine,
     WORKOUT_SET_KEYS,
 } from './types'
+
+type MachineHistorySnapshot = {
+    lastWeight: number | null
+    lastSets: HistorySet[] | null
+    recordSets: HistorySet[] | null
+}
+
+function getMaxWeightFromSets(sets: HistorySet[] | null): number | null {
+    if (!sets || sets.length === 0) return null
+    const maxWeight = Math.max(...sets.map((set) => set.weight))
+    return maxWeight > 0 ? maxWeight : null
+}
+
+async function loadMachineHistorySnapshot(
+    selectedMachine: Pick<AddMachineOption, 'kind' | 'id'>,
+): Promise<MachineHistorySnapshot> {
+    try {
+        const data = await getCachedWorkoutData()
+        const matchedMachineId =
+            selectedMachine.kind === 'custom'
+                ? selectedMachine.id
+                : Object.values(data.machines).find(
+                      (machine) =>
+                          machine.catalogMachineId === selectedMachine.id,
+                  )?.id
+
+        if (!matchedMachineId) {
+            return { lastWeight: null, lastSets: null, recordSets: null }
+        }
+
+        const summary = data.historySummary.byMachine[matchedMachineId]
+        const lastSets = summary?.latest?.sets ?? null
+        let recordSets = summary?.record?.sets ?? null
+
+        if (!recordSets) {
+            const remoteRecord = await getMachineHistoryRecord(
+                matchedMachineId,
+            ).catch(() => null)
+            recordSets = remoteRecord?.sets ?? null
+        }
+
+        return {
+            lastWeight: getMaxWeightFromSets(lastSets ?? recordSets),
+            lastSets,
+            recordSets,
+        }
+    } catch {
+        return { lastWeight: null, lastSets: null, recordSets: null }
+    }
+}
 
 function createTemporaryMachine(
     selectedMachine: AddMachineOption,
     replacesMachineId?: string,
+    historySnapshot?: MachineHistorySnapshot,
 ): TemporaryWorkoutMachine {
     return {
         id:
@@ -53,15 +111,39 @@ function createTemporaryMachine(
         ...(replacesMachineId ? { replacesMachineId } : {}),
         name: selectedMachine.name,
         description: selectedMachine.description,
+        instructions: selectedMachine.instructions,
         photo: selectedMachine.photo,
+        images: selectedMachine.images,
         categoryKey: selectedMachine.categoryKey,
         substitutionGroup: selectedMachine.substitutionGroup,
         trackingType: selectedMachine.trackingType,
         requiresWeight: selectedMachine.requiresWeight,
-        lastWeight: null,
-        lastSets: null,
-        recordSets: null,
+        lastWeight: historySnapshot?.lastWeight ?? null,
+        lastSets: historySnapshot?.lastSets ?? null,
+        recordSets: historySnapshot?.recordSets ?? null,
     }
+}
+
+function formatPreviousSetLabel(
+    machine: WorkoutMachine,
+    index: number,
+    kgUnit: string,
+): string {
+    const sourceSet = machine.recordSets?.[index] ?? machine.lastSets?.[index]
+    if (!sourceSet) return '—'
+
+    if (machine.requiresWeight) {
+        if (sourceSet.weight > 0 && sourceSet.reps > 0) {
+            return `${sourceSet.weight}${kgUnit} × ${sourceSet.reps}`
+        }
+        return '—'
+    }
+
+    if (sourceSet.reps > 0) {
+        return `${sourceSet.reps} reps`
+    }
+
+    return '—'
 }
 
 export function useWorkoutScreen(params: UseWorkoutScreenParams) {
@@ -81,7 +163,13 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     const [removedMachineIds, setRemovedMachineIds] = useState<string[]>([])
     const [startedAt, setStartedAt] = useState(() => Date.now())
     const [elapsed, setElapsed] = useState(0)
+    const [defaultRestSeconds, setDefaultRestSeconds] = useState(
+        DEFAULT_REST_INTERVAL_SECONDS,
+    )
     const [restStartedAt, setRestStartedAt] = useState<number | null>(null)
+    const [restTargetSeconds, setRestTargetSeconds] = useState(
+        DEFAULT_REST_INTERVAL_SECONDS,
+    )
     const [restElapsed, setRestElapsed] = useState(0)
     const [modal, setModal] = useState<WorkoutModalConfig | null>(null)
     const [prCelebration, setPrCelebration] =
@@ -89,9 +177,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     const [isSessionReady, setIsSessionReady] = useState(!shouldResume)
     const celebratedMachineIdsRef = useRef(new Set<string>())
     const celebrationSequenceRef = useRef(0)
-    const machineNavScrollRef = useRef<ScrollView | null>(null)
-    const slideAnim = useRef(new RNAnimated.Value(30)).current
-    const fadeAnim = useRef(new RNAnimated.Value(0)).current
+    const allowExitRef = useRef(false)
 
     const sessionMachines = useMemo<WorkoutMachine[]>(() => {
         const replacements = new Map(
@@ -117,13 +203,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
         return [...plannedMachines, ...addedMachines]
     }, [machines, removedMachineIds, temporaryMachines])
-    const machine = sessionMachines[currentIdx]
-    const isLast = currentIdx === sessionMachines.length - 1
-    const canGoPrev = currentIdx > 0
-    const canGoNext = currentIdx < sessionMachines.length - 1
-    const currentDraft = machine
-        ? getWorkoutDraft(drafts[machine.id])
-        : getWorkoutDraft()
+
     const completedCount = sessionMachines.filter((item) =>
         isDraftComplete(item, drafts[item.id]),
     ).length
@@ -132,14 +212,40 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         hasDraftValue(item, drafts[item.id]),
     )
 
-    const machineProgressItems: WorkoutMachineProgressItem[] =
-        sessionMachines.map((item, index) => ({
-            id: item.id,
-            position: index + 1,
-            isCurrent: index === currentIdx,
-            hasDraft: hasDraftValue(item, drafts[item.id]),
-            isComplete: isDraftComplete(item, drafts[item.id]),
-        }))
+    const { totalVolume, totalConfirmedSets } = useMemo(() => {
+        let volume = 0
+        let confirmedSets = 0
+
+        for (const item of sessionMachines) {
+            const draft = getWorkoutDraft(drafts[item.id])
+
+            if (item.trackingType === 'duration') {
+                if (
+                    draft.duration.startedAt === null &&
+                    draft.duration.accumulatedSeconds > 0
+                ) {
+                    confirmedSets += 1
+                }
+                continue
+            }
+
+            for (const key of WORKOUT_SET_KEYS) {
+                if (!draft.confirmed[key]) continue
+                confirmedSets += 1
+                const set = draft.sets[key]
+                const reps = parseReps(set.reps)
+                const weight = item.requiresWeight ? parseWeight(set.weight) : 0
+                if (!Number.isNaN(reps) && reps > 0 && !Number.isNaN(weight)) {
+                    volume += weight * reps
+                }
+            }
+        }
+
+        return {
+            totalVolume: Math.round(volume),
+            totalConfirmedSets: confirmedSets,
+        }
+    }, [drafts, sessionMachines])
 
     const openModal = useCallback((config: WorkoutModalConfig) => {
         setModal(config)
@@ -159,10 +265,15 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         action?.()
     }, [closeModal, modal])
 
-    const clearAndExitWorkout = useCallback(async () => {
-        await clearActiveWorkoutSession()
+    const exitWorkoutScreen = useCallback(() => {
+        allowExitRef.current = true
         navigation.goBack()
     }, [navigation])
+
+    const clearAndExitWorkout = useCallback(async () => {
+        await clearActiveWorkoutSession()
+        exitWorkoutScreen()
+    }, [exitWorkoutScreen])
 
     const isValidWeightValue = (value: string) => {
         const parsed = parseWeight(value)
@@ -174,27 +285,39 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         return !Number.isNaN(parsed) && parsed > 0
     }
 
+    const startRestTimer = useCallback(() => {
+        setRestTargetSeconds(defaultRestSeconds)
+        setRestStartedAt(Date.now())
+        setRestElapsed(0)
+    }, [defaultRestSeconds])
+
+    const skipRestTimer = useCallback(() => {
+        setRestStartedAt(null)
+        setRestElapsed(0)
+    }, [])
+
+    const adjustRestTimer = useCallback((deltaSeconds: number) => {
+        setRestTargetSeconds((prev) => Math.max(15, prev + deltaSeconds))
+    }, [])
+
     const updateDraftField = useCallback(
         (
+            machineId: string,
             field: WorkoutSetKey,
             draftField: WorkoutDraftFieldKey,
             value: string,
         ) => {
-            if (!machine || machine.trackingType !== 'sets') return
+            const targetMachine = sessionMachines.find(
+                (m) => m.id === machineId,
+            )
+            if (!targetMachine || targetMachine.trackingType !== 'sets') return
 
             setDrafts((prev) => {
-                const machineDraft = getWorkoutDraft(prev[machine.id])
-                const confirmed = { ...machineDraft.confirmed }
-
-                for (const key of WORKOUT_SET_KEYS.slice(
-                    WORKOUT_SET_KEYS.indexOf(field),
-                )) {
-                    confirmed[key] = false
-                }
+                const machineDraft = getWorkoutDraft(prev[machineId])
 
                 return {
                     ...prev,
-                    [machine.id]: {
+                    [machineId]: {
                         ...machineDraft,
                         sets: {
                             ...machineDraft.sets,
@@ -203,48 +326,82 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                                 [draftField]: value,
                             },
                         },
-                        confirmed,
+                        confirmed: {
+                            ...machineDraft.confirmed,
+                            [field]: false,
+                        },
                     },
                 }
             })
         },
-        [machine],
+        [sessionMachines],
     )
 
-    const confirmDraftField = useCallback(
-        (field: WorkoutSetKey) => {
-            if (!machine || machine.trackingType !== 'sets') return
+    const toggleConfirmDraftField = useCallback(
+        (machineId: string, field: WorkoutSetKey) => {
+            const targetMachine = sessionMachines.find(
+                (m) => m.id === machineId,
+            )
+            if (!targetMachine || targetMachine.trackingType !== 'sets') return
 
-            const machineDraft = getWorkoutDraft(drafts[machine.id])
-            const currentSet = machineDraft.sets[field]
+            const machineDraft = getWorkoutDraft(drafts[machineId])
+            const isCurrentlyConfirmed = machineDraft.confirmed[field]
 
-            if (
-                (machine.requiresWeight &&
-                    !isValidWeightValue(currentSet.weight)) ||
-                !isValidRepsValue(currentSet.reps)
-            ) {
+            if (isCurrentlyConfirmed) {
+                setDrafts((prev) => {
+                    const nextDraft = getWorkoutDraft(prev[machineId])
+                    return {
+                        ...prev,
+                        [machineId]: {
+                            ...nextDraft,
+                            confirmed: {
+                                ...nextDraft.confirmed,
+                                [field]: false,
+                            },
+                        },
+                    }
+                })
                 return
             }
 
             const fieldIndex = WORKOUT_SET_KEYS.indexOf(field)
-            const previousFields = WORKOUT_SET_KEYS.slice(0, fieldIndex)
-            const canConfirm = previousFields.every(
-                (key) => machineDraft.confirmed[key],
-            )
+            const fallbackSet =
+                targetMachine.recordSets?.[fieldIndex] ??
+                targetMachine.lastSets?.[fieldIndex]
+            const currentSet = machineDraft.sets[field]
 
-            if (!canConfirm) return
+            const resolvedWeight =
+                currentSet.weight.trim() ||
+                (targetMachine.requiresWeight &&
+                fallbackSet?.weight &&
+                fallbackSet.weight > 0
+                    ? fallbackSet.weight.toString()
+                    : '')
+            const resolvedReps =
+                currentSet.reps.trim() ||
+                (fallbackSet?.reps && fallbackSet.reps > 0
+                    ? fallbackSet.reps.toString()
+                    : '')
+
+            if (
+                (targetMachine.requiresWeight &&
+                    !isValidWeightValue(resolvedWeight)) ||
+                !isValidRepsValue(resolvedReps)
+            ) {
+                return
+            }
 
             const normalizedSet = {
-                weight: currentSet.weight.trim(),
-                reps: currentSet.reps.trim(),
+                weight: resolvedWeight,
+                reps: resolvedReps,
             }
 
             setDrafts((prev) => {
-                const nextDraft = getWorkoutDraft(prev[machine.id])
+                const nextDraft = getWorkoutDraft(prev[machineId])
 
                 return {
                     ...prev,
-                    [machine.id]: {
+                    [machineId]: {
                         ...nextDraft,
                         sets: {
                             ...nextDraft.sets,
@@ -258,18 +415,22 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 }
             })
 
+            const allSetsWillBeConfirmed = WORKOUT_SET_KEYS.every((key) =>
+                key === field ? true : machineDraft.confirmed[key],
+            )
+
             if (
-                field === 'set3' &&
-                machine.recordSets &&
-                machine.recordSets.length > 0 &&
-                !celebratedMachineIdsRef.current.has(machine.id)
+                allSetsWillBeConfirmed &&
+                targetMachine.recordSets &&
+                targetMachine.recordSets.length > 0 &&
+                !celebratedMachineIdsRef.current.has(machineId)
             ) {
                 const candidateSets = WORKOUT_SET_KEYS.map((key) => {
                     const set =
                         key === field ? normalizedSet : machineDraft.sets[key]
 
                     return {
-                        weight: machine.requiresWeight
+                        weight: targetMachine.requiresWeight
                             ? parseWeight(set.weight)
                             : 0,
                         reps: parseReps(set.reps),
@@ -277,107 +438,161 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                     }
                 })
                 const previousRecord = getHistoryEntryPrimaryMetric(
-                    { sets: machine.recordSets },
-                    machine,
+                    { sets: targetMachine.recordSets },
+                    targetMachine,
                 )
                 const currentRecord = getHistoryEntryPrimaryMetric(
                     { sets: candidateSets },
-                    machine,
+                    targetMachine,
                 )
 
                 if (currentRecord > previousRecord) {
-                    celebratedMachineIdsRef.current.add(machine.id)
+                    celebratedMachineIdsRef.current.add(machineId)
                     celebrationSequenceRef.current += 1
                     setPrCelebration({
                         id: celebrationSequenceRef.current,
-                        machineName: machine.name,
-                        metricKind: machine.requiresWeight ? 'weight' : 'reps',
+                        machineName: targetMachine.name,
+                        metricKind: targetMachine.requiresWeight
+                            ? 'weight'
+                            : 'reps',
                         metricValue: currentRecord,
                     })
                 }
             }
 
-            setRestStartedAt(Date.now())
-            setRestElapsed(0)
+            startRestTimer()
         },
-        [drafts, machine],
+        [drafts, sessionMachines, startRestTimer],
     )
 
-    const handleDurationAction = useCallback(() => {
-        if (!machine || machine.trackingType !== 'duration') return
+    const fillFromPrevious = useCallback(
+        (machineId: string, field: WorkoutSetKey) => {
+            const targetMachine = sessionMachines.find(
+                (m) => m.id === machineId,
+            )
+            if (!targetMachine || targetMachine.trackingType !== 'sets') return
 
-        const now = Date.now()
-        const draft = getWorkoutDraft(drafts[machine.id])
-        const isRunning = draft.duration.startedAt !== null
+            const fieldIndex = WORKOUT_SET_KEYS.indexOf(field)
+            const sourceSet =
+                targetMachine.recordSets?.[fieldIndex] ??
+                targetMachine.lastSets?.[fieldIndex]
+            if (!sourceSet) return
 
-        setDrafts((prev) => {
-            const nextDraft = getWorkoutDraft(prev[machine.id])
-
-            if (nextDraft.duration.startedAt !== null) {
-                const elapsedSeconds = getDurationElapsedSeconds(nextDraft)
-
+            setDrafts((prev) => {
+                const nextDraft = getWorkoutDraft(prev[machineId])
                 return {
                     ...prev,
-                    [machine.id]: {
+                    [machineId]: {
                         ...nextDraft,
-                        duration: {
-                            startedAt: null,
-                            accumulatedSeconds: elapsedSeconds,
+                        sets: {
+                            ...nextDraft.sets,
+                            [field]: {
+                                weight:
+                                    targetMachine.requiresWeight &&
+                                    sourceSet.weight > 0
+                                        ? sourceSet.weight.toString()
+                                        : nextDraft.sets[field].weight,
+                                reps:
+                                    sourceSet.reps > 0
+                                        ? sourceSet.reps.toString()
+                                        : nextDraft.sets[field].reps,
+                            },
                         },
                     },
                 }
-            }
+            })
+        },
+        [sessionMachines],
+    )
 
-            return {
-                ...prev,
-                [machine.id]: {
-                    ...nextDraft,
-                    duration: {
-                        startedAt: now,
-                        accumulatedSeconds: 0,
+    const handleDurationAction = useCallback(
+        (machineId: string) => {
+            const targetMachine = sessionMachines.find(
+                (m) => m.id === machineId,
+            )
+            if (!targetMachine || targetMachine.trackingType !== 'duration')
+                return
+
+            const now = Date.now()
+            const draft = getWorkoutDraft(drafts[machineId])
+            const isRunning = draft.duration.startedAt !== null
+
+            setDrafts((prev) => {
+                const nextDraft = getWorkoutDraft(prev[machineId])
+
+                if (nextDraft.duration.startedAt !== null) {
+                    const elapsedSeconds = getDurationElapsedSeconds(nextDraft)
+
+                    return {
+                        ...prev,
+                        [machineId]: {
+                            ...nextDraft,
+                            duration: {
+                                startedAt: null,
+                                accumulatedSeconds: elapsedSeconds,
+                            },
+                        },
+                    }
+                }
+
+                return {
+                    ...prev,
+                    [machineId]: {
+                        ...nextDraft,
+                        duration: {
+                            startedAt: now,
+                            accumulatedSeconds: 0,
+                        },
                     },
-                },
-            }
-        })
+                }
+            })
 
-        if (isRunning) {
-            setRestStartedAt(now)
-            setRestElapsed(0)
-            return
-        }
-
-        setRestStartedAt(null)
-        setRestElapsed(0)
-    }, [drafts, machine])
-
-    const goToMachine = useCallback(
-        (index: number) => {
-            if (
-                index < 0 ||
-                index >= sessionMachines.length ||
-                index === currentIdx
-            ) {
+            if (isRunning) {
+                startRestTimer()
                 return
             }
 
-            setCurrentIdx(index)
+            skipRestTimer()
         },
-        [currentIdx, sessionMachines.length],
+        [drafts, sessionMachines, skipRestTimer, startRestTimer],
     )
-
-    const goToPreviousMachine = useCallback(() => {
-        if (!canGoPrev) return
-        setCurrentIdx((prev) => prev - 1)
-    }, [canGoPrev])
-
-    const goToNextMachine = useCallback(() => {
-        if (!canGoNext) return
-        setCurrentIdx((prev) => prev + 1)
-    }, [canGoNext])
 
     const buildResults = useCallback(
         (): WorkoutResult[] => buildWorkoutResults(sessionMachines, drafts),
         [drafts, sessionMachines],
+    )
+
+    const hydrateTemporaryMachineHistory = useCallback(
+        (
+            temporaryMachineId: string,
+            selectedMachine: Pick<AddMachineOption, 'kind' | 'id'>,
+        ) => {
+            void loadMachineHistorySnapshot(selectedMachine).then(
+                (snapshot) => {
+                    if (
+                        snapshot.lastWeight === null &&
+                        snapshot.lastSets === null &&
+                        snapshot.recordSets === null
+                    ) {
+                        return
+                    }
+
+                    setTemporaryMachines((previous) =>
+                        previous.map((item) =>
+                            item.id === temporaryMachineId
+                                ? {
+                                      ...item,
+                                      lastWeight: snapshot.lastWeight,
+                                      lastSets: snapshot.lastSets,
+                                      recordSets: snapshot.recordSets,
+                                  }
+                                : item,
+                        ),
+                    )
+                },
+            )
+        },
+        [],
     )
 
     const handleAddTemporaryMachine = useCallback(
@@ -390,35 +605,40 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             if (alreadyInSession) return
 
             const temporaryMachine = createTemporaryMachine(selectedMachine)
-
             setTemporaryMachines((previous) => [...previous, temporaryMachine])
             setCurrentIdx(sessionMachines.length)
+            hydrateTemporaryMachineHistory(temporaryMachine.id, selectedMachine)
         },
-        [sessionMachines],
+        [hydrateTemporaryMachineHistory, sessionMachines],
     )
 
-    const handleReplaceCurrentMachine = useCallback(
-        (selectedMachine: AddMachineOption) => {
+    const handleReplaceMachine = useCallback(
+        (targetMachineId: string, selectedMachine: AddMachineOption) => {
+            const targetMachine = sessionMachines.find(
+                (m) => m.id === targetMachineId,
+            )
             if (
                 selectedMachine.kind !== 'catalog' ||
-                !machine ||
-                !machine.substitutionGroup ||
-                machine.substitutionGroup !==
+                !targetMachine ||
+                !targetMachine.substitutionGroup ||
+                targetMachine.substitutionGroup !==
                     selectedMachine.substitutionGroup ||
-                hasDraftValue(machine, drafts[machine.id])
+                hasDraftValue(targetMachine, drafts[targetMachine.id])
             ) {
                 return
             }
 
             const temporaryMachine = createTemporaryMachine(
                 selectedMachine,
-                machine.isTemporary ? machine.replacesMachineId : machine.id,
+                targetMachine.isTemporary
+                    ? targetMachine.replacesMachineId
+                    : targetMachine.id,
             )
 
-            if (machine.isTemporary) {
+            if (targetMachine.isTemporary) {
                 setTemporaryMachines((previous) =>
                     previous.map((item) =>
-                        item.id === machine.id ? temporaryMachine : item,
+                        item.id === targetMachine.id ? temporaryMachine : item,
                     ),
                 )
             } else {
@@ -426,54 +646,57 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                     ...previous,
                     temporaryMachine,
                 ])
-                setRemovedMachineIds((previous) => [...previous, machine.id])
+                setRemovedMachineIds((previous) => [
+                    ...previous,
+                    targetMachine.id,
+                ])
             }
+
+            hydrateTemporaryMachineHistory(temporaryMachine.id, selectedMachine)
         },
-        [drafts, machine],
+        [drafts, hydrateTemporaryMachineHistory, sessionMachines],
     )
 
-    const removeCurrentMachine = useCallback(() => {
-        if (!machine) return
-
-        const remainingCount = sessionMachines.length - 1
-        if (machine.isTemporary) {
-            setTemporaryMachines((previous) =>
-                previous.filter((item) => item.id !== machine.id),
+    const removeMachineById = useCallback(
+        (targetMachineId: string) => {
+            const targetMachine = sessionMachines.find(
+                (m) => m.id === targetMachineId,
             )
-        } else {
-            setRemovedMachineIds((previous) => [...previous, machine.id])
-        }
-        setDrafts((previous) => {
-            const remainingDrafts = { ...previous }
-            delete remainingDrafts[machine.id]
-            return remainingDrafts
-        })
-        setRestStartedAt(null)
-        setRestElapsed(0)
+            if (!targetMachine) return
 
-        if (remainingCount === 0) {
-            setCurrentIdx(0)
-            return
-        }
+            if (targetMachine.isTemporary) {
+                setTemporaryMachines((previous) =>
+                    previous.filter((item) => item.id !== targetMachine.id),
+                )
+            } else {
+                setRemovedMachineIds((previous) => [
+                    ...previous,
+                    targetMachine.id,
+                ])
+            }
+            setDrafts((previous) => {
+                const remainingDrafts = { ...previous }
+                delete remainingDrafts[targetMachine.id]
+                return remainingDrafts
+            })
+        },
+        [sessionMachines],
+    )
 
-        if (currentIdx >= remainingCount) {
-            setCurrentIdx(remainingCount - 1)
-        }
-    }, [currentIdx, machine, sessionMachines.length])
-
-    const handleRemoveMachine = useCallback(() => {
-        if (!machine) return
-
-        openModal({
-            title: translate('workout.removeMachine.title'),
-            message: translate('workout.removeMachine.message', {
-                name: machine.name,
-            }),
-            confirmLabel: translate('workout.removeMachine.confirm'),
-            confirmVariant: 'danger',
-            onConfirm: removeCurrentMachine,
-        })
-    }, [machine, openModal, removeCurrentMachine, translate])
+    const handleRequestRemoveMachine = useCallback(
+        (targetMachine: WorkoutMachine) => {
+            openModal({
+                title: translate('workout.removeMachine.title'),
+                message: translate('workout.removeMachine.message', {
+                    name: targetMachine.name,
+                }),
+                confirmLabel: translate('workout.removeMachine.confirm'),
+                confirmVariant: 'danger',
+                onConfirm: () => removeMachineById(targetMachine.id),
+            })
+        },
+        [openModal, removeMachineById, translate],
+    )
 
     const showSavedWorkoutModal = useCallback(
         (finalResults: WorkoutResult[]) => {
@@ -488,10 +711,10 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 confirmLabel: translate('common.actions.close'),
                 hideCancel: true,
                 confirmVariant: 'accent',
-                onConfirm: () => navigation.goBack(),
+                onConfirm: exitWorkoutScreen,
             })
         },
-        [elapsed, navigation, openModal, translate],
+        [elapsed, exitWorkoutScreen, openModal, translate],
     )
 
     const showEmptyWorkoutModal = useCallback(() => {
@@ -581,15 +804,6 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         translate,
     ])
 
-    const handleNext = useCallback(() => {
-        if (isLast) {
-            handleFinish()
-            return
-        }
-
-        goToNextMachine()
-    }, [goToNextMachine, handleFinish, isLast])
-
     const handleQuit = useCallback(() => {
         openModal({
             title: translate('workout.quit.title'),
@@ -601,6 +815,30 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             },
         })
     }, [clearAndExitWorkout, openModal, translate])
+
+    useEffect(() => {
+        const unsubscribe = navigation.addListener('beforeRemove', (event) => {
+            if (allowExitRef.current) return
+
+            event.preventDefault()
+            handleQuit()
+        })
+
+        const backSubscription = BackHandler.addEventListener(
+            'hardwareBackPress',
+            () => {
+                if (allowExitRef.current) return false
+
+                handleQuit()
+                return true
+            },
+        )
+
+        return () => {
+            unsubscribe()
+            backSubscription.remove()
+        }
+    }, [handleQuit, navigation])
 
     useEffect(() => {
         let isCancelled = false
@@ -625,13 +863,21 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             if (isCancelled) return
 
             if (session && session.workoutId === workoutId) {
-                setCurrentIdx(session.currentIdx)
+                setCurrentIdx(session.currentIdx ?? 0)
                 setDrafts(session.drafts)
                 setTemporaryMachines(session.temporaryMachines)
                 setRemovedMachineIds(session.removedMachineIds)
                 setStartedAt(session.startedAt)
                 setRestStartedAt(session.restStartedAt)
                 setRestElapsed(0)
+
+                session.temporaryMachines.forEach((temp) => {
+                    if (temp.recordSets || temp.lastSets) return
+                    hydrateTemporaryMachineHistory(temp.id, {
+                        kind: temp.catalogMachineId ? 'catalog' : 'custom',
+                        id: temp.catalogMachineId ?? temp.id,
+                    })
+                })
             } else {
                 setCurrentIdx(0)
                 setDrafts({})
@@ -650,7 +896,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         return () => {
             isCancelled = true
         }
-    }, [shouldResume, workoutId])
+    }, [hydrateTemporaryMachineHistory, shouldResume, workoutId])
 
     useEffect(() => {
         if (!isSessionReady) return
@@ -676,6 +922,16 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     ])
 
     useEffect(() => {
+        if (sessionMachines.length === 0) {
+            if (currentIdx !== 0) setCurrentIdx(0)
+            return
+        }
+        if (currentIdx >= sessionMachines.length) {
+            setCurrentIdx(sessionMachines.length - 1)
+        }
+    }, [currentIdx, sessionMachines.length])
+
+    useEffect(() => {
         const syncTimers = () => {
             setElapsed(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)))
 
@@ -684,7 +940,10 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 return
             }
 
-            setRestElapsed(Math.floor((Date.now() - restStartedAt) / 1000))
+            const nextRestElapsed = Math.floor(
+                (Date.now() - restStartedAt) / 1000,
+            )
+            setRestElapsed(nextRestElapsed)
         }
 
         syncTimers()
@@ -694,36 +953,16 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     }, [restStartedAt, startedAt])
 
     useEffect(() => {
-        slideAnim.setValue(30)
-        fadeAnim.setValue(0)
-        RNAnimated.parallel([
-            RNAnimated.spring(slideAnim, {
-                toValue: 0,
-                tension: 60,
-                friction: 9,
-                useNativeDriver: true,
-            }),
-            RNAnimated.timing(fadeAnim, {
-                toValue: 1,
-                duration: 300,
-                useNativeDriver: true,
-            }),
-        ]).start()
-    }, [currentIdx, fadeAnim, slideAnim])
-
-    useEffect(() => {
-        if (sessionMachines.length === 0) return
-        if (currentIdx >= sessionMachines.length) {
-            setCurrentIdx(sessionMachines.length - 1)
-        }
-    }, [currentIdx, sessionMachines.length])
-
-    useEffect(() => {
-        machineNavScrollRef.current?.scrollTo({
-            x: Math.max(currentIdx * 72 - 72, 0),
-            animated: true,
+        let isMounted = true
+        void getRestIntervalSeconds().then((seconds) => {
+            if (!isMounted) return
+            setDefaultRestSeconds(seconds)
+            setRestTargetSeconds(seconds)
         })
-    }, [currentIdx])
+        return () => {
+            isMounted = false
+        }
+    }, [])
 
     useFocusEffect(
         useCallback(() => {
@@ -731,151 +970,161 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         }, [refresh]),
     )
 
-    const seriesFields: WorkoutSeriesField[] =
-        machine && machine.trackingType === 'sets'
-            ? [
-                  {
-                      key: 'set1' as const,
-                      label: translate('workout.series.one'),
-                      requiresWeight: machine.requiresWeight,
-                      weightValue: currentDraft.sets.set1.weight,
-                      repsValue: currentDraft.sets.set1.reps,
-                      weightPlaceholder:
-                          machine.requiresWeight &&
-                          machine.recordSets?.[0]?.weight &&
-                          machine.recordSets[0].weight > 0
-                              ? machine.recordSets[0].weight.toString()
-                              : '',
-                      repsPlaceholder:
-                          machine.recordSets?.[0]?.reps &&
-                          machine.recordSets[0].reps > 0
-                              ? machine.recordSets[0].reps.toString()
-                              : '',
-                  },
-                  {
-                      key: 'set2' as const,
-                      label: translate('workout.series.two'),
-                      requiresWeight: machine.requiresWeight,
-                      weightValue: currentDraft.sets.set2.weight,
-                      repsValue: currentDraft.sets.set2.reps,
-                      weightPlaceholder:
-                          machine.requiresWeight &&
-                          machine.recordSets?.[1]?.weight &&
-                          machine.recordSets[1].weight > 0
-                              ? machine.recordSets[1].weight.toString()
-                              : '',
-                      repsPlaceholder:
-                          machine.recordSets?.[1]?.reps &&
-                          machine.recordSets[1].reps > 0
-                              ? machine.recordSets[1].reps.toString()
-                              : '',
-                  },
-                  {
-                      key: 'set3' as const,
-                      label: translate('workout.series.three'),
-                      requiresWeight: machine.requiresWeight,
-                      weightValue: currentDraft.sets.set3.weight,
-                      repsValue: currentDraft.sets.set3.reps,
-                      weightPlaceholder:
-                          machine.requiresWeight &&
-                          machine.recordSets?.[2]?.weight &&
-                          machine.recordSets[2].weight > 0
-                              ? machine.recordSets[2].weight.toString()
-                              : '',
-                      repsPlaceholder:
-                          machine.recordSets?.[2]?.reps &&
-                          machine.recordSets[2].reps > 0
-                              ? machine.recordSets[2].reps.toString()
-                              : '',
-                  },
-              ].map((item, index, allFields) => {
-                  const previousSetsComplete =
-                      index === 0 ||
-                      allFields
-                          .slice(0, index)
-                          .every((field) => currentDraft.confirmed[field.key])
-                  const isConfirmed = currentDraft.confirmed[item.key]
-                  const isWeightValid =
-                      !machine.requiresWeight ||
-                      isValidWeightValue(item.weightValue)
-                  const isRepsValid = isValidRepsValue(item.repsValue)
+    const kgUnit = translate('common.units.kg')
 
-                  return {
-                      ...item,
-                      isConfirmed,
-                      isLocked: !previousSetsComplete,
-                      canConfirm:
-                          previousSetsComplete &&
-                          isWeightValid &&
-                          isRepsValid &&
-                          !isConfirmed,
-                  }
-              })
-            : []
+    const exercises = useMemo<WorkoutExerciseItem[]>(() => {
+        return sessionMachines.map((item) => {
+            const draft = getWorkoutDraft(drafts[item.id])
 
-    const hasLockedSeries = seriesFields.slice(1).some((item) => item.isLocked)
-    const durationConfig: WorkoutDurationConfig | null =
-        machine && machine.trackingType === 'duration'
-            ? {
-                  trackingType: machine.trackingType,
-                  elapsedSeconds: getDurationElapsedSeconds(currentDraft),
-                  state:
-                      currentDraft.duration.startedAt !== null
-                          ? 'running'
-                          : currentDraft.duration.accumulatedSeconds > 0
-                            ? 'completed'
-                            : 'idle',
-                  lastDurationSeconds:
-                      machine.recordSets?.[0]?.durationSeconds &&
-                      machine.recordSets[0].durationSeconds > 0
-                          ? machine.recordSets[0].durationSeconds
-                          : null,
-              }
-            : null
+            const seriesFields: WorkoutSeriesField[] =
+                item.trackingType === 'sets'
+                    ? WORKOUT_SET_KEYS.map((key, index) => {
+                          const sourceSet =
+                              item.recordSets?.[index] ?? item.lastSets?.[index]
+                          const weightPlaceholder =
+                              item.requiresWeight &&
+                              sourceSet?.weight &&
+                              sourceSet.weight > 0
+                                  ? sourceSet.weight.toString()
+                                  : ''
+                          const repsPlaceholder =
+                              sourceSet?.reps && sourceSet.reps > 0
+                                  ? sourceSet.reps.toString()
+                                  : ''
+                          const weightValue = draft.sets[key].weight
+                          const repsValue = draft.sets[key].reps
+                          const isConfirmed = draft.confirmed[key]
+
+                          const effectiveWeight =
+                              weightValue.trim() || weightPlaceholder
+                          const effectiveReps =
+                              repsValue.trim() || repsPlaceholder
+                          const isWeightValid =
+                              !item.requiresWeight ||
+                              isValidWeightValue(effectiveWeight)
+                          const isRepsValid = isValidRepsValue(effectiveReps)
+
+                          return {
+                              key,
+                              index: index + 1,
+                              label: `${index + 1}`,
+                              previousLabel: formatPreviousSetLabel(
+                                  item,
+                                  index,
+                                  kgUnit,
+                              ),
+                              requiresWeight: item.requiresWeight,
+                              weightValue,
+                              repsValue,
+                              weightPlaceholder,
+                              repsPlaceholder,
+                              isConfirmed,
+                              isLocked: false,
+                              canConfirm: isWeightValid && isRepsValid,
+                          }
+                      })
+                    : []
+
+            const durationConfig: WorkoutDurationConfig | null =
+                item.trackingType === 'duration'
+                    ? {
+                          trackingType: item.trackingType,
+                          elapsedSeconds: getDurationElapsedSeconds(draft),
+                          state:
+                              draft.duration.startedAt !== null
+                                  ? 'running'
+                                  : draft.duration.accumulatedSeconds > 0
+                                    ? 'completed'
+                                    : 'idle',
+                          lastDurationSeconds:
+                              item.recordSets?.[0]?.durationSeconds &&
+                              item.recordSets[0].durationSeconds > 0
+                                  ? item.recordSets[0].durationSeconds
+                                  : null,
+                      }
+                    : null
+
+            return {
+                machine: item,
+                seriesFields,
+                durationConfig,
+                canReplace:
+                    !!item.substitutionGroup && !hasDraftValue(item, draft),
+                isComplete: isDraftComplete(item, draft),
+            }
+        })
+    }, [drafts, kgUnit, sessionMachines])
+
+    const restRemainingSeconds = restStartedAt
+        ? Math.max(0, restTargetSeconds - restElapsed)
+        : 0
+
+    const currentExercise = exercises[currentIdx] ?? null
+    const canGoPrev = currentIdx > 0
+    const canGoNext = currentIdx < exercises.length - 1
+    const isLast = exercises.length > 0 && currentIdx === exercises.length - 1
+
+    const handleSelectExercise = useCallback(
+        (index: number) => {
+            if (index < 0 || index >= exercises.length) return
+            setCurrentIdx(index)
+        },
+        [exercises.length],
+    )
+
+    const handlePreviousExercise = useCallback(() => {
+        setCurrentIdx((prev) => Math.max(0, prev - 1))
+    }, [])
+
+    const handleNextOrFinish = useCallback(() => {
+        if (isLast) {
+            handleFinish()
+            return
+        }
+        setCurrentIdx((prev) => Math.min(exercises.length - 1, prev + 1))
+    }, [exercises.length, handleFinish, isLast])
 
     return {
-        machine,
-        isLoading: !isSessionReady || isLoading,
+        exercises,
+        currentExercise,
         currentIdx,
-        elapsed,
-        completedCount,
-        restStartedAt,
-        restElapsed,
         canGoPrev,
         canGoNext,
         isLast,
+        isLoading: !isSessionReady || isLoading,
+        elapsed,
+        totalVolume,
+        totalConfirmedSets,
+        completedCount,
+        totalMachines: sessionMachines.length,
+        restStartedAt,
+        restTargetSeconds,
+        restRemainingSeconds,
         modal,
         prCelebration,
-        machineProgressItems,
-        seriesFields,
-        durationConfig,
-        hasLockedSeries,
-        fadeAnim,
-        slideAnim,
-        machineNavScrollRef,
         handleCloseModal: closeModal,
         handlePrCelebrationFinished,
         handleModalConfirm,
         handleQuit,
-        handlePreviousMachine: goToPreviousMachine,
-        handleNextMachine: goToNextMachine,
-        handleNext,
+        handleFinish,
+        handleSelectExercise,
+        handlePreviousExercise,
+        handleNextOrFinish,
+        handleStartRestTimer: startRestTimer,
+        handleSkipRestTimer: skipRestTimer,
+        handleAdjustRestTimer: adjustRestTimer,
         handleAddTemporaryMachine,
-        handleReplaceCurrentMachine,
-        canReplaceCurrentMachine:
-            !!machine &&
-            !!machine.substitutionGroup &&
-            !hasDraftValue(machine, drafts[machine.id]),
+        handleReplaceMachine,
+        handleRequestRemoveMachine,
         sessionCatalogMachineIds: sessionMachines
             .map((item) => item.catalogMachineId)
             .filter((id): id is string => !!id),
         sessionUserMachineIds: sessionMachines
             .filter((item) => !item.catalogMachineId)
             .map((item) => item.id),
-        handleRemoveMachine,
-        handleSelectMachine: goToMachine,
         handleUpdateDraftField: updateDraftField,
-        handleConfirmDraftField: confirmDraftField,
+        handleToggleConfirmDraftField: toggleConfirmDraftField,
+        handleFillFromPrevious: fillFromPrevious,
         handleDurationAction,
     }
 }

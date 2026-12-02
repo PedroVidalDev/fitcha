@@ -61,7 +61,9 @@ export type WorkoutModalConfig = {
 
 export type WorkoutSeriesField = {
     key: WorkoutSetKey
+    index: number
     label: string
+    previousLabel: string
     requiresWeight: boolean
     weightValue: string
     repsValue: string
@@ -94,4 +96,12 @@ export type WorkoutPrCelebrationState = {
     machineName: string
     metricKind: 'weight' | 'reps'
     metricValue: number
+}
+
+export type WorkoutExerciseItem = {
+    machine: WorkoutMachine
+    seriesFields: WorkoutSeriesField[]
+    durationConfig: WorkoutDurationConfig | null
+    canReplace: boolean
+    isComplete: boolean
 }

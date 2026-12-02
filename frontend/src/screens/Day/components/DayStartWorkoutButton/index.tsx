@@ -1,7 +1,6 @@
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { type DayStartWorkoutButtonProps } from './types'
@@ -16,34 +15,40 @@ export function DayStartWorkoutButton(props: DayStartWorkoutButtonProps) {
         <View
             style={{
                 position: 'absolute',
-                bottom: Math.max(insets.bottom, 24),
-                left: 16,
-                right: 16,
+                bottom: 0,
+                left: 0,
+                right: 0,
+                paddingHorizontal: 16,
+                paddingTop: 12,
+                paddingBottom: Math.max(insets.bottom, 16),
+                backgroundColor: t.bg,
+                borderTopWidth: 1,
+                borderTopColor: t.border,
             }}
         >
-            <TouchableOpacity activeOpacity={0.75} onPress={onPress}>
-                <LinearGradient
-                    colors={t.gradientAccent}
+            <TouchableOpacity
+                activeOpacity={0.82}
+                onPress={onPress}
+                style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                    paddingVertical: 14,
+                    borderRadius: 12,
+                    backgroundColor: t.accent,
+                }}
+            >
+                <Ionicons name='play' size={18} color={t.btnColor} />
+                <Text
                     style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 10,
-                        paddingVertical: 16,
-                        borderRadius: 16,
+                        color: t.btnColor,
+                        fontSize: 16,
+                        fontWeight: '700',
                     }}
                 >
-                    <Ionicons name='play-circle' size={24} color={t.btnColor} />
-                    <Text
-                        style={{
-                            color: t.btnColor,
-                            fontSize: 18,
-                            fontWeight: '900',
-                        }}
-                    >
-                        {translate('common.actions.startWorkout')}
-                    </Text>
-                </LinearGradient>
+                    {translate('common.actions.startWorkout')}
+                </Text>
             </TouchableOpacity>
         </View>
     )

@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect, useRef } from 'react'
 import {
     Animated,
@@ -80,46 +79,49 @@ export default function Login() {
     }, [formFade, formSlide, logoFade, logoSlide])
 
     return (
-        <LinearGradient colors={theme.gradientScreen} style={{ flex: 1 }}>
+        <View style={{ flex: 1, backgroundColor: theme.bg }}>
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 style={{
                     flex: 1,
                     justifyContent: 'center',
-                    paddingHorizontal: 28,
+                    paddingHorizontal: 24,
+                    width: '100%',
+                    maxWidth: 440,
+                    alignSelf: 'center',
                 }}
             >
                 <Animated.View
                     style={{
                         alignItems: 'center',
-                        marginBottom: 48,
+                        marginBottom: 36,
                         opacity: logoFade,
                         transform: [{ translateY: logoSlide }],
                     }}
                 >
                     <View
                         style={{
-                            width: 80,
-                            height: 80,
-                            borderRadius: 24,
+                            width: 68,
+                            height: 68,
+                            borderRadius: 18,
                             backgroundColor: theme.accent,
                             justifyContent: 'center',
                             alignItems: 'center',
-                            marginBottom: 16,
+                            marginBottom: 14,
                         }}
                     >
                         <Ionicons
                             name='barbell'
-                            size={40}
+                            size={34}
                             color={theme.btnColor}
                         />
                     </View>
                     <Text
                         style={{
-                            fontSize: 32,
-                            fontWeight: '900',
-                            color: theme.accent,
-                            letterSpacing: -1,
+                            fontSize: 28,
+                            fontWeight: '700',
+                            color: theme.textPrimary,
+                            letterSpacing: -0.5,
                         }}
                     >
                         Fitcha
@@ -184,49 +186,42 @@ export default function Login() {
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                        activeOpacity={0.8}
+                        activeOpacity={0.82}
                         disabled={isSubmitting}
                         onPress={handleLogin}
                         style={{
-                            marginTop: 12,
-                            opacity: isSubmitting ? 0.8 : 1,
+                            marginTop: 10,
+                            backgroundColor: theme.accent,
+                            paddingVertical: 14,
+                            borderRadius: 10,
+                            alignItems: 'center',
+                            opacity: isSubmitting ? 0.75 : 1,
                         }}
                     >
-                        <LinearGradient
-                            colors={theme.gradientAccent}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 0 }}
+                        <Text
                             style={{
-                                paddingVertical: 16,
-                                borderRadius: 14,
-                                alignItems: 'center',
+                                color: theme.btnColor,
+                                fontSize: 16,
+                                fontWeight: '700',
                             }}
                         >
-                            <Text
-                                style={{
-                                    color: theme.btnColor,
-                                    fontSize: 17,
-                                    fontWeight: '900',
-                                }}
-                            >
-                                {isSubmitting
-                                    ? t('auth.login.submitting')
-                                    : t('auth.login.submit')}
-                            </Text>
-                        </LinearGradient>
+                            {isSubmitting
+                                ? t('auth.login.submitting')
+                                : t('auth.login.submit')}
+                        </Text>
                     </TouchableOpacity>
 
                     <View
                         style={{
                             flexDirection: 'row',
                             alignItems: 'center',
-                            marginVertical: 28,
+                            marginVertical: 22,
                         }}
                     >
                         <View
                             style={{
                                 flex: 1,
-                                height: 0.5,
+                                height: 1,
                                 backgroundColor: theme.border,
                             }}
                         />
@@ -243,7 +238,7 @@ export default function Login() {
                         <View
                             style={{
                                 flex: 1,
-                                height: 0.5,
+                                height: 1,
                                 backgroundColor: theme.border,
                             }}
                         />
@@ -251,20 +246,21 @@ export default function Login() {
 
                     <TouchableOpacity
                         onPress={() => navigation.navigate('Register')}
-                        activeOpacity={0.7}
+                        activeOpacity={0.75}
                         style={{
-                            paddingVertical: 16,
-                            borderRadius: 14,
+                            paddingVertical: 14,
+                            borderRadius: 10,
                             alignItems: 'center',
+                            backgroundColor: theme.surface,
                             borderWidth: 1,
-                            borderColor: theme.accent,
+                            borderColor: theme.border,
                         }}
                     >
                         <Text
                             style={{
-                                color: theme.accent,
-                                fontSize: 16,
-                                fontWeight: '800',
+                                color: theme.textPrimary,
+                                fontSize: 15,
+                                fontWeight: '600',
                             }}
                         >
                             {t('auth.login.createAccountCta')}
@@ -350,30 +346,27 @@ export default function Login() {
 
                     <TouchableOpacity
                         onPress={handleForgotPassword}
-                        activeOpacity={0.75}
+                        activeOpacity={0.8}
                         disabled={isRequestingPasswordReset}
-                        style={{ opacity: isRequestingPasswordReset ? 0.8 : 1 }}
+                        style={{
+                            backgroundColor: theme.accent,
+                            paddingHorizontal: 20,
+                            paddingVertical: 11,
+                            borderRadius: 10,
+                            opacity: isRequestingPasswordReset ? 0.75 : 1,
+                        }}
                     >
-                        <LinearGradient
-                            colors={theme.gradientAccent}
+                        <Text
                             style={{
-                                paddingHorizontal: 24,
-                                paddingVertical: 12,
-                                borderRadius: 12,
+                                color: theme.btnColor,
+                                fontSize: 14,
+                                fontWeight: '700',
                             }}
                         >
-                            <Text
-                                style={{
-                                    color: theme.btnColor,
-                                    fontSize: 15,
-                                    fontWeight: '800',
-                                }}
-                            >
-                                {isRequestingPasswordReset
-                                    ? t('auth.resetPassword.submitting')
-                                    : t('auth.resetPassword.submit')}
-                            </Text>
-                        </LinearGradient>
+                            {isRequestingPasswordReset
+                                ? t('auth.resetPassword.submitting')
+                                : t('auth.resetPassword.submit')}
+                        </Text>
                     </TouchableOpacity>
                 </View>
             </AppModal>
@@ -388,6 +381,6 @@ export default function Login() {
                 onClose={closePasswordResetSuccessModal}
                 onConfirm={closePasswordResetSuccessModal}
             />
-        </LinearGradient>
+        </View>
     )
 }

@@ -5,7 +5,7 @@ import { PageResponse } from '../dtos/Page'
 import { translateRuntime } from '../translates/runtime'
 import { axiosApp, ensureApiUrlConfigured } from './axios'
 
-const CATALOG_CACHE_KEY = 'fitcha_catalog_machines_v1'
+const CATALOG_CACHE_KEY = 'fitcha_catalog_machines_v3'
 const CATALOG_CACHE_TTL_MS = 24 * 60 * 60 * 1000
 
 type CatalogCache = {

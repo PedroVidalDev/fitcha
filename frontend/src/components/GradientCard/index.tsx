@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import { Platform, TouchableOpacity, View } from 'react-native'
 import { useTheme } from '../../contexts/ThemeContext'
 import { GradientCardProps } from './types'
@@ -7,66 +6,39 @@ export const GradientCard = (props: GradientCardProps) => {
     const { children, onPress, onLongPress } = props
 
     const { t } = useTheme()
+
     return (
         <TouchableOpacity
-            activeOpacity={0.75}
+            activeOpacity={0.78}
             onPress={onPress}
             onLongPress={onLongPress}
             delayLongPress={400}
             style={{
-                borderRadius: 16,
+                borderRadius: 14,
+                backgroundColor: t.card,
+                borderWidth: 1,
+                borderColor: t.border,
                 ...Platform.select({
                     ios: {
                         shadowColor: t.shadow,
-                        shadowOffset: { width: 0, height: 4 },
-                        shadowOpacity: 0.08,
-                        shadowRadius: 12,
+                        shadowOffset: { width: 0, height: 1 },
+                        shadowOpacity: t.mode === 'light' ? 0.04 : 0.16,
+                        shadowRadius: 4,
                     },
-                    android: { elevation: 6 },
+                    android: { elevation: t.mode === 'light' ? 1 : 2 },
                 }),
             }}
         >
-            <LinearGradient
-                colors={t.gradientCard}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+            <View
                 style={{
-                    position: 'relative',
                     flexDirection: 'row',
                     alignItems: 'center',
-                    borderRadius: 16,
                     padding: 16,
                     gap: 14,
-                    overflow: 'hidden',
-                    borderWidth: 1,
-                    borderColor: t.border,
                 }}
             >
-                <View
-                    style={{
-                        position: 'absolute',
-                        top: -20,
-                        right: -14,
-                        width: 82,
-                        height: 82,
-                        borderRadius: 999,
-                        backgroundColor: t.chipBg,
-                    }}
-                />
-                <View
-                    style={{
-                        position: 'absolute',
-                        bottom: -26,
-                        left: -18,
-                        width: 70,
-                        height: 70,
-                        borderRadius: 999,
-                        backgroundColor: t.chipBg,
-                        opacity: 0.7,
-                    }}
-                />
                 {children}
-            </LinearGradient>
+            </View>
         </TouchableOpacity>
     )
 }

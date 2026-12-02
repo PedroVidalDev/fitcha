@@ -1,7 +1,6 @@
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { type DayActionButtonsProps } from './types'
 
@@ -11,45 +10,44 @@ export function DayActionButtons(props: DayActionButtonsProps) {
     const { t: translate } = useI18n()
 
     return (
-        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
+        <View style={{ flexDirection: 'row', gap: 10, marginBottom: 14 }}>
             <TouchableOpacity
-                activeOpacity={0.8}
+                activeOpacity={0.78}
                 onPress={onAddMachine}
-                style={{ flex: 1 }}
+                style={{
+                    flex: 1,
+                    backgroundColor: t.surface,
+                    borderRadius: 10,
+                    paddingVertical: 11,
+                    paddingHorizontal: 14,
+                    borderWidth: 1,
+                    borderColor: t.border,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                }}
             >
-                <LinearGradient
-                    colors={t.gradientAccent}
+                <Ionicons name='add' size={19} color={t.textPrimary} />
+                <Text
                     style={{
-                        borderRadius: 16,
-                        paddingVertical: 14,
-                        paddingHorizontal: 16,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 10,
+                        color: t.textPrimary,
+                        fontSize: 14,
+                        fontWeight: '600',
                     }}
                 >
-                    <Ionicons name='add-circle' size={22} color={t.btnColor} />
-                    <Text
-                        style={{
-                            color: t.btnColor,
-                            fontSize: 16,
-                            fontWeight: '900',
-                        }}
-                    >
-                        {translate('day.addButton')}
-                    </Text>
-                </LinearGradient>
+                    {translate('day.addButton')}
+                </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-                activeOpacity={0.8}
+                activeOpacity={0.78}
                 onPress={onEditWorkout}
                 style={{
-                    width: 56,
-                    borderRadius: 16,
-                    backgroundColor: t.inputBg,
-                    borderWidth: 0.5,
+                    width: 46,
+                    borderRadius: 10,
+                    backgroundColor: t.surface,
+                    borderWidth: 1,
                     borderColor: t.border,
                     justifyContent: 'center',
                     alignItems: 'center',
@@ -57,25 +55,25 @@ export function DayActionButtons(props: DayActionButtonsProps) {
             >
                 <Ionicons
                     name='create-outline'
-                    size={22}
+                    size={19}
                     color={t.textPrimary}
                 />
             </TouchableOpacity>
 
             <TouchableOpacity
-                activeOpacity={0.8}
+                activeOpacity={0.78}
                 onPress={onDeleteWorkout}
                 style={{
-                    width: 56,
-                    borderRadius: 16,
-                    backgroundColor: t.inputBg,
-                    borderWidth: 0.5,
-                    borderColor: t.border,
+                    width: 46,
+                    borderRadius: 10,
+                    backgroundColor: t.dangerBg,
+                    borderWidth: 1,
+                    borderColor: t.danger + '30',
                     justifyContent: 'center',
                     alignItems: 'center',
                 }}
             >
-                <Ionicons name='trash-outline' size={22} color='#EF5350' />
+                <Ionicons name='trash-outline' size={19} color={t.danger} />
             </TouchableOpacity>
         </View>
     )

@@ -6,11 +6,27 @@ import { WorkoutPlan } from '../dtos/WorkoutPlan'
 import { translateRuntime } from '../translates/runtime'
 import { axiosApp, ensureApiUrlConfigured } from './axios'
 
+export type HistoryPeriod = '3m' | '1y' | 'all'
+
 export type HistoryApiEntry = {
     id: string
     machineId: string
     sets: HistorySet[]
     date: string
+}
+
+export type MachineHistorySummaryApiResponse = {
+    latest: HistoryApiEntry | null
+    previous: HistoryApiEntry | null
+    first: HistoryApiEntry | null
+    record: HistoryApiEntry | null
+    sessionCount: number
+    recent: HistoryApiEntry[]
+}
+
+export type HistorySummaryApiResponse = {
+    workoutDates: string[]
+    byMachine: Record<string, MachineHistorySummaryApiResponse>
 }
 
 export type WorkoutHistoryInput =
@@ -78,9 +94,27 @@ export async function getMyHistory() {
     }
 }
 
+export async function getMyHistorySummary() {
+    ensureApiUrlConfigured()
+
+    try {
+        const response = await axiosApp.get<HistorySummaryApiResponse>(
+            '/me/history/summary',
+        )
+        return response.data
+    } catch (error) {
+        throw new Error(
+            getHistoryErrorMessage(
+                error,
+                translateRuntime('services.history.loadError'),
+            ),
+        )
+    }
+}
+
 export async function getMachineHistory(
     machineId: string,
-    params: { page?: number; limit?: number },
+    params: { page?: number; limit?: number; period?: HistoryPeriod },
 ) {
     ensureApiUrlConfigured()
 

@@ -1,7 +1,7 @@
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Platform, Text, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+import { Text, View } from 'react-native'
 import { type HomeHeroCardProps } from './types'
 
 export function HomeHeroCard(props: HomeHeroCardProps) {
@@ -10,150 +10,235 @@ export function HomeHeroCard(props: HomeHeroCardProps) {
     const { t: translate } = useI18n()
 
     return (
-        <View
-            style={{
-                borderRadius: 24,
-                overflow: 'hidden',
-                ...Platform.select({
-                    ios: {
-                        shadowColor: t.shadow,
-                        shadowOffset: { width: 0, height: 4 },
-                        shadowOpacity: 0.1,
-                        shadowRadius: 14,
-                    },
-                    android: { elevation: 6 },
-                }),
-            }}
-        >
-            <LinearGradient
-                colors={t.gradientHero}
+        <View style={{ gap: 14 }}>
+            <View
                 style={{
-                    padding: 20,
-                    borderRadius: 24,
-                    borderWidth: 0.5,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                }}
+            >
+                <View style={{ flex: 1 }}>
+                    <Text
+                        style={{
+                            color: t.textPrimary,
+                            fontSize: 24,
+                            fontWeight: '700',
+                        }}
+                    >
+                        {translate('home.header.greeting', {
+                            name: firstName,
+                        })}
+                    </Text>
+                    <Text
+                        style={{
+                            color: t.textMuted,
+                            fontSize: 13,
+                            marginTop: 2,
+                        }}
+                    >
+                        {summary.lastWorkoutLabel
+                            ? `${translate('home.header.lastWorkout')}: ${summary.lastWorkoutLabel}`
+                            : translate('home.header.summaryWithoutHistory')}
+                    </Text>
+                </View>
+
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 5,
+                        backgroundColor: t.accentSoft,
+                        paddingHorizontal: 12,
+                        paddingVertical: 7,
+                        borderRadius: 999,
+                    }}
+                >
+                    <Ionicons name='flame' size={16} color={t.accent} />
+                    <Text
+                        style={{
+                            color: t.accent,
+                            fontSize: 14,
+                            fontWeight: '700',
+                        }}
+                    >
+                        {summary.streak}d
+                    </Text>
+                </View>
+            </View>
+
+            <View
+                style={{
+                    backgroundColor: t.card,
+                    borderRadius: 14,
+                    padding: 16,
+                    borderWidth: 1,
                     borderColor: t.border,
                 }}
             >
                 <Text
                     style={{
-                        color: t.textDim,
-                        fontSize: 11,
-                        fontWeight: '700',
-                        textTransform: 'uppercase',
-                        letterSpacing: 2,
-                    }}
-                >
-                    {translate('home.header.kicker')}
-                </Text>
-                <Text
-                    style={{
-                        color: t.accent,
-                        fontSize: 28,
-                        fontWeight: '900',
-                        marginTop: 8,
-                    }}
-                >
-                    {translate('home.header.greeting', {
-                        name: firstName,
-                    })}
-                </Text>
-                <Text
-                    style={{
-                        color: t.textMuted,
+                        color: t.textPrimary,
                         fontSize: 14,
-                        lineHeight: 21,
-                        marginTop: 10,
+                        fontWeight: '700',
+                        marginBottom: 14,
                     }}
                 >
-                    {summary.hasHistory
-                        ? translate('home.header.summaryWithHistory', {
-                              streak: summary.streak,
-                              streakSuffix: summary.streak !== 1 ? 's' : '',
-                              recent: summary.recentWorkoutDays,
-                              recentSuffix:
-                                  summary.recentWorkoutDays !== 1 ? 's' : '',
-                              activeSuffix:
-                                  summary.recentWorkoutDays !== 1 ? 's' : '',
-                          })
-                        : translate('home.header.summaryWithoutHistory')}
+                    {translate('home.activity.title')}
                 </Text>
 
                 <View
                     style={{
-                        flexDirection: 'column',
-                        gap: 12,
-                        marginTop: 20,
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        gap: 4,
                     }}
                 >
-                    <View
-                        style={{
-                            flex: 1,
-                            backgroundColor: t.inputBg,
-                            borderRadius: 18,
-                            padding: 14,
-                            borderWidth: 0.5,
-                            borderColor: t.border,
-                        }}
-                    >
-                        <Text
-                            style={{
-                                color: t.textDim,
-                                fontSize: 10,
-                                fontWeight: '800',
-                                textTransform: 'uppercase',
-                                letterSpacing: 1.2,
-                            }}
+                    {summary.weekActivity.map((day) => (
+                        <View
+                            key={day.key}
+                            style={{ alignItems: 'center', gap: 6, flex: 1 }}
                         >
-                            {translate('home.header.lastWorkout')}
-                        </Text>
+                            <Text
+                                style={{
+                                    color: day.isToday ? t.accent : t.textMuted,
+                                    fontSize: 11,
+                                    fontWeight: day.isToday ? '700' : '500',
+                                }}
+                            >
+                                {day.weekdayLabel}
+                            </Text>
+                            <View
+                                style={{
+                                    width: 34,
+                                    height: 34,
+                                    borderRadius: 17,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    backgroundColor: day.isTrained
+                                        ? t.accent
+                                        : day.isToday
+                                          ? t.accentSoft
+                                          : t.surface,
+                                    borderWidth:
+                                        !day.isTrained && day.isToday ? 1.5 : 0,
+                                    borderColor: t.accent,
+                                }}
+                            >
+                                {day.isTrained ? (
+                                    <Ionicons
+                                        name='checkmark'
+                                        size={18}
+                                        color={t.btnColor}
+                                    />
+                                ) : (
+                                    <Text
+                                        style={{
+                                            color: day.isToday
+                                                ? t.accent
+                                                : t.textDim,
+                                            fontSize: 12,
+                                            fontWeight: '700',
+                                        }}
+                                    >
+                                        {day.dayNumber}
+                                    </Text>
+                                )}
+                            </View>
+                        </View>
+                    ))}
+                </View>
+
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        marginTop: 16,
+                        paddingTop: 14,
+                        borderTopWidth: 1,
+                        borderTopColor: t.border,
+                    }}
+                >
+                    <View style={{ flex: 1, alignItems: 'center' }}>
                         <Text
                             style={{
                                 color: t.textPrimary,
-                                fontSize: 22,
-                                fontWeight: '900',
-                                marginTop: 6,
+                                fontSize: 16,
+                                fontWeight: '700',
                             }}
                         >
-                            {summary.lastWorkoutLabel ??
-                                translate('home.header.noRecord')}
+                            {summary.recentWorkoutDays}/7
+                        </Text>
+                        <Text
+                            style={{
+                                color: t.textMuted,
+                                fontSize: 11,
+                                marginTop: 2,
+                            }}
+                        >
+                            {translate('home.stats.last7Title')}
                         </Text>
                     </View>
 
                     <View
                         style={{
-                            flex: 1,
-                            backgroundColor: t.inputBg,
-                            borderRadius: 18,
-                            padding: 14,
-                            borderWidth: 0.5,
-                            borderColor: t.border,
+                            width: 1,
+                            backgroundColor: t.border,
+                            marginVertical: 2,
                         }}
-                    >
-                        <Text
-                            style={{
-                                color: t.textDim,
-                                fontSize: 10,
-                                fontWeight: '800',
-                                textTransform: 'uppercase',
-                                letterSpacing: 1.2,
-                            }}
-                        >
-                            {translate('home.header.nextTarget')}
-                        </Text>
+                    />
+
+                    <View style={{ flex: 1, alignItems: 'center' }}>
                         <Text
                             style={{
                                 color: t.textPrimary,
-                                fontSize: 18,
-                                fontWeight: '900',
-                                marginTop: 6,
+                                fontSize: 16,
+                                fontWeight: '700',
                             }}
                         >
-                            {summary.nextPlannedDayLabel ??
-                                translate('home.header.buildWeek')}
+                            {summary.monthlyWorkoutDays}
+                        </Text>
+                        <Text
+                            style={{
+                                color: t.textMuted,
+                                fontSize: 11,
+                                marginTop: 2,
+                            }}
+                        >
+                            {translate('home.stats.monthTitle')}
+                        </Text>
+                    </View>
+
+                    <View
+                        style={{
+                            width: 1,
+                            backgroundColor: t.border,
+                            marginVertical: 2,
+                        }}
+                    />
+
+                    <View style={{ flex: 1, alignItems: 'center' }}>
+                        <Text
+                            style={{
+                                color: t.textPrimary,
+                                fontSize: 16,
+                                fontWeight: '700',
+                            }}
+                        >
+                            {summary.scheduledDayCount}
+                        </Text>
+                        <Text
+                            style={{
+                                color: t.textMuted,
+                                fontSize: 11,
+                                marginTop: 2,
+                            }}
+                        >
+                            {translate('home.stats.weekTitle')}
                         </Text>
                     </View>
                 </View>
-            </LinearGradient>
+            </View>
         </View>
     )
 }
