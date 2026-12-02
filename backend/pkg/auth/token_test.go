@@ -69,3 +69,39 @@ func TestValidateAccessTokenAcceptsNewAccessToken(t *testing.T) {
 		t.Fatalf("expected userID 21, got %d", userID)
 	}
 }
+
+func TestFriendQRTokenRoundTripAndIsolation(t *testing.T) {
+	t.Setenv("JWT_SECRET", "test-secret")
+
+	token, err := GenerateFriendQRToken(33)
+	if err != nil {
+		t.Fatalf("failed to generate friend QR token: %v", err)
+	}
+
+	// Must not work as an access token
+	if _, err := ValidateAccessToken(token); err == nil {
+		t.Fatal("expected friend QR token to be rejected as access token")
+	}
+
+	// Raw token validation
+	userID, err := ValidateFriendQRToken(token)
+	if err != nil || userID != 33 {
+		t.Fatalf("expected userID 33 from raw token, got id=%d err=%v", userID, err)
+	}
+
+	// Deep link payload validation
+	uriPayload := "fitcha://friend?code=" + token
+	userID, err = ValidateFriendQRToken(uriPayload)
+	if err != nil || userID != 33 {
+		t.Fatalf("expected userID 33 from URI payload, got id=%d err=%v", userID, err)
+	}
+
+	// Access token must not work as a friend QR token
+	accessToken, err := GenerateToken(33)
+	if err != nil {
+		t.Fatalf("failed to generate access token: %v", err)
+	}
+	if _, err := ValidateFriendQRToken(accessToken); err == nil {
+		t.Fatal("expected access token to be rejected as friend QR token")
+	}
+}
