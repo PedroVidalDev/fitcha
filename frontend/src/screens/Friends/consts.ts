@@ -1,0 +1,2 @@
+export const FRIENDS_PAGE_LIMIT = 20
+export const FRIENDS_SEARCH_DEBOUNCE_MS = 300

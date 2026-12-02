@@ -18,4 +18,6 @@ export type RootStackParamList = {
     Workout: { workoutId: number; resume?: boolean }
     ProfilePreferences: undefined
     ProfileSecurity: undefined
+    Friends: undefined
+    FriendProfile: { friendId: number }
 }
