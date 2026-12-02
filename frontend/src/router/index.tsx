@@ -10,6 +10,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ConfirmModal } from '../components/ConfirmModal'
 import { ProfileShortcutButton } from '../components/ProfileShortcutButton'
@@ -44,6 +45,8 @@ const Tab = createBottomTabNavigator<MainTabParamList>()
 function MainTabsNavigator() {
     const { t, toggle } = useTheme()
     const { t: translate } = useI18n()
+    const insets = useSafeAreaInsets()
+    const tabBarBottomPadding = Math.max(insets.bottom, 8)
 
     const renderThemeToggle = () => (
         <TouchableOpacity
@@ -101,8 +104,8 @@ function MainTabsNavigator() {
                     borderTopColor: t.border,
                     borderTopWidth: 1,
                     paddingTop: 6,
-                    paddingBottom: 8,
-                    height: 62,
+                    paddingBottom: tabBarBottomPadding,
+                    height: 54 + tabBarBottomPadding,
                 },
                 tabBarIcon: ({ color, focused }) => {
                     const icon = TAB_ICONS[route.name]
