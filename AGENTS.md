@@ -84,11 +84,11 @@ Each page (`frontend/src/screens/`) or domain component (`frontend/src/component
 
 Inside the component folder, each responsibility is isolated in a standardized file or subfolder (create only the files needed for that scope):
 
-- **`index.tsx`** — **Presentation and composition:** contains exclusively the visual structure (JSX) and direct orchestration of subcomponents, consuming state and actions provided by the main hook.
+- **`index.tsx`** — **Presentation and composition:** contains the visual structure (JSX) and direct orchestration of subcomponents, consuming state and actions from `hooks/` (or keeping a few simple local states/small effects inline when a dedicated hook is not warranted).
 - **`types.ts`** — **Types and contracts:** declares `Props` interfaces/types, hook return contracts, and data structures specific to that scope.
 - **`consts.ts`** — **Constants:** stores static values, fixed configurations, options, labels, and immutable mappings.
 - **`helpers.ts`** — **Pure helper functions:** holds data transformations, formatting, filters, and calculations without side effects or React lifecycle dependencies.
-- **`hooks/`** — **Custom hooks (`useComponentName.ts` or `.tsx`):** encapsulates local state (`useState`, `useReducer`), effects (`useEffect`), navigation, and service calls (`frontend/src/services/`), exposing a clean, typed interface to `index.tsx`.
+- **`hooks/`** — **Custom hooks (`useComponentName.ts` or `.tsx`):** encapsulates non-trivial state (`useState`, `useReducer`), effects (`useEffect`), navigation, and service calls (`frontend/src/services/`), exposing a clean, typed interface to `index.tsx`. Do **not** create a dedicated hook just for a few simple local states or small `useEffect`s — keep those directly in `index.tsx` to avoid unnecessary indirection.
 - **`<component-name>.test.tsx` (or `tests/`)** — **Tests:** a single test file lives at the component root; multiple `.test.ts` / `.test.tsx` files are grouped inside `tests/` at that component's root.
 - **`components/`** — **Internal subcomponents:** holds child components used exclusively by the parent component.
 
@@ -134,7 +134,7 @@ ComponentName/
 
 ### 4.4 Cohesion and Maintenance Rules (Frontend)
 
-1. **Single responsibility per file:** `index.tsx` must not declare loose utility functions, long configuration constants, or multiple components in the same file.
+1. **Single responsibility per file:** `index.tsx` must not declare loose utility functions, long configuration constants, or multiple components in the same file. Small, self-contained local UI state or tiny `useEffect`s may stay in `index.tsx`; extract to `hooks/` only when state, effects, or service orchestration meaningfully grow.
 2. **Zero dead exports:** only export what is actually consumed by other files in the folder or externally.
 3. **Scope locality:** types, constants, helpers, hooks, and subcomponents stay as close as possible to where they are used; only promote them to the parent folder when shared among siblings.
 4. **Global vs. local scope:** components shared across more than one screen live in `frontend/src/components/` and shared pure utilities live in `frontend/src/utils/` — never loose inside a specific screen.
