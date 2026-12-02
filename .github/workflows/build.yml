@@ -152,6 +152,13 @@ jobs:
             --non-interactive \
             --message "$UPDATE_MESSAGE"
 
+      - name: Setup Java
+        if: steps.release_mode.outputs.should_build_apk == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
       - name: Resolve app version
         id: app_version
         if: steps.release_mode.outputs.should_build_apk == 'true'
@@ -160,18 +167,20 @@ jobs:
           echo "version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "Resolved app version: $APP_VERSION"
 
-      - name: Build APK
+      - name: Build APK locally
         if: steps.release_mode.outputs.should_build_apk == 'true'
         env:
           EAS_SKIP_AUTO_FINGERPRINT: '1'
-        run: eas build --platform android --profile preview --non-interactive --wait --json > build.json
-
-      - name: Download APK artifact
-        if: steps.release_mode.outputs.should_build_apk == 'true'
+          GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
         run: |
-          BUILD_URL=$(node -e "const fs=require('fs'); const raw=JSON.parse(fs.readFileSync('build.json','utf8')); const build=Array.isArray(raw)?raw[0]:raw; if(!build?.artifacts?.buildUrl){process.exit(1)}; process.stdout.write(build.artifacts.buildUrl)")
-          echo "Downloading APK from: $BUILD_URL"
-          curl -L -o fitcha.apk "$BUILD_URL"
+          set -euo pipefail
+          eas build \
+            --platform android \
+            --profile preview \
+            --local \
+            --non-interactive \
+            --output ./fitcha.apk
+          ls -lh ./fitcha.apk
 
       - name: Generate version tag
         id: version
