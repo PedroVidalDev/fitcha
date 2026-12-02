@@ -135,10 +135,11 @@ ComponentName/
 ### 4.4 Cohesion and Maintenance Rules (Frontend)
 
 1. **Single responsibility per file:** `index.tsx` must not declare loose utility functions, long configuration constants, or multiple components in the same file. Small, self-contained local UI state or tiny `useEffect`s may stay in `index.tsx`; extract to `hooks/` only when state, effects, or service orchestration meaningfully grow.
-2. **Zero dead exports:** only export what is actually consumed by other files in the folder or externally.
-3. **Scope locality:** types, constants, helpers, hooks, and subcomponents stay as close as possible to where they are used; only promote them to the parent folder when shared among siblings.
-4. **Global vs. local scope:** components shared across more than one screen live in `frontend/src/components/` and shared pure utilities live in `frontend/src/utils/` — never loose inside a specific screen.
-5. **Legacy code:** older files that deviate from this standard should be progressively aligned when modified, without rewriting files unrelated to the task.
+2. **Avoid over-componentizing:** do not extract trivial UI elements (such as a simple button or small static block) into separate components/folders just for the sake of splitting. Extract a component when it is **reused** or when it encapsulates **substantial self-contained logic or visual complexity** that would clutter the parent `index.tsx` and make debugging harder.
+3. **Zero dead exports:** only export what is actually consumed by other files in the folder or externally.
+4. **Scope locality:** types, constants, helpers, hooks, and subcomponents stay as close as possible to where they are used; only promote them to the parent folder when shared among siblings.
+5. **Global vs. local scope:** components shared across more than one screen live in `frontend/src/components/` and shared pure utilities live in `frontend/src/utils/` — never loose inside a specific screen.
+6. **Legacy code:** older files that deviate from this standard should be progressively aligned when modified, without rewriting files unrelated to the task.
 
 ### 4.5 Fitcha-Specific Conventions (Frontend)
 
