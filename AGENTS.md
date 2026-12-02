@@ -1,156 +1,156 @@
-# AGENTS.md — Diretrizes de Engenharia e Padrões do Projeto Fitcha
+# AGENTS.md — Fitcha Engineering Guidelines and Project Standards
 
-Este arquivo define os padrões arquiteturais, de organização de código e de fluxo de trabalho que qualquer agente de IA deve seguir ao atuar neste repositório.
-
----
-
-## 1. Visão Geral do Repositório
-
-- **`backend/`** — API e workers em Go (`Gin`, `GORM`, `PostgreSQL`, `Asynq`).
-- **`frontend/`** — Aplicativo mobile/web em React Native + Expo + TypeScript + React Navigation.
-- **`admin/`** e **`landing/`** — Projetos auxiliares.
+This file defines the architectural patterns, code organization standards, and workflow guidelines that any AI agent must follow when working in this repository.
 
 ---
 
-## 2. Princípios Gerais (Obrigatórios)
+## 1. Repository Overview
 
-1. **Legibilidade acima de tudo:** escreva código simples, explícito e fácil de ler. Evite over-engineering, abstrações prematuras e complexidade desnecessária — complexidade em excesso aumenta atrito de revisão e gera conflitos de merge.
-2. **Responsabilidade única:** cada camada, arquivo, função e componente deve ter um papel claro e bem delimitado. Não misture transporte, regra de negócio, persistência e apresentação no mesmo lugar.
-3. **Mudanças cirúrgicas:** altere apenas o que é necessário para o escopo da tarefa. Evite refatorações amplas fora do objetivo pedido.
-4. **Validação antes de encerrar:**
-   - Backend: `cd backend && go test ./...` e `go build ./...`
-   - Frontend: `cd frontend && npx tsc --noEmit` e `npm run lint`
-5. **Fluxo de Git:** organize commits pequenos e claros por responsabilidade. Prepare o commit localmente, mas **não execute `git push`** sem validação explícita do usuário (a menos que solicitado).
-6. **Filtros, buscas e paginação no Backend:** filtros, ordenações, buscas e paginação sobre coleções que crescem com o tempo ou são paginadas (ex.: histórico, catálogo, listagens de máquinas) devem ser executados **no backend (SQL/PostgreSQL)** — nunca simulados em memória sobre páginas parciais no frontend. No frontend, aplique `debounce` em campos de busca e descarte respostas fora de ordem (`requestIdRef`). Filtragem/transformação local no frontend só é aceitável para conjuntos pequenos, fechados e já 100% carregados na tela (ex.: exercícios do treino ativo) ou alternância puramente visual sobre um recorte já filtrado pelo backend (ex.: métrica exibida no gráfico).
+- **`backend/`** — Go API and workers (`Gin`, `GORM`, `PostgreSQL`, `Asynq`).
+- **`frontend/`** — Mobile/web application in React Native + Expo + TypeScript + React Navigation.
+- **`admin/`** and **`landing/`** — Auxiliary projects.
 
 ---
 
-## 3. Backend — DDD e Separação de Responsabilidades (`backend/`)
+## 2. General Principles (Mandatory)
 
-O backend segue uma arquitetura em camadas orientada a **Domain-Driven Design (DDD)**, com linguagem ubíqua do domínio (`Workout`, `Machine`, `UserMachine`, `HistoryEntry`, `Credit`, `User`) e fluxo estrito de dependências:
+1. **Readability above all:** write simple, explicit, easy-to-read code. Avoid over-engineering, premature abstractions, and unnecessary complexity — excessive complexity increases review friction and causes merge conflicts.
+2. **Single responsibility:** every layer, file, function, and component must have a clear, well-defined role. Never mix transport, business logic, persistence, and presentation in the same place.
+3. **Surgical changes:** modify only what is necessary for the task scope. Avoid broad refactorings outside the requested objective.
+4. **Validation before finishing:**
+   - Backend: `cd backend && go test ./...` and `go build ./...`
+   - Frontend: `cd frontend && npx tsc --noEmit` and `npm run lint`
+5. **Git workflow:** organize small, clear commits by responsibility. Prepare commits locally, but **do not run `git push`** without explicit user validation (unless requested).
+6. **Backend-side filtering, search, and pagination:** filters, sorting, search, and pagination over collections that grow over time or are paginated (e.g., history, catalog, machine listings) must be executed **in the backend (SQL/PostgreSQL)** — never simulated in memory over partial pages in the frontend. In the frontend, apply `debounce` on search inputs and discard out-of-order responses (`requestIdRef`). Local filtering/transformation in the frontend is only acceptable for small, closed sets that are already 100% loaded on screen (e.g., exercises in the active workout) or purely visual toggles over a slice already filtered by the backend (e.g., metric displayed on a chart).
+
+---
+
+## 3. Backend — DDD and Separation of Concerns (`backend/`)
+
+The backend follows a layered architecture guided by **Domain-Driven Design (DDD)**, with a ubiquitous domain language (`Workout`, `Machine`, `UserMachine`, `HistoryEntry`, `Credit`, `User`) and a strict dependency flow:
 
 ```text
 routes -> controllers (+ dtos, middlewares) -> services -> repositories (I*Repository) -> models
 ```
 
-**Nunca inverta esse fluxo.** Camadas internas não podem depender de camadas externas (ex.: `services` e `repositories` nunca importam `*gin.Context` nem conhecem detalhes HTTP).
+**Never invert this flow.** Inner layers must not depend on outer layers (e.g., `services` and `repositories` never import `*gin.Context` or know about HTTP details).
 
-### 3.1 Responsabilidade de cada camada
+### 3.1 Responsibility of Each Layer
 
 - **`internal/routes/`**
-  - Apenas registra rotas, grupos de endpoints e middlewares.
-  - Proibido conter lógica de negócio ou acesso a banco.
+  - Only registers routes, endpoint groups, and middlewares.
+  - Must never contain business logic or database access.
 
 - **`internal/controllers/`**
-  - Camada de entrada/saída HTTP.
-  - Faz bind/validação estrutural da requisição via `internal/dtos/`, extrai contexto autenticado (`userID`) e parâmetros de rota, delega a operação ao `service` correspondente e retorna o status HTTP com o DTO de resposta.
-  - **Nunca** implementa regras de negócio, cálculos de domínio, transações ou queries GORM.
+  - HTTP input/output layer.
+  - Binds and structurally validates requests via `internal/dtos/`, extracts authenticated context (`userID`) and route parameters, delegates the operation to the corresponding `service`, and returns the HTTP status with the response DTO.
+  - **Never** implements business rules, domain calculations, transactions, or GORM queries.
 
 - **`internal/dtos/`**
-  - Define contratos de entrada (`*Type` / `*Input`) e saída HTTP, além de mappers (`From*Model`), desacoplando o contrato público da API das entidades internas.
+  - Defines HTTP input (`*Type` / `*Input`) and output contracts, as well as mappers (`From*Model`), decoupling the public API contract from internal entities.
 
 - **`internal/services/`**
-  - Núcleo das regras de negócio, invariantes de domínio, validações semânticas, normalizações e orquestração de transações (`db.Transaction`).
-  - Depende de **interfaces de repositório** (`repositories.I*Repository`) para manter baixo acoplamento e testabilidade.
-  - Quando uma regra crescer, quebre em helpers coesos no mesmo pacote (ex.: `workoutMachine.helper.go`, `auth.token.go`, `auth.errors.go`) em vez de criar métodos gigantes ou abstrações genéricas difíceis de rastrear.
+  - Core of business rules, domain invariants, semantic validations, normalizations, and transaction orchestration (`db.Transaction`).
+  - Depends on **repository interfaces** (`repositories.I*Repository`) to maintain low coupling and testability.
+  - When a rule grows, split it into cohesive helpers in the same package (e.g., `workoutMachine.helper.go`, `auth.token.go`, `auth.errors.go`) instead of creating giant methods or generic abstractions that are hard to trace.
 
 - **`internal/repositories/`**
-  - Declara a interface (`I*Repository`) e a implementação concreta de persistência (GORM/PostgreSQL).
-  - Responsável exclusivamente por consultas, gravações, ordenações e preloads de banco.
-  - **Nunca** contém decisões de negócio ou tratamento HTTP.
+  - Declares the interface (`I*Repository`) and the concrete persistence implementation (GORM/PostgreSQL).
+  - Responsible exclusively for database queries, writes, sorting, and preloads.
+  - **Never** contains business decisions or HTTP handling.
 
 - **`internal/models/`**
-  - Entidades e agregados do domínio persistidos no banco de dados.
+  - Domain entities and aggregates persisted in the database.
 
-- **`internal/jobs/` e `internal/workers/`**
-  - Enfileiramento e processamento assíncrono (Asynq). Devem delegar regras de domínio aos serviços/pacotes apropriados.
+- **`internal/jobs/` and `internal/workers/`**
+  - Asynchronous enqueueing and processing (Asynq). Must delegate domain rules to the appropriate services/packages.
 
 - **`pkg/`**
-  - Infraestrutura reutilizável e agnóstica de caso de uso (`auth`, `db`, `email`, `mercadopago`, `queue`).
+  - Reusable, use-case-agnostic infrastructure (`auth`, `db`, `email`, `mercadopago`, `queue`).
 
-### 3.2 Regras de Legibilidade no Backend
+### 3.2 Backend Readability Rules
 
-- Prefira funções curtas, fluxo linear com *early return* em erros e nomes expressivos do domínio.
-- Retorne erros claros e explícitos; centralize erros de domínio quando reutilizados (ex.: `auth.errors.go`).
-- Evite introduzir padrões ou indirections extras (factories encadeadas, generics desnecessários, frameworks internos) quando código Go direto e idiomático resolve com mais clareza.
+- Prefer short functions, linear flow with *early returns* on errors, and expressive domain names.
+- Return clear, explicit errors; centralize domain errors when reused (e.g., `auth.errors.go`).
+- Avoid introducing extra patterns or indirections (chained factories, unnecessary generics, internal frameworks) when direct, idiomatic Go solves the problem more clearly.
 
 ---
 
-## 4. Frontend — Padrão de Organização de Componentes e Páginas (`frontend/`)
+## 4. Frontend — Component and Page Organization Pattern (`frontend/`)
 
-Cada página (`frontend/src/screens/`) ou componente de domínio (`frontend/src/components/`) deve ser organizado em uma **pasta própria em `PascalCase`** (ex.: `Workout/`, `MachineDetail/`, `AddMachineModal/`), evitando arquivos monolíticos que misturam JSX, estado, regras auxiliares, constantes e subcomponentes no mesmo `.tsx`.
+Each page (`frontend/src/screens/`) or domain component (`frontend/src/components/`) must be organized in its **own `PascalCase` folder** (e.g., `Workout/`, `MachineDetail/`, `AddMachineModal/`), avoiding monolithic files that mix JSX, state, helper logic, constants, and subcomponents in the same `.tsx`.
 
-### 4.1 Estrutura de arquivos na raiz do componente
+### 4.1 File Structure at the Component Root
 
-Dentro da pasta do componente, cada responsabilidade fica isolada em um arquivo ou subpasta padronizada (crie apenas os arquivos necessários para aquele escopo):
+Inside the component folder, each responsibility is isolated in a standardized file or subfolder (create only the files needed for that scope):
 
-- **`index.tsx`** — **Apresentação e composição:** contém exclusivamente a estrutura visual (JSX) e a orquestração direta dos subcomponentes, consumindo estado e ações fornecidos pelo hook principal.
-- **`types.ts`** — **Tipagens e contratos:** declara interfaces/tipos de `Props`, contratos de retorno dos hooks e estruturas de dados próprias daquele escopo.
-- **`consts.ts`** — **Constantes:** armazena valores estáticos, configurações fixas, opções, rótulos e mapeamentos imutáveis.
-- **`helpers.ts`** — **Funções puras auxiliares:** concentra transformações de dados, formatações, filtros e cálculos sem efeitos colaterais nem dependência do ciclo de vida do React.
-- **`hooks/`** — **Hooks customizados (`useNomeDoComponente.ts` ou `.tsx`):** encapsula estados locais (`useState`, `useReducer`), efeitos (`useEffect`), navegação e chamadas aos serviços (`frontend/src/services/`), expondo uma interface limpa e tipada para o `index.tsx`.
-- **`<nome-do-componente>.test.tsx` (ou `tests/`)** — **Testes:** um único arquivo de teste fica na raiz da pasta do componente; múltiplos arquivos `.test.ts` / `.test.tsx` ficam agrupados em `tests/` na raiz daquele componente.
-- **`components/`** — **Subcomponentes internos:** abriga os componentes filhos exclusivos utilizados pelo componente principal.
+- **`index.tsx`** — **Presentation and composition:** contains exclusively the visual structure (JSX) and direct orchestration of subcomponents, consuming state and actions provided by the main hook.
+- **`types.ts`** — **Types and contracts:** declares `Props` interfaces/types, hook return contracts, and data structures specific to that scope.
+- **`consts.ts`** — **Constants:** stores static values, fixed configurations, options, labels, and immutable mappings.
+- **`helpers.ts`** — **Pure helper functions:** holds data transformations, formatting, filters, and calculations without side effects or React lifecycle dependencies.
+- **`hooks/`** — **Custom hooks (`useComponentName.ts` or `.tsx`):** encapsulates local state (`useState`, `useReducer`), effects (`useEffect`), navigation, and service calls (`frontend/src/services/`), exposing a clean, typed interface to `index.tsx`.
+- **`<component-name>.test.tsx` (or `tests/`)** — **Tests:** a single test file lives at the component root; multiple `.test.ts` / `.test.tsx` files are grouped inside `tests/` at that component's root.
+- **`components/`** — **Internal subcomponents:** holds child components used exclusively by the parent component.
 
-### 4.2 Estrutura fractal em `components/`
+### 4.2 Fractal Structure in `components/`
 
-Todo subcomponente dentro de `components/` segue **exatamente a mesma estrutura** do componente principal, garantindo previsibilidade em qualquer profundidade:
+Every subcomponent inside `components/` follows **the exact same structure** as the main component, ensuring predictability at any depth:
 
-- Cada subcomponente possui sua própria pasta em `PascalCase` dentro de `components/` com seu `index.tsx` e, conforme necessário, seus próprios `types.ts`, `consts.ts`, `helpers.ts`, `hooks/` e até um subnível `components/` quando possuir filhos exclusivos.
-- Um subcomponente só existe na pasta `components/` do pai que de fato o renderiza (ex.: um modal exclusivo de uma tela mora em `components/` dessa tela, não em outra rota).
+- Each subcomponent has its own `PascalCase` folder inside `components/` with its `index.tsx` and, as needed, its own `types.ts`, `consts.ts`, `helpers.ts`, `hooks/`, and even a nested `components/` subfolder when it has exclusive children.
+- A subcomponent only lives in the `components/` folder of the parent that actually renders it (e.g., a modal exclusive to one screen lives in that screen's `components/`, not in another route).
 
-### 4.3 Exemplo de árvore de diretórios
+### 4.3 Example Directory Tree
 
 ```text
-NomeDoComponente/
-├── index.tsx                        # JSX principal e composição
-├── types.ts                         # Props e contratos de estado
-├── consts.ts                        # Constantes e configurações estáticas
-├── helpers.ts                       # Funções puras de apoio
-├── tests/                           # Pasta de testes (quando há múltiplos arquivos .test)
-│   ├── nome-do-componente.test.tsx
-│   └── nome-do-componente-regras.test.ts
+ComponentName/
+├── index.tsx                        # Main JSX and composition
+├── types.ts                         # Props and state contracts
+├── consts.ts                        # Static constants and configurations
+├── helpers.ts                       # Pure supporting functions
+├── tests/                           # Test folder (when there are multiple .test files)
+│   ├── component-name.test.tsx
+│   └── component-name-rules.test.ts
 ├── hooks/
-│   └── useNomeDoComponente.ts       # Estado, chamadas de serviço e ações do componente
+│   └── useComponentName.ts          # State, service calls, and component actions
 └── components/
-    ├── SubcomponenteSimples/
+    ├── SimpleSubcomponent/
     │   ├── index.tsx
     │   ├── types.ts
     │   └── helpers.ts
-    └── SubcomponenteComplexo/
+    └── ComplexSubcomponent/
         ├── index.tsx
         ├── types.ts
         ├── consts.ts
         ├── helpers.ts
         ├── hooks/
-        │   └── useSubcomponenteComplexo.ts
+        │   └── useComplexSubcomponent.ts
         └── components/
-            └── ItemInterno/
+            └── InnerItem/
                 ├── index.tsx
                 ├── types.ts
                 ├── consts.ts
                 └── helpers.ts
 ```
 
-### 4.4 Regras de Coesão e Manutenção (Frontend)
+### 4.4 Cohesion and Maintenance Rules (Frontend)
 
-1. **Responsabilidade única por arquivo:** `index.tsx` não declara funções utilitárias soltas, constantes longas de configuração nem múltiplos componentes no mesmo arquivo.
-2. **Zero exportação morta:** exporte apenas o que é efetivamente consumido por outros arquivos da pasta ou externamente.
-3. **Localidade de escopo:** tipos, constantes, helpers, hooks e subcomponentes ficam no nível mais próximo de onde são usados; só sobem para a pasta pai quando compartilhados entre irmãos.
-4. **Escopo global vs. local:** componentes compartilhados entre mais de uma tela moram em `frontend/src/components/` e utilitários puros compartilhados em `frontend/src/utils/` — nunca soltos dentro de uma tela específica.
-5. **Código legado:** arquivos antigos que fogem do padrão devem ser ajustados progressivamente quando forem alterados, sem reescrever arquivos não relacionados à tarefa.
+1. **Single responsibility per file:** `index.tsx` must not declare loose utility functions, long configuration constants, or multiple components in the same file.
+2. **Zero dead exports:** only export what is actually consumed by other files in the folder or externally.
+3. **Scope locality:** types, constants, helpers, hooks, and subcomponents stay as close as possible to where they are used; only promote them to the parent folder when shared among siblings.
+4. **Global vs. local scope:** components shared across more than one screen live in `frontend/src/components/` and shared pure utilities live in `frontend/src/utils/` — never loose inside a specific screen.
+5. **Legacy code:** older files that deviate from this standard should be progressively aligned when modified, without rewriting files unrelated to the task.
 
-### 4.5 Convenções Específicas do Fitcha (Frontend)
+### 4.5 Fitcha-Specific Conventions (Frontend)
 
-- **Tema e Visual (`frontend/src/styles/theme.ts`):**
-  - Use sempre os tokens do `useTheme()` (`t.bg`, `t.card`, `t.surface`, `t.border`, `t.accent`, `t.accentSoft`, `t.success`, `t.successBg`, `t.danger`, `t.dangerBg`, `t.textPrimary`, `t.textMuted`, `t.textDim`).
-  - Toda tela e componente deve funcionar corretamente nos modos **Claro** e **Escuro**; nunca hardcode cores de fundo ou texto fora do tema.
-  - Priorize superfícies limpas, planas e de alta legibilidade, reservando a cor primária (laranja) para ações principais, estados ativos e destaques funcionais.
-- **Internacionalização (`frontend/src/translates/`):**
-  - Não deixe textos de interface hardcoded. Toda nova chave de tradução deve ser adicionada simultaneamente em `pt-BR.ts`, `en-US.ts` e `es-ES.ts`.
-- **Responsividade (Mobile + Web):**
-  - Em modais e containers com scroll interno, calcule limites de altura em pixels com `useWindowDimensions()` em vez de depender apenas de percentuais sem altura definida no pai.
-  - Dê preferência a bibliotecas compatíveis com iOS, Android e Web (ex.: `react-native-svg`).
-- **Build nativa vs. OTA:**
-  - Alterações restritas a `frontend/src/**` e assets são compatíveis com OTA.
-  - Alterações em dependências nativas, plugins, `frontend/app.json` ou `frontend/eas.json` exigem atualização de versão nativa (`expo.version`) e nova build.
+- **Theme and Visuals (`frontend/src/styles/theme.ts`):**
+  - Always use tokens from `useTheme()` (`t.bg`, `t.card`, `t.surface`, `t.border`, `t.accent`, `t.accentSoft`, `t.success`, `t.successBg`, `t.danger`, `t.dangerBg`, `t.textPrimary`, `t.textMuted`, `t.textDim`).
+  - Every screen and component must work properly in both **Light** and **Dark** modes; never hardcode background or text colors outside the theme.
+  - Prioritize clean, flat, high-readability surfaces, reserving the primary color (orange) for primary actions, active states, and functional highlights.
+- **Internationalization (`frontend/src/translates/`):**
+  - Do not leave UI text hardcoded. Every new translation key must be added simultaneously to `pt-BR.ts`, `en-US.ts`, and `es-ES.ts`.
+- **Responsiveness (Mobile + Web):**
+  - In modals and containers with internal scrolling, compute height bounds in pixels with `useWindowDimensions()` rather than relying only on percentages without a defined parent height.
+  - Prefer libraries compatible with iOS, Android, and Web (e.g., `react-native-svg`).
+- **Native Build vs. OTA:**
+  - Changes restricted to `frontend/src/**` and assets are OTA-compatible.
+  - Changes to native dependencies, plugins, `frontend/app.json`, or `frontend/eas.json` require bumping the native version (`expo.version`) and producing a new native build.
