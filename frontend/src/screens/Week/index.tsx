@@ -1,8 +1,7 @@
 import { useWorkouts } from '@/src/hooks/useWorkouts'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect } from '@react-navigation/native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { FlatList, Text, TouchableOpacity, View } from 'react-native'
 import { AIWizard } from '../../components/AIWizard'
 import { WizardData } from '../../components/AIWizard/types'
@@ -46,12 +45,6 @@ export default function WeekScreen() {
     const [successVisible, setSuccessVisible] = useState(false)
     const [isCreateModalVisible, setIsCreateModalVisible] = useState(false)
 
-    const totalMachines = useMemo(
-        () =>
-            workouts.reduce((sum, workout) => sum + workout.machines.length, 0),
-        [workouts],
-    )
-
     useFocusEffect(
         useCallback(() => {
             refresh()
@@ -68,199 +61,121 @@ export default function WeekScreen() {
         [refresh, setCredits],
     )
 
-    return (
-        <View style={{ flex: 1, backgroundColor: t.bg, padding: 16 }}>
-            <LinearGradient
-                colors={t.gradientHero}
+    const listHeader = (
+        <View style={{ marginBottom: 14 }}>
+            <Text
                 style={{
-                    borderRadius: 22,
-                    padding: 18,
-                    marginBottom: 18,
-                    borderWidth: 1,
-                    borderColor: t.border,
-                    overflow: 'hidden',
+                    color: t.textPrimary,
+                    fontSize: 18,
+                    fontWeight: '700',
+                    marginBottom: 12,
                 }}
             >
-                <View
+                {translate('week.routinesHeading')}
+            </Text>
+
+            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 18 }}>
+                <TouchableOpacity
+                    activeOpacity={0.78}
+                    onPress={() => setIsCreateModalVisible(true)}
                     style={{
-                        position: 'absolute',
-                        right: -20,
-                        top: -26,
-                        width: 96,
-                        height: 96,
-                        borderRadius: 999,
-                        backgroundColor: t.chipBg,
-                    }}
-                />
-                <Text
-                    style={{
-                        color: t.textDim,
-                        fontSize: 11,
-                        fontWeight: '700',
-                        textTransform: 'uppercase',
-                        letterSpacing: 2,
-                    }}
-                >
-                    {translate('week.title')}
-                </Text>
-                <Text
-                    style={{
-                        color: t.accent,
-                        fontSize: 24,
-                        fontWeight: '900',
-                        marginTop: 8,
+                        flex: 1,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 8,
+                        backgroundColor: t.surface,
+                        borderRadius: 10,
+                        paddingVertical: 12,
+                        paddingHorizontal: 14,
+                        borderWidth: 1,
+                        borderColor: t.border,
                     }}
                 >
-                    {translate('week.title')}
-                </Text>
+                    <Ionicons
+                        name='clipboard-outline'
+                        size={18}
+                        color={t.textPrimary}
+                    />
+                    <Text
+                        style={{
+                            color: t.textPrimary,
+                            fontSize: 14,
+                            fontWeight: '600',
+                        }}
+                    >
+                        {translate('week.newRoutineShort')}
+                    </Text>
+                </TouchableOpacity>
+
+                {user ? (
+                    <TouchableOpacity
+                        activeOpacity={0.78}
+                        onPress={() => setWizardVisible(true)}
+                        style={{
+                            flex: 1,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 8,
+                            backgroundColor: t.accentSoft,
+                            borderRadius: 10,
+                            paddingVertical: 12,
+                            paddingHorizontal: 14,
+                            borderWidth: 1,
+                            borderColor: t.accent + '35',
+                        }}
+                    >
+                        <Ionicons
+                            name='sparkles-outline'
+                            size={18}
+                            color={t.accent}
+                        />
+                        <Text
+                            style={{
+                                color: t.accent,
+                                fontSize: 14,
+                                fontWeight: '600',
+                            }}
+                        >
+                            {translate('week.aiShort')}
+                        </Text>
+                    </TouchableOpacity>
+                ) : null}
+            </View>
+
+            <View
+                style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                }}
+            >
                 <Text
                     style={{
                         color: t.textMuted,
                         fontSize: 13,
-                        lineHeight: 19,
-                        marginTop: 8,
+                        fontWeight: '600',
                     }}
                 >
-                    {translate('week.summary', {
-                        workoutCount: workouts.length,
-                        workoutSuffix: workouts.length !== 1 ? 's' : '',
-                        machineCount: totalMachines,
-                        machineSuffix: totalMachines !== 1 ? 's' : '',
-                    })}
+                    {translate('week.myRoutines', { count: workouts.length })}
                 </Text>
-            </LinearGradient>
+            </View>
+        </View>
+    )
 
-            <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={() => setIsCreateModalVisible(true)}
-                style={{ marginBottom: user ? 12 : 16 }}
-            >
-                <LinearGradient
-                    colors={t.gradientAccent}
-                    style={{
-                        borderRadius: 16,
-                        paddingVertical: 14,
-                        paddingHorizontal: 16,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 10,
-                    }}
-                >
-                    <Ionicons name='add-circle' size={22} color={t.btnColor} />
-                    <Text
-                        style={{
-                            color: t.btnColor,
-                            fontSize: 16,
-                            fontWeight: '900',
-                        }}
-                    >
-                        {translate('workoutForm.createAction')}
-                    </Text>
-                </LinearGradient>
-            </TouchableOpacity>
-
-            {user ? (
-                <TouchableOpacity
-                    activeOpacity={0.84}
-                    onPress={() => setWizardVisible(true)}
-                    style={{ marginBottom: 18 }}
-                >
-                    <LinearGradient
-                        colors={t.gradientHero}
-                        style={{
-                            borderRadius: 18,
-                            paddingVertical: 15,
-                            paddingHorizontal: 16,
-                            borderWidth: 1,
-                            borderColor: t.border,
-                            overflow: 'hidden',
-                        }}
-                    >
-                        <View
-                            style={{
-                                position: 'absolute',
-                                right: -12,
-                                top: -18,
-                                width: 74,
-                                height: 74,
-                                borderRadius: 999,
-                                backgroundColor: t.chipBg,
-                            }}
-                        />
-
-                        <View
-                            style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                gap: 12,
-                            }}
-                        >
-                            <View
-                                style={{
-                                    width: 42,
-                                    height: 42,
-                                    borderRadius: 14,
-                                    backgroundColor: t.inputBg,
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                }}
-                            >
-                                <Ionicons
-                                    name='sparkles'
-                                    size={20}
-                                    color={t.accent}
-                                />
-                            </View>
-
-                            <View style={{ flex: 1 }}>
-                                <Text
-                                    style={{
-                                        color: t.textDim,
-                                        fontSize: 10,
-                                        fontWeight: '800',
-                                        textTransform: 'uppercase',
-                                        letterSpacing: 1.2,
-                                    }}
-                                >
-                                    {translate('aiWizard.badge')}
-                                </Text>
-                                <Text
-                                    style={{
-                                        color: t.textPrimary,
-                                        fontSize: 16,
-                                        fontWeight: '900',
-                                        marginTop: 4,
-                                    }}
-                                >
-                                    {translate('week.aiAction')}
-                                </Text>
-                                <Text
-                                    style={{
-                                        color: t.textMuted,
-                                        fontSize: 13,
-                                        lineHeight: 18,
-                                        marginTop: 4,
-                                    }}
-                                >
-                                    {translate('week.aiDescription')}
-                                </Text>
-                            </View>
-
-                            <Ionicons
-                                name='chevron-forward'
-                                size={18}
-                                color={t.textPrimary}
-                            />
-                        </View>
-                    </LinearGradient>
-                </TouchableOpacity>
-            ) : null}
-
+    return (
+        <View style={{ flex: 1, backgroundColor: t.bg }}>
             <FlatList
                 data={workouts}
                 keyExtractor={(item) => String(item.id)}
-                contentContainerStyle={{ gap: 12, paddingBottom: 40 }}
+                ListHeaderComponent={listHeader}
+                contentContainerStyle={{
+                    paddingHorizontal: 16,
+                    paddingTop: 16,
+                    paddingBottom: 40,
+                    gap: 12,
+                }}
                 showsVerticalScrollIndicator={false}
                 ListEmptyComponent={<EmptyWorkout />}
                 renderItem={({ item: workout, index }) => {

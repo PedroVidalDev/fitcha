@@ -1,6 +1,5 @@
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Text, View } from 'react-native'
 import { type DayHeroCardProps } from './types'
 
@@ -10,63 +9,67 @@ export function DayHeroCard(props: DayHeroCardProps) {
     const { t: translate } = useI18n()
 
     return (
-        <LinearGradient
-            colors={t.gradientHero}
+        <View
             style={{
-                borderRadius: 22,
-                padding: 18,
-                marginBottom: 18,
+                backgroundColor: t.card,
+                borderRadius: 14,
+                padding: 16,
+                marginBottom: 14,
                 borderWidth: 1,
                 borderColor: t.border,
-                overflow: 'hidden',
             }}
         >
             <View
                 style={{
-                    position: 'absolute',
-                    right: -18,
-                    top: -26,
-                    width: 90,
-                    height: 90,
-                    borderRadius: 999,
-                    backgroundColor: t.chipBg,
-                }}
-            />
-            <Text
-                style={{
-                    color: t.textDim,
-                    fontSize: 11,
-                    fontWeight: '700',
-                    textTransform: 'uppercase',
-                    letterSpacing: 2,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 10,
                 }}
             >
-                {translate('day.machineCount', {
-                    count: totalMachines,
-                    pluralSuffix: totalMachines !== 1 ? 's' : '',
-                })}
-            </Text>
-            <Text
-                style={{
-                    color: t.accent,
-                    fontSize: 24,
-                    fontWeight: '900',
-                    marginTop: 8,
-                }}
-            >
-                {workout.title}
-            </Text>
+                <Text
+                    style={{
+                        flex: 1,
+                        color: t.textPrimary,
+                        fontSize: 20,
+                        fontWeight: '700',
+                    }}
+                >
+                    {workout.title}
+                </Text>
+                <View
+                    style={{
+                        backgroundColor: t.accentSoft,
+                        paddingHorizontal: 10,
+                        paddingVertical: 4,
+                        borderRadius: 8,
+                    }}
+                >
+                    <Text
+                        style={{
+                            color: t.accent,
+                            fontSize: 12,
+                            fontWeight: '600',
+                        }}
+                    >
+                        {translate('day.machineCount', {
+                            count: totalMachines,
+                            pluralSuffix: totalMachines !== 1 ? 's' : '',
+                        })}
+                    </Text>
+                </View>
+            </View>
             <Text
                 style={{
                     color: t.textMuted,
                     fontSize: 13,
                     lineHeight: 19,
-                    marginTop: 8,
+                    marginTop: 6,
                 }}
             >
                 {workout.description?.trim() ||
                     translate('day.emptyDescription')}
             </Text>
-        </LinearGradient>
+        </View>
     )
 }

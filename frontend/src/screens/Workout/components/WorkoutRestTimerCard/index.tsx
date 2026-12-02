@@ -1,25 +1,45 @@
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { Text, View } from 'react-native'
+import { Platform, Text, TouchableOpacity, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { formatTime } from '../../helpers'
 import { type WorkoutRestTimerCardProps } from './types'
 
 export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
-    const { restStartedAt, restElapsed } = props
+    const { restStartedAt, targetSeconds, remainingSeconds, onAdjust, onSkip } =
+        props
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const insets = useSafeAreaInsets()
+
+    if (!restStartedAt) return null
+
+    const progress =
+        targetSeconds > 0
+            ? Math.min(1, Math.max(0, remainingSeconds / targetSeconds))
+            : 0
 
     return (
         <View
             style={{
-                backgroundColor: restStartedAt ? t.chipBg : t.inputBg,
+                position: 'absolute',
+                left: 16,
+                right: 16,
+                bottom: Math.max(insets.bottom, 14) + 72,
+                backgroundColor: t.card,
                 borderRadius: 14,
-                paddingHorizontal: 14,
-                paddingVertical: 12,
-                borderWidth: 0.5,
-                borderColor: restStartedAt ? t.accent + '55' : t.border,
-                marginBottom: 18,
-                gap: 6,
+                borderWidth: 1,
+                borderColor: t.border,
+                overflow: 'hidden',
+                ...Platform.select({
+                    ios: {
+                        shadowColor: t.shadow,
+                        shadowOffset: { width: 0, height: 6 },
+                        shadowOpacity: 0.14,
+                        shadowRadius: 16,
+                    },
+                    android: { elevation: 8 },
+                }),
             }}
         >
             <View
@@ -27,42 +47,104 @@ export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: 12,
+                    paddingHorizontal: 14,
+                    paddingVertical: 11,
+                    gap: 10,
                 }}
             >
-                <Text
+                <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={() => onAdjust(-15)}
                     style={{
-                        color: t.textMuted,
-                        fontSize: 12,
-                        fontWeight: '800',
-                        textTransform: 'uppercase',
-                        letterSpacing: 1.4,
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                        borderRadius: 8,
+                        backgroundColor: t.surface,
                     }}
                 >
-                    {translate('workout.rest.title')}
-                </Text>
+                    <Text
+                        style={{
+                            color: t.accent,
+                            fontSize: 13,
+                            fontWeight: '700',
+                        }}
+                    >
+                        -15
+                    </Text>
+                </TouchableOpacity>
+
                 <Text
                     style={{
-                        color: restStartedAt ? t.accent : t.textPrimary,
-                        fontSize: 24,
-                        fontWeight: '900',
+                        color:
+                            remainingSeconds === 0 ? t.success : t.textPrimary,
+                        fontSize: 20,
+                        fontWeight: '700',
                         fontVariant: ['tabular-nums'],
                     }}
                 >
-                    {restStartedAt ? formatTime(restElapsed) : '--:--'}
+                    {formatTime(remainingSeconds)}
                 </Text>
+
+                <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={() => onAdjust(15)}
+                    style={{
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                        borderRadius: 8,
+                        backgroundColor: t.surface,
+                    }}
+                >
+                    <Text
+                        style={{
+                            color: t.accent,
+                            fontSize: 13,
+                            fontWeight: '700',
+                        }}
+                    >
+                        +15
+                    </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    activeOpacity={0.82}
+                    onPress={onSkip}
+                    style={{
+                        backgroundColor: t.accent,
+                        paddingHorizontal: 18,
+                        paddingVertical: 8,
+                        borderRadius: 9,
+                        marginLeft: 4,
+                    }}
+                >
+                    <Text
+                        style={{
+                            color: t.btnColor,
+                            fontSize: 14,
+                            fontWeight: '700',
+                        }}
+                    >
+                        {translate('workout.rest.skip')}
+                    </Text>
+                </TouchableOpacity>
             </View>
-            <Text
+
+            <View
                 style={{
-                    color: t.textDim,
-                    fontSize: 13,
-                    lineHeight: 18,
+                    height: 3,
+                    backgroundColor: t.surface,
+                    width: '100%',
                 }}
             >
-                {translate(
-                    restStartedAt ? 'workout.rest.active' : 'workout.rest.idle',
-                )}
-            </Text>
+                <View
+                    style={{
+                        height: '100%',
+                        width: `${Math.round(progress * 100)}%`,
+                        backgroundColor:
+                            remainingSeconds === 0 ? t.success : t.accent,
+                    }}
+                />
+            </View>
         </View>
     )
 }

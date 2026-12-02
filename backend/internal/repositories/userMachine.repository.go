@@ -44,6 +44,7 @@ func (r *userMachineRepository) FindByUserID(userID uint) ([]models.UserMachine,
 	err := r.db.
 		Where("user_id = ?", userID).
 		Preload("Machine").
+		Preload("Machine.Images", preloadOrderedMachineImages).
 		Order("created_at asc").
 		Find(&machines).
 		Error
@@ -107,6 +108,7 @@ func (r *userMachineRepository) FindPageByUserID(userID uint, filters UserMachin
 	if err := query.
 		Select("tb_user_machines.*").
 		Preload("Machine").
+		Preload("Machine.Images", preloadOrderedMachineImages).
 		Order("LOWER(COALESCE(NULLIF(catalog_machine.name, ''), tb_user_machines.name)) asc, tb_user_machines.id asc").
 		Offset((filters.Page - 1) * filters.Limit).
 		Limit(filters.Limit).
@@ -124,6 +126,7 @@ func (r *userMachineRepository) FindByIDAndUserID(userMachineID string, userID u
 	err := r.db.
 		Where("id = ? AND user_id = ?", userMachineID, userID).
 		Preload("Machine").
+		Preload("Machine.Images", preloadOrderedMachineImages).
 		First(&machine).
 		Error
 	if err != nil {
@@ -139,6 +142,7 @@ func (r *userMachineRepository) FindByMachineIDAndUserID(machineID string, userI
 	err := r.db.
 		Where("machine_id = ? AND user_id = ?", machineID, userID).
 		Preload("Machine").
+		Preload("Machine.Images", preloadOrderedMachineImages).
 		First(&machine).
 		Error
 	if err != nil {

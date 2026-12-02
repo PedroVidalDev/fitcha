@@ -1,7 +1,9 @@
 export type WorkoutHeaderProps = {
     elapsed: number
-    currentPosition: number
-    totalMachines: number
-    completedCount: number
+    totalVolume: number
+    totalConfirmedSets: number
+    isRestActive: boolean
+    onToggleRestTimer: () => void
+    onFinish: () => void
     onQuit: () => void
 }

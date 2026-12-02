@@ -20,9 +20,9 @@ export function DayMachineCard(props: DayMachineCardProps) {
                     <MachineImage
                         uri={item.photo}
                         style={{
-                            width: 50,
-                            height: 50,
-                            borderRadius: 12,
+                            width: 44,
+                            height: 44,
+                            borderRadius: 22,
                             borderWidth: 1,
                             borderColor: t.border,
                         }}
@@ -30,19 +30,17 @@ export function DayMachineCard(props: DayMachineCardProps) {
                 ) : (
                     <View
                         style={{
-                            width: 50,
-                            height: 50,
-                            borderRadius: 12,
-                            backgroundColor: t.chipBg,
-                            borderWidth: 1,
-                            borderColor: t.border,
+                            width: 44,
+                            height: 44,
+                            borderRadius: 22,
+                            backgroundColor: t.accentSoft,
                             justifyContent: 'center',
                             alignItems: 'center',
                         }}
                     >
                         <Ionicons
                             name='barbell-outline'
-                            size={22}
+                            size={20}
                             color={t.accent}
                         />
                     </View>
@@ -50,9 +48,10 @@ export function DayMachineCard(props: DayMachineCardProps) {
 
                 <View style={{ flex: 1 }}>
                     <Text
+                        numberOfLines={1}
                         style={{
                             color: t.textPrimary,
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: '700',
                         }}
                     >
@@ -67,38 +66,23 @@ export function DayMachineCard(props: DayMachineCardProps) {
                         }}
                     >
                         <CategoryBadge categoryKey={item.categoryKey} />
-                        {item.lastWeight && (
+                        {item.lastWeight ? (
                             <Text
                                 style={{
-                                    color: t.accent,
+                                    color: t.textMuted,
                                     fontSize: 12,
-                                    fontWeight: '700',
+                                    fontWeight: '600',
                                 }}
                             >
                                 {translate('day.maxWeight', {
                                     weight: item.lastWeight,
                                 })}
                             </Text>
-                        )}
+                        ) : null}
                     </View>
-                    {item.description && (
-                        <Text
-                            style={{
-                                color: t.textDim,
-                                fontSize: 12,
-                                marginTop: 4,
-                            }}
-                            numberOfLines={1}
-                        >
-                            {item.description}
-                        </Text>
-                    )}
                 </View>
-                <Ionicons
-                    name='chevron-forward'
-                    size={18}
-                    color={t.textMuted}
-                />
+
+                <Ionicons name='chevron-forward' size={18} color={t.textDim} />
             </GradientCard>
         </AnimatedCard>
     )

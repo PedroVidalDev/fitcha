@@ -71,14 +71,14 @@ export const Input = (props: InputProps) => {
     }, [error])
 
     return (
-        <View style={{ marginBottom: hasError ? 8 : 16 }}>
+        <View style={{ marginBottom: hasError ? 8 : 14 }}>
             <Text
                 style={{
-                    color: hasError ? ERROR_COLOR : t.textMuted,
-                    fontSize: 12,
-                    fontWeight: '700',
-                    marginBottom: 8,
-                    marginLeft: 4,
+                    color: hasError ? ERROR_COLOR : t.textPrimary,
+                    fontSize: 13,
+                    fontWeight: '600',
+                    marginBottom: 6,
+                    marginLeft: 2,
                 }}
             >
                 {label}
@@ -89,10 +89,10 @@ export const Input = (props: InputProps) => {
                     flexDirection: 'row',
                     alignItems: 'center',
                     backgroundColor: t.inputBg,
-                    borderRadius: 14,
-                    borderWidth: hasError ? 1 : 0.5,
+                    borderRadius: 10,
+                    borderWidth: 1,
                     borderColor: hasError ? ERROR_COLOR : t.border,
-                    paddingHorizontal: 14,
+                    paddingHorizontal: 12,
                     transform: [{ translateX: shakeAnim }],
                 }}
             >
@@ -104,11 +104,11 @@ export const Input = (props: InputProps) => {
                 <TextInput
                     style={{
                         flex: 1,
-                        padding: 16,
+                        paddingVertical: 13,
+                        paddingHorizontal: 10,
                         color: t.textPrimary,
-                        fontSize: 16,
-                        fontWeight: '600',
-                        marginLeft: 10,
+                        fontSize: 15,
+                        fontWeight: '500',
                     }}
                     placeholder={placeholder}
                     placeholderTextColor={t.textDim}

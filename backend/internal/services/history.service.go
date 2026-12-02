@@ -51,10 +51,15 @@ func (s *HistoryService) ListByUserID(userID uint) ([]models.HistoryEntry, error
 	return s.history.FindByUserID(userID)
 }
 
-func (s *HistoryService) ListByMachine(userID uint, machineID string, page int, limit int) ([]models.HistoryEntry, int64, error) {
+func (s *HistoryService) ListByMachine(userID uint, machineID string, period string, page int, limit int) ([]models.HistoryEntry, int64, error) {
 	machineID = strings.TrimSpace(machineID)
 	if machineID == "" {
 		return []models.HistoryEntry{}, 0, errors.New("maquina nao informada")
+	}
+
+	since, err := ParseHistoryPeriod(period, time.Now())
+	if err != nil {
+		return []models.HistoryEntry{}, 0, err
 	}
 
 	userMachineRepo := repositories.NewUserMachineRepository(s.db)
@@ -65,7 +70,7 @@ func (s *HistoryService) ListByMachine(userID uint, machineID string, page int, 
 		return []models.HistoryEntry{}, 0, err
 	}
 
-	return s.history.FindPageByUserMachineIDAndUserID(machineID, userID, page, limit)
+	return s.history.FindPageByUserMachineIDAndUserID(machineID, userID, since, page, limit)
 }
 
 func (s *HistoryService) GetMachineRecord(userID uint, machineID string) (*models.HistoryEntry, error) {

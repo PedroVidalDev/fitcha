@@ -17,6 +17,7 @@ import {
     Text,
     TouchableOpacity,
     View,
+    useWindowDimensions,
 } from 'react-native'
 import {
     type HistoryTransferModalProps,
@@ -28,6 +29,11 @@ export function HistoryTransferModal(props: HistoryTransferModalProps) {
     const { visible, sourceMachine, onClose, onContinue } = props
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const { height: viewportHeight } = useWindowDimensions()
+    const modalHeight = Math.max(
+        Math.min(Math.round(viewportHeight * 0.86), viewportHeight - 32),
+        320,
+    )
     const [targets, setTargets] = useState<HistoryTransferTarget[]>([])
     const [selectedKey, setSelectedKey] = useState<string | null>(null)
     const [query, setQuery] = useState('')
@@ -143,10 +149,14 @@ export function HistoryTransferModal(props: HistoryTransferModalProps) {
         <AppModal
             visible={visible}
             onClose={onClose}
-            overlayPadding={10}
-            contentStyle={{ minHeight: '88%', maxHeight: '96%' }}
+            overlayPadding={16}
+            contentStyle={{
+                height: modalHeight,
+                maxHeight: viewportHeight - 32,
+            }}
         >
             <ScrollView
+                style={{ flex: 1 }}
                 contentContainerStyle={{ paddingBottom: 8 }}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps='handled'

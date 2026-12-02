@@ -1,7 +1,6 @@
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native'
 import { ProfileCard } from '../ProfileCard'
 import { type ProfileCreditsSectionProps } from './types'
@@ -24,76 +23,42 @@ export function ProfileCreditsSection(props: ProfileCreditsSectionProps) {
                 style={{
                     flexDirection: 'row',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginBottom: 16,
+                    gap: 12,
+                    marginBottom: 14,
                 }}
             >
                 <View
                     style={{
-                        flex: 1,
-                        minWidth: 0,
-                        flexDirection: 'row',
+                        width: 42,
+                        height: 42,
+                        borderRadius: 12,
+                        backgroundColor: theme.accentSoft,
+                        justifyContent: 'center',
                         alignItems: 'center',
-                        gap: 10,
                     }}
                 >
-                    <View
-                        style={{
-                            width: 42,
-                            height: 42,
-                            borderRadius: 14,
-                            backgroundColor: theme.chipBg,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                        }}
-                    >
-                        <Ionicons
-                            name='sparkles'
-                            size={20}
-                            color={theme.accent}
-                        />
-                    </View>
-                    <View style={{ flexShrink: 1 }}>
-                        <Text
-                            style={{
-                                color: theme.textPrimary,
-                                fontSize: 18,
-                                fontWeight: '800',
-                            }}
-                        >
-                            Fitcha AI
-                        </Text>
-                        <Text
-                            style={{
-                                color: theme.textMuted,
-                                fontSize: 13,
-                            }}
-                        >
-                            {t('profile.credits.subtitle')}
-                        </Text>
-                    </View>
+                    <Ionicons name='sparkles' size={20} color={theme.accent} />
                 </View>
 
-                <View
-                    style={{
-                        backgroundColor: theme.accent,
-                        borderRadius: 999,
-                        paddingHorizontal: 12,
-                        paddingVertical: 6,
-                        marginLeft: 12,
-                        flexShrink: 0,
-                    }}
-                >
+                <View style={{ flex: 1, minWidth: 0 }}>
                     <Text
+                        numberOfLines={1}
                         style={{
-                            color: theme.btnColor,
-                            fontSize: 11,
-                            fontWeight: '800',
-                            textTransform: 'uppercase',
-                            letterSpacing: 1,
+                            color: theme.textPrimary,
+                            fontSize: 17,
+                            fontWeight: '700',
                         }}
                     >
-                        {t('profile.credits.balanceLabel')}
+                        Fitcha AI
+                    </Text>
+                    <Text
+                        style={{
+                            color: theme.textMuted,
+                            fontSize: 13,
+                            marginTop: 2,
+                        }}
+                    >
+                        {t('profile.credits.subtitle')}
                     </Text>
                 </View>
             </View>
@@ -101,8 +66,8 @@ export function ProfileCreditsSection(props: ProfileCreditsSectionProps) {
             <Text
                 style={{
                     color: theme.textMuted,
-                    fontSize: 14,
-                    lineHeight: 21,
+                    fontSize: 13,
+                    lineHeight: 19,
                     marginBottom: 14,
                 }}
             >
@@ -111,29 +76,29 @@ export function ProfileCreditsSection(props: ProfileCreditsSectionProps) {
 
             <View
                 style={{
-                    backgroundColor: theme.chipBg,
-                    borderRadius: 20,
-                    padding: 18,
-                    marginBottom: 18,
+                    backgroundColor: theme.surface,
+                    borderRadius: 12,
+                    padding: 16,
+                    marginBottom: 16,
+                    borderWidth: 1,
+                    borderColor: theme.border,
                 }}
             >
                 <Text
                     style={{
-                        color: theme.textDim,
+                        color: theme.textMuted,
                         fontSize: 12,
-                        fontWeight: '800',
-                        textTransform: 'uppercase',
-                        letterSpacing: 1.2,
-                        marginBottom: 8,
+                        fontWeight: '600',
+                        marginBottom: 4,
                     }}
                 >
                     {t('profile.credits.balanceLabel')}
                 </Text>
                 <Text
                     style={{
-                        color: theme.textPrimary,
-                        fontSize: 42,
-                        fontWeight: '900',
+                        color: theme.accent,
+                        fontSize: 34,
+                        fontWeight: '700',
                     }}
                 >
                     {credits}
@@ -141,9 +106,9 @@ export function ProfileCreditsSection(props: ProfileCreditsSectionProps) {
                 <Text
                     style={{
                         color: theme.textMuted,
-                        fontSize: 13,
-                        lineHeight: 20,
-                        marginTop: 6,
+                        fontSize: 12,
+                        lineHeight: 18,
+                        marginTop: 4,
                     }}
                 >
                     {t('profile.credits.balanceHint')}
@@ -153,7 +118,7 @@ export function ProfileCreditsSection(props: ProfileCreditsSectionProps) {
             {isLoading ? (
                 <View
                     style={{
-                        paddingVertical: 18,
+                        paddingVertical: 14,
                         alignItems: 'center',
                     }}
                 >
@@ -163,17 +128,19 @@ export function ProfileCreditsSection(props: ProfileCreditsSectionProps) {
                 <View style={{ gap: 12 }}>
                     <View
                         style={{
-                            backgroundColor: theme.chipBg,
-                            borderRadius: 16,
-                            padding: 16,
+                            backgroundColor: theme.accentSoft,
+                            borderRadius: 12,
+                            padding: 14,
+                            borderWidth: 1,
+                            borderColor: theme.accent + '35',
                         }}
                     >
                         <Text
                             style={{
                                 color: theme.textPrimary,
-                                fontSize: 16,
-                                fontWeight: '900',
-                                marginBottom: 6,
+                                fontSize: 15,
+                                fontWeight: '700',
+                                marginBottom: 4,
                             }}
                         >
                             {t('profile.credits.pendingTitle')}
@@ -181,8 +148,8 @@ export function ProfileCreditsSection(props: ProfileCreditsSectionProps) {
                         <Text
                             style={{
                                 color: theme.textMuted,
-                                fontSize: 14,
-                                lineHeight: 21,
+                                fontSize: 13,
+                                lineHeight: 19,
                             }}
                         >
                             {paymentExpiresAt
@@ -198,49 +165,49 @@ export function ProfileCreditsSection(props: ProfileCreditsSectionProps) {
                         </Text>
                     </View>
 
-                    <TouchableOpacity activeOpacity={0.8} onPress={onOpenModal}>
-                        <LinearGradient
-                            colors={theme.gradientAccent}
-                            style={{
-                                borderRadius: 16,
-                                paddingVertical: 15,
-                                paddingHorizontal: 18,
-                            }}
-                        >
-                            <Text
-                                style={{
-                                    color: theme.btnColor,
-                                    fontSize: 16,
-                                    fontWeight: '900',
-                                    textAlign: 'center',
-                                }}
-                            >
-                                {t('profile.credits.continuePayment')}
-                            </Text>
-                        </LinearGradient>
-                    </TouchableOpacity>
-                </View>
-            ) : (
-                <TouchableOpacity activeOpacity={0.8} onPress={onOpenModal}>
-                    <LinearGradient
-                        colors={theme.gradientAccent}
+                    <TouchableOpacity
+                        activeOpacity={0.82}
+                        onPress={onOpenModal}
                         style={{
-                            borderRadius: 16,
-                            paddingVertical: 15,
+                            backgroundColor: theme.accent,
+                            borderRadius: 10,
+                            paddingVertical: 13,
                             paddingHorizontal: 18,
                         }}
                     >
                         <Text
                             style={{
                                 color: theme.btnColor,
-                                fontSize: 16,
-                                fontWeight: '900',
+                                fontSize: 15,
+                                fontWeight: '700',
                                 textAlign: 'center',
                             }}
                         >
-                            {t('profile.credits.buy')}
+                            {t('profile.credits.continuePayment')}
                         </Text>
-                    </LinearGradient>
+                    </TouchableOpacity>
+                </View>
+            ) : (
+                <TouchableOpacity
+                    activeOpacity={0.82}
+                    onPress={onOpenModal}
+                    style={{
+                        backgroundColor: theme.accent,
+                        borderRadius: 10,
+                        paddingVertical: 13,
+                        paddingHorizontal: 18,
+                    }}
+                >
+                    <Text
+                        style={{
+                            color: theme.btnColor,
+                            fontSize: 15,
+                            fontWeight: '700',
+                            textAlign: 'center',
+                        }}
+                    >
+                        {t('profile.credits.buy')}
+                    </Text>
                 </TouchableOpacity>
             )}
         </ProfileCard>

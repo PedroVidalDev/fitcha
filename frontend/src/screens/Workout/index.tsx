@@ -1,66 +1,100 @@
 import { AddMachineModal } from '@/src/components/AddMachineModal'
+import { AppModal } from '@/src/components/AppModal'
+import { ExerciseImageGalleryModal } from '@/src/components/ExerciseImageGalleryModal'
+import { resolveMachineImages } from '@/src/components/ExerciseImageGalleryModal/helpers'
+import { ExerciseInstructionsModal } from '@/src/components/ExerciseInstructionsModal'
+import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Animated as RNAnimated, ScrollView, Text, View } from 'react-native'
+import {
+    Alert,
+    Linking,
+    ScrollView,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native'
 import { useI18n } from '../../contexts/I18nContext'
 import { useTheme } from '../../contexts/ThemeContext'
 import { WorkoutConfirmModal } from './components/WorkoutConfirmModal'
-import { WorkoutDurationCard } from './components/WorkoutDurationCard'
+import { WorkoutExerciseCard } from './components/WorkoutExerciseCard'
 import { WorkoutFooterActions } from './components/WorkoutFooterActions'
 import { WorkoutHeader } from './components/WorkoutHeader'
 import { WorkoutLoadingState } from './components/WorkoutLoadingState'
-import { WorkoutMachineHero } from './components/WorkoutMachineHero'
-import { WorkoutMachineNavigator } from './components/WorkoutMachineNavigator'
 import { WorkoutPrCelebration } from './components/WorkoutPrCelebration'
 import { WorkoutRestTimerCard } from './components/WorkoutRestTimerCard'
-import { WorkoutSeriesList } from './components/WorkoutSeriesList'
-import { type WorkoutScreenProps } from './types'
+import { buildYouTubeTutorialUrl } from './helpers'
+import {
+    type WorkoutExerciseItem,
+    type WorkoutMachine,
+    type WorkoutScreenProps,
+} from './types'
 import { useWorkoutScreen } from './useWorkoutScreen'
 
 export default function WorkoutScreen(props: WorkoutScreenProps) {
     const { t } = useTheme()
     const { t: translate } = useI18n()
     const {
-        machine,
-        isLoading,
+        exercises,
+        currentExercise,
         currentIdx,
-        elapsed,
-        completedCount,
-        restStartedAt,
-        restElapsed,
         canGoPrev,
-        canGoNext,
         isLast,
+        isLoading,
+        elapsed,
+        totalVolume,
+        totalConfirmedSets,
+        restStartedAt,
+        restTargetSeconds,
+        restRemainingSeconds,
         modal,
         prCelebration,
-        machineProgressItems,
-        seriesFields,
-        durationConfig,
-        hasLockedSeries,
-        fadeAnim,
-        slideAnim,
-        machineNavScrollRef,
         handleCloseModal,
         handlePrCelebrationFinished,
         handleModalConfirm,
         handleQuit,
-        handlePreviousMachine,
-        handleNextMachine,
-        handleNext,
+        handleFinish,
+        handleSelectExercise,
+        handlePreviousExercise,
+        handleNextOrFinish,
+        handleStartRestTimer,
+        handleSkipRestTimer,
+        handleAdjustRestTimer,
         handleAddTemporaryMachine,
-        handleReplaceCurrentMachine,
-        canReplaceCurrentMachine,
+        handleReplaceMachine,
+        handleRequestRemoveMachine,
         sessionCatalogMachineIds,
         sessionUserMachineIds,
-        handleRemoveMachine,
-        handleSelectMachine,
         handleUpdateDraftField,
-        handleConfirmDraftField,
+        handleToggleConfirmDraftField,
+        handleFillFromPrevious,
         handleDurationAction,
     } = useWorkoutScreen(props)
+
     const [isAddMachineModalVisible, setIsAddMachineModalVisible] =
         useState(false)
-    const [isReplaceMachineModalVisible, setIsReplaceMachineModalVisible] =
-        useState(false)
+    const [replaceTarget, setReplaceTarget] = useState<WorkoutMachine | null>(
+        null,
+    )
+    const [menuTarget, setMenuTarget] = useState<WorkoutExerciseItem | null>(
+        null,
+    )
+    const [instructionsTarget, setInstructionsTarget] =
+        useState<WorkoutMachine | null>(null)
+    const [galleryTarget, setGalleryTarget] = useState<WorkoutMachine | null>(
+        null,
+    )
+
+    const handleOpenTutorial = async (machineName: string) => {
+        setMenuTarget(null)
+        try {
+            await Linking.openURL(buildYouTubeTutorialUrl(machineName))
+        } catch {
+            Alert.alert(
+                translate('workout.tutorial.errorTitle'),
+                translate('workout.tutorial.errorMessage'),
+            )
+        }
+    }
 
     if (isLoading) {
         return <WorkoutLoadingState />
@@ -70,96 +104,413 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
         <View style={{ flex: 1, backgroundColor: t.bg }}>
             <WorkoutHeader
                 elapsed={elapsed}
-                currentPosition={machine ? currentIdx + 1 : 0}
-                totalMachines={machineProgressItems.length}
-                completedCount={completedCount}
+                totalVolume={totalVolume}
+                totalConfirmedSets={totalConfirmedSets}
+                isRestActive={restStartedAt !== null}
+                onToggleRestTimer={
+                    restStartedAt ? handleSkipRestTimer : handleStartRestTimer
+                }
+                onFinish={handleFinish}
                 onQuit={handleQuit}
             />
 
-            <WorkoutMachineNavigator
-                machineNavScrollRef={machineNavScrollRef}
-                items={machineProgressItems}
-                canGoPrev={canGoPrev}
-                canGoNext={canGoNext}
-                canRemoveMachine={!!machine}
-                canReplaceMachine={canReplaceCurrentMachine}
-                onPressPrevious={handlePreviousMachine}
-                onPressNext={handleNextMachine}
-                onPressAddMachine={() => setIsAddMachineModalVisible(true)}
-                onPressRemoveMachine={handleRemoveMachine}
-                onPressReplaceMachine={() =>
-                    setIsReplaceMachineModalVisible(true)
-                }
-                onSelectMachine={handleSelectMachine}
-            />
+            <View
+                style={{
+                    backgroundColor: t.headerBg,
+                    borderBottomWidth: 1,
+                    borderBottomColor: t.border,
+                    paddingVertical: 10,
+                }}
+            >
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{
+                        paddingHorizontal: 16,
+                        gap: 8,
+                        alignItems: 'center',
+                    }}
+                >
+                    {exercises.map((item, index) => {
+                        const isCurrent = index === currentIdx
+                        return (
+                            <TouchableOpacity
+                                key={item.machine.id}
+                                activeOpacity={0.78}
+                                onPress={() => handleSelectExercise(index)}
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    paddingHorizontal: 12,
+                                    paddingVertical: 7,
+                                    borderRadius: 999,
+                                    backgroundColor: isCurrent
+                                        ? t.accent
+                                        : item.isComplete
+                                          ? t.successBg
+                                          : t.surface,
+                                    borderWidth: 1,
+                                    borderColor: isCurrent
+                                        ? t.accent
+                                        : item.isComplete
+                                          ? t.success + '55'
+                                          : t.border,
+                                    maxWidth: 180,
+                                }}
+                            >
+                                <Text
+                                    numberOfLines={1}
+                                    style={{
+                                        color: isCurrent
+                                            ? t.btnColor
+                                            : item.isComplete
+                                              ? t.success
+                                              : t.textPrimary,
+                                        fontSize: 13,
+                                        fontWeight: '600',
+                                    }}
+                                >
+                                    {index + 1}. {item.machine.name}
+                                </Text>
+                                {item.isComplete ? (
+                                    <Ionicons
+                                        name='checkmark-circle'
+                                        size={15}
+                                        color={
+                                            isCurrent ? t.btnColor : t.success
+                                        }
+                                    />
+                                ) : null}
+                            </TouchableOpacity>
+                        )
+                    })}
+
+                    <TouchableOpacity
+                        activeOpacity={0.78}
+                        onPress={() => setIsAddMachineModalVisible(true)}
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 4,
+                            paddingHorizontal: 12,
+                            paddingVertical: 7,
+                            borderRadius: 999,
+                            backgroundColor: t.accentSoft,
+                            borderWidth: 1,
+                            borderColor: t.accent + '40',
+                        }}
+                    >
+                        <Ionicons name='add' size={16} color={t.accent} />
+                        <Text
+                            style={{
+                                color: t.accent,
+                                fontSize: 13,
+                                fontWeight: '600',
+                            }}
+                        >
+                            {translate('common.actions.add')}
+                        </Text>
+                    </TouchableOpacity>
+                </ScrollView>
+            </View>
 
             <ScrollView
                 style={{ flex: 1 }}
-                contentContainerStyle={{ paddingBottom: 24 }}
+                contentContainerStyle={{
+                    padding: 16,
+                    paddingBottom: restStartedAt ? 104 : 28,
+                    gap: 14,
+                }}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps='handled'
             >
-                <RNAnimated.View
-                    style={{
-                        padding: 20,
-                        opacity: fadeAnim,
-                        transform: [{ translateY: slideAnim }],
-                    }}
-                >
-                    {machine ? (
-                        <>
-                            <WorkoutMachineHero machine={machine} />
-
-                            <WorkoutRestTimerCard
-                                restStartedAt={restStartedAt}
-                                restElapsed={restElapsed}
-                            />
-
-                            {machine.trackingType === 'duration' &&
-                            durationConfig ? (
-                                <WorkoutDurationCard
-                                    config={durationConfig}
-                                    onAction={handleDurationAction}
-                                />
-                            ) : (
-                                <WorkoutSeriesList
-                                    machineId={machine.id}
-                                    items={seriesFields}
-                                    hasLockedSeries={hasLockedSeries}
-                                    onChangeField={handleUpdateDraftField}
-                                    onConfirmField={handleConfirmDraftField}
-                                />
-                            )}
-
-                            <WorkoutFooterActions
-                                canGoBack={canGoPrev}
-                                isLast={isLast}
-                                onPressBack={handlePreviousMachine}
-                                onPressNext={handleNext}
-                            />
-                        </>
-                    ) : (
-                        <View style={{ paddingVertical: 48 }}>
+                {currentExercise ? (
+                    <WorkoutExerciseCard
+                        item={currentExercise}
+                        position={currentIdx + 1}
+                        total={exercises.length}
+                        onChangeField={handleUpdateDraftField}
+                        onToggleConfirm={handleToggleConfirmDraftField}
+                        onFillPrevious={handleFillFromPrevious}
+                        onDurationAction={handleDurationAction}
+                        onOpenImages={setGalleryTarget}
+                        onOpenInstructions={setInstructionsTarget}
+                        onOpenTutorial={(name) => void handleOpenTutorial(name)}
+                        onOpenMenu={setMenuTarget}
+                    />
+                ) : (
+                    <View
+                        style={{
+                            backgroundColor: t.card,
+                            borderRadius: 14,
+                            borderWidth: 1,
+                            borderColor: t.border,
+                            paddingVertical: 44,
+                            paddingHorizontal: 20,
+                            alignItems: 'center',
+                            gap: 14,
+                        }}
+                    >
+                        <Text
+                            style={{
+                                color: t.textMuted,
+                                fontSize: 14,
+                                textAlign: 'center',
+                                lineHeight: 20,
+                            }}
+                        >
+                            {translate('workout.emptySession')}
+                        </Text>
+                        <TouchableOpacity
+                            activeOpacity={0.82}
+                            onPress={() => setIsAddMachineModalVisible(true)}
+                            style={{
+                                backgroundColor: t.accent,
+                                paddingHorizontal: 18,
+                                paddingVertical: 11,
+                                borderRadius: 10,
+                            }}
+                        >
                             <Text
                                 style={{
-                                    color: t.textMuted,
-                                    fontSize: 15,
+                                    color: t.btnColor,
+                                    fontSize: 14,
                                     fontWeight: '700',
-                                    textAlign: 'center',
-                                    lineHeight: 22,
                                 }}
                             >
-                                {translate('workout.emptySession')}
+                                {translate('workout.addExercise')}
                             </Text>
-                        </View>
-                    )}
-                </RNAnimated.View>
+                        </TouchableOpacity>
+                    </View>
+                )}
+
+                <TouchableOpacity
+                    activeOpacity={0.75}
+                    onPress={handleQuit}
+                    style={{
+                        alignSelf: 'center',
+                        paddingVertical: 10,
+                        paddingHorizontal: 16,
+                    }}
+                >
+                    <Text
+                        style={{
+                            color: t.danger,
+                            fontSize: 13,
+                            fontWeight: '600',
+                        }}
+                    >
+                        {translate('workout.discardWorkout')}
+                    </Text>
+                </TouchableOpacity>
             </ScrollView>
+
+            <WorkoutRestTimerCard
+                restStartedAt={restStartedAt}
+                targetSeconds={restTargetSeconds}
+                remainingSeconds={restRemainingSeconds}
+                onAdjust={handleAdjustRestTimer}
+                onSkip={handleSkipRestTimer}
+            />
+
+            {currentExercise ? (
+                <WorkoutFooterActions
+                    canGoBack={canGoPrev}
+                    isLast={isLast}
+                    onPressBack={handlePreviousExercise}
+                    onPressNext={handleNextOrFinish}
+                />
+            ) : null}
+
+            <AppModal
+                visible={!!menuTarget}
+                onClose={() => setMenuTarget(null)}
+                compact
+            >
+                <Text
+                    style={{
+                        color: t.textPrimary,
+                        fontSize: 17,
+                        fontWeight: '700',
+                        marginBottom: 4,
+                    }}
+                >
+                    {menuTarget?.machine.name}
+                </Text>
+                <Text
+                    style={{
+                        color: t.textMuted,
+                        fontSize: 13,
+                        marginBottom: 16,
+                    }}
+                >
+                    {translate('workout.exerciseMenu.title')}
+                </Text>
+
+                <View style={{ gap: 8 }}>
+                    {menuTarget?.machine.instructions &&
+                    menuTarget.machine.instructions.length > 0 ? (
+                        <TouchableOpacity
+                            activeOpacity={0.78}
+                            onPress={() => {
+                                const target = menuTarget.machine
+                                setMenuTarget(null)
+                                setInstructionsTarget(target)
+                            }}
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                gap: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 14,
+                                borderRadius: 10,
+                                backgroundColor: t.surface,
+                            }}
+                        >
+                            <Ionicons
+                                name='list-outline'
+                                size={20}
+                                color={t.accent}
+                            />
+                            <Text
+                                style={{
+                                    color: t.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '600',
+                                }}
+                            >
+                                {translate('exerciseInstructions.cta')}
+                            </Text>
+                        </TouchableOpacity>
+                    ) : null}
+
+                    <TouchableOpacity
+                        activeOpacity={0.78}
+                        onPress={() => {
+                            if (menuTarget) {
+                                void handleOpenTutorial(menuTarget.machine.name)
+                            }
+                        }}
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 12,
+                            paddingVertical: 12,
+                            paddingHorizontal: 14,
+                            borderRadius: 10,
+                            backgroundColor: t.surface,
+                        }}
+                    >
+                        <Ionicons
+                            name='logo-youtube'
+                            size={20}
+                            color='#FF0033'
+                        />
+                        <Text
+                            style={{
+                                color: t.textPrimary,
+                                fontSize: 15,
+                                fontWeight: '600',
+                            }}
+                        >
+                            {translate('workout.tutorial.cta')}
+                        </Text>
+                    </TouchableOpacity>
+
+                    {menuTarget?.canReplace ? (
+                        <TouchableOpacity
+                            activeOpacity={0.78}
+                            onPress={() => {
+                                const target = menuTarget.machine
+                                setMenuTarget(null)
+                                setReplaceTarget(target)
+                            }}
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                gap: 12,
+                                paddingVertical: 12,
+                                paddingHorizontal: 14,
+                                borderRadius: 10,
+                                backgroundColor: t.surface,
+                            }}
+                        >
+                            <Ionicons
+                                name='swap-horizontal'
+                                size={20}
+                                color={t.textPrimary}
+                            />
+                            <Text
+                                style={{
+                                    color: t.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '600',
+                                }}
+                            >
+                                {translate('workout.replaceMachine.title')}
+                            </Text>
+                        </TouchableOpacity>
+                    ) : null}
+
+                    <TouchableOpacity
+                        activeOpacity={0.78}
+                        onPress={() => {
+                            if (!menuTarget) return
+                            const target = menuTarget.machine
+                            setMenuTarget(null)
+                            handleRequestRemoveMachine(target)
+                        }}
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 12,
+                            paddingVertical: 12,
+                            paddingHorizontal: 14,
+                            borderRadius: 10,
+                            backgroundColor: t.dangerBg,
+                        }}
+                    >
+                        <Ionicons
+                            name='trash-outline'
+                            size={20}
+                            color={t.danger}
+                        />
+                        <Text
+                            style={{
+                                color: t.danger,
+                                fontSize: 15,
+                                fontWeight: '600',
+                            }}
+                        >
+                            {translate('workout.removeMachine.confirm')}
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+            </AppModal>
 
             <WorkoutConfirmModal
                 modal={modal}
                 onClose={handleCloseModal}
                 onConfirm={handleModalConfirm}
+            />
+
+            <ExerciseInstructionsModal
+                visible={!!instructionsTarget}
+                exerciseName={instructionsTarget?.name ?? ''}
+                description={instructionsTarget?.description}
+                instructions={instructionsTarget?.instructions ?? []}
+                onClose={() => setInstructionsTarget(null)}
+            />
+
+            <ExerciseImageGalleryModal
+                visible={!!galleryTarget}
+                title={galleryTarget?.name ?? ''}
+                images={resolveMachineImages(
+                    galleryTarget?.photo,
+                    galleryTarget?.images,
+                )}
+                onClose={() => setGalleryTarget(null)}
             />
 
             <AddMachineModal
@@ -171,12 +522,17 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
             />
 
             <AddMachineModal
-                visible={isReplaceMachineModalVisible}
-                onClose={() => setIsReplaceMachineModalVisible(false)}
-                onAdd={handleReplaceCurrentMachine}
-                substitutionGroup={machine?.substitutionGroup}
+                visible={!!replaceTarget}
+                onClose={() => setReplaceTarget(null)}
+                onAdd={(selected) => {
+                    if (replaceTarget) {
+                        handleReplaceMachine(replaceTarget.id, selected)
+                    }
+                    setReplaceTarget(null)
+                }}
+                substitutionGroup={replaceTarget?.substitutionGroup}
                 excludedMachineIds={sessionCatalogMachineIds.filter(
-                    (id) => id !== machine?.catalogMachineId,
+                    (id) => id !== replaceTarget?.catalogMachineId,
                 )}
                 hideCategoryFilters
                 titleKey='workout.replaceMachine.title'

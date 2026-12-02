@@ -11,6 +11,7 @@ func RegisterHistoryRoutes(r *gin.Engine, controller *controllers.HistoryControl
 	authenticated := r.Group("/me/history")
 	authenticated.Use(middlewares.AuthMiddleware())
 	authenticated.GET("", controller.List)
+	authenticated.GET("/summary", controller.Summary)
 	authenticated.POST("/workouts", controller.CreateWorkout)
 	authenticated.DELETE("/:historyId", controller.Delete)
 	authenticated.PATCH("/machines/:machineId/transfer", controller.TransferMachineHistory)

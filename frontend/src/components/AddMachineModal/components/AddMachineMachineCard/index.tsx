@@ -1,14 +1,22 @@
 import { MACHINE_CATEGORIES } from '@/src/constants/categories'
+import { resolveMachineImages } from '@/src/components/ExerciseImageGalleryModal/helpers'
 import { MachineImage } from '@/src/components/MachineImage'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { Ionicons } from '@expo/vector-icons'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { type AddMachineMachineCardProps } from './types'
 
 export function AddMachineMachineCard(props: AddMachineMachineCardProps) {
-    const { machine, isSelected, onPress } = props
+    const { machine, isSelected, onPress, onOpenInstructions, onOpenImages } =
+        props
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const hasInstructions = Boolean(
+        machine.instructions && machine.instructions.length > 0,
+    )
+    const galleryImages = resolveMachineImages(machine.photo, machine.images)
+    const thumbnailUri = galleryImages[0]
 
     return (
         <TouchableOpacity
@@ -24,15 +32,58 @@ export function AddMachineMachineCard(props: AddMachineMachineCardProps) {
                 padding: 12,
             }}
         >
-            {machine.photo ? (
-                <MachineImage
-                    uri={machine.photo}
+            {thumbnailUri ? (
+                <TouchableOpacity
+                    activeOpacity={0.84}
+                    disabled={!onOpenImages}
+                    onPress={(event) => {
+                        event.stopPropagation?.()
+                        onOpenImages?.(machine)
+                    }}
+                    accessibilityRole='button'
+                    accessibilityLabel={translate(
+                        'imageGallery.expandAccessibility',
+                        { name: machine.name },
+                    )}
                     style={{
                         width: 56,
                         height: 56,
                         borderRadius: 12,
+                        overflow: 'hidden',
+                        position: 'relative',
                     }}
-                />
+                >
+                    <MachineImage
+                        uri={thumbnailUri}
+                        style={{
+                            width: 56,
+                            height: 56,
+                        }}
+                    />
+                    {galleryImages.length > 1 ? (
+                        <View
+                            style={{
+                                position: 'absolute',
+                                right: 3,
+                                bottom: 3,
+                                backgroundColor: 'rgba(0, 0, 0, 0.72)',
+                                borderRadius: 6,
+                                paddingHorizontal: 4,
+                                paddingVertical: 1,
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    color: '#FFFFFF',
+                                    fontSize: 9,
+                                    fontWeight: '800',
+                                }}
+                            >
+                                {galleryImages.length}
+                            </Text>
+                        </View>
+                    ) : null}
+                </TouchableOpacity>
             ) : (
                 <View
                     style={{
@@ -97,6 +148,49 @@ export function AddMachineMachineCard(props: AddMachineMachineCardProps) {
                         {machine.description}
                     </Text>
                 )}
+                {hasInstructions && onOpenInstructions ? (
+                    <TouchableOpacity
+                        activeOpacity={0.75}
+                        onPress={(event) => {
+                            event.stopPropagation?.()
+                            onOpenInstructions(machine)
+                        }}
+                        hitSlop={6}
+                        accessibilityRole='button'
+                        accessibilityLabel={translate(
+                            'exerciseInstructions.accessibilityLabel',
+                            { name: machine.name },
+                        )}
+                        style={{
+                            alignSelf: 'flex-start',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 5,
+                            marginTop: 8,
+                            paddingHorizontal: 9,
+                            paddingVertical: 5,
+                            borderRadius: 8,
+                            backgroundColor: t.surface,
+                            borderWidth: 1,
+                            borderColor: t.border,
+                        }}
+                    >
+                        <Ionicons
+                            name='list-outline'
+                            size={13}
+                            color={t.accent}
+                        />
+                        <Text
+                            style={{
+                                color: t.textPrimary,
+                                fontSize: 11,
+                                fontWeight: '700',
+                            }}
+                        >
+                            {translate('exerciseInstructions.cta')}
+                        </Text>
+                    </TouchableOpacity>
+                ) : null}
             </View>
         </TouchableOpacity>
     )

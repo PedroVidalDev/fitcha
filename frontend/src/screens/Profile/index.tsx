@@ -1,11 +1,16 @@
-import { useFocusEffect } from '@react-navigation/native'
+import { MainTabParamList, RootStackParamList } from '@/src/router/types'
+import { localeLabels } from '@/src/translates'
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
-import { useCallback } from 'react'
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs'
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
+    CompositeNavigationProp,
+    useFocusEffect,
+    useNavigation,
+} from '@react-navigation/native'
+import { NativeStackNavigationProp } from '@react-navigation/native-stack'
+import { useCallback, useState } from 'react'
+import {
+    ActivityIndicator,
     ScrollView,
     Text,
     TouchableOpacity,
@@ -15,29 +20,28 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useI18n } from '../../contexts/I18nContext'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useCreditCheckout } from '../../hooks/useCreditCheckout'
+import {
+    DEFAULT_REST_INTERVAL_SECONDS,
+    formatRestIntervalLabel,
+    getRestIntervalSeconds,
+} from '../../services/restTimerSettings'
 import { ProfileCreditsModal } from './components/ProfileCreditsModal'
-import { ProfileCreditsSection } from './components/ProfileCreditsSection'
-import { ProfileCard } from './components/ProfileCard'
 import { ProfileHeaderCard } from './components/ProfileHeaderCard'
-import { ProfileLanguageSection } from './components/ProfileLanguageSection'
-import { ProfilePasswordSection } from './components/ProfilePasswordSection'
-import { ProfileSectionHeading } from './components/ProfileSectionHeading'
 import { formatDate } from './helpers'
-import { useProfileForm } from './hooks/useProfileForm'
 import { type ProfileScreenProps } from './types'
+
+type Navigation = CompositeNavigationProp<
+    BottomTabNavigationProp<MainTabParamList, 'Profile'>,
+    NativeStackNavigationProp<RootStackParamList>
+>
 
 export default function ProfileScreen(props: ProfileScreenProps) {
     void props
 
-    const { t: theme, toggle } = useTheme()
-    const { user, changePassword, logout } = useAuth()
-    const { locale, setLocale, t } = useI18n()
-
-    const { values, errors, isSubmitting, setField, handleSubmit } =
-        useProfileForm({
-            user,
-            onSubmitPasswordChange: changePassword,
-        })
+    const { t: theme } = useTheme()
+    const { user, logout } = useAuth()
+    const { locale, t } = useI18n()
+    const navigation = useNavigation<Navigation>()
 
     const {
         payment,
@@ -62,159 +66,372 @@ export default function ProfileScreen(props: ProfileScreenProps) {
         autoLoad: true,
     })
 
+    const [restIntervalSeconds, setRestIntervalSeconds] = useState(
+        DEFAULT_REST_INTERVAL_SECONDS,
+    )
+
     useFocusEffect(
         useCallback(() => {
             void reloadSummary()
+            void getRestIntervalSeconds().then(setRestIntervalSeconds)
         }, [reloadSummary]),
     )
-
-    const handleSaveProfile = useCallback(async () => {
-        const saved = await handleSubmit()
-        if (!saved) return
-
-        Alert.alert(
-            t('profile.alert.savedTitle'),
-            t('profile.alert.savedMessage'),
-        )
-    }, [handleSubmit, t])
 
     if (!user) return null
 
     const paymentExpiresAt = formatDate(payment?.paymentExpiresAt, locale)
     const hasPendingPayment = payment?.status === 'pending'
 
+    const preferencesSubtitle = t('profile.preferences.subtitle', {
+        rest: formatRestIntervalLabel(restIntervalSeconds),
+        theme: t(
+            theme.mode === 'dark'
+                ? 'profile.theme.dark'
+                : 'profile.theme.light',
+        ),
+        language: localeLabels[locale],
+    })
+
     return (
-        <LinearGradient colors={theme.gradientHero} style={{ flex: 1 }}>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                style={{ flex: 1 }}
+        <View style={{ flex: 1, backgroundColor: theme.bg }}>
+            <ScrollView
+                contentContainerStyle={{
+                    padding: 16,
+                    paddingBottom: 40,
+                    gap: 16,
+                }}
+                showsVerticalScrollIndicator={false}
             >
-                <ScrollView
-                    contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps='handled'
+                <ProfileHeaderCard name={user.name} email={user.email} />
+
+                <View
+                    style={{
+                        backgroundColor: theme.card,
+                        borderRadius: 16,
+                        padding: 16,
+                        borderWidth: 1.5,
+                        borderColor: theme.accent + '55',
+                        gap: 14,
+                    }}
                 >
-                    <View style={{ gap: 18 }}>
-                        <ProfileHeaderCard name={user.name} />
-
-                        <ProfileLanguageSection
-                            locale={locale}
-                            onSelectLocale={setLocale}
-                        />
-
-                        <ProfileCard>
-                            <ProfileSectionHeading
-                                title={t('profile.theme.title')}
-                                description={t('profile.theme.description')}
-                            />
-
-                            <TouchableOpacity
-                                activeOpacity={0.8}
-                                onPress={toggle}
-                            >
-                                <View
-                                    style={{
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        backgroundColor: theme.chipBg,
-                                        borderRadius: 16,
-                                        paddingHorizontal: 16,
-                                        paddingVertical: 14,
-                                        borderWidth: 0.5,
-                                        borderColor: theme.accent,
-                                    }}
-                                >
-                                    <View
-                                        style={{
-                                            flexDirection: 'row',
-                                            alignItems: 'center',
-                                            gap: 12,
-                                        }}
-                                    >
-                                        <Ionicons
-                                            name={
-                                                theme.mode === 'dark'
-                                                    ? 'moon'
-                                                    : 'sunny'
-                                            }
-                                            size={22}
-                                            color={theme.accent}
-                                        />
-                                        <Text
-                                            style={{
-                                                color: theme.textPrimary,
-                                                fontSize: 15,
-                                                fontWeight: '800',
-                                            }}
-                                        >
-                                            {t(
-                                                theme.mode === 'dark'
-                                                    ? 'profile.theme.dark'
-                                                    : 'profile.theme.light',
-                                            )}
-                                        </Text>
-                                    </View>
-
-                                    <Ionicons
-                                        name='swap-horizontal'
-                                        size={20}
-                                        color={theme.textMuted}
-                                    />
-                                </View>
-                            </TouchableOpacity>
-                        </ProfileCard>
-
-                        <ProfileCreditsSection
-                            credits={user.credits}
-                            payment={payment}
-                            paymentExpiresAt={paymentExpiresAt}
-                            hasPendingPayment={hasPendingPayment}
-                            isLoading={isLoading}
-                            onOpenModal={openModal}
-                        />
-
-                        <ProfilePasswordSection
-                            values={values}
-                            errors={errors}
-                            isSubmitting={isSubmitting}
-                            setField={setField}
-                            onSave={handleSaveProfile}
-                        />
-
-                        <TouchableOpacity
-                            activeOpacity={0.8}
-                            onPress={() => void logout()}
+                    <View
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 12,
+                        }}
+                    >
+                        <View
                             style={{
                                 flexDirection: 'row',
                                 alignItems: 'center',
+                                gap: 12,
+                                flex: 1,
+                                minWidth: 0,
+                            }}
+                        >
+                            <View
+                                style={{
+                                    width: 44,
+                                    height: 44,
+                                    borderRadius: 12,
+                                    backgroundColor: theme.accentSoft,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <Ionicons
+                                    name='sparkles'
+                                    size={22}
+                                    color={theme.accent}
+                                />
+                            </View>
+                            <View style={{ flex: 1, minWidth: 0 }}>
+                                <Text
+                                    numberOfLines={1}
+                                    style={{
+                                        color: theme.textPrimary,
+                                        fontSize: 17,
+                                        fontWeight: '700',
+                                    }}
+                                >
+                                    {t('profile.credits.title')}
+                                </Text>
+                                <Text
+                                    numberOfLines={1}
+                                    style={{
+                                        color: theme.textMuted,
+                                        fontSize: 12,
+                                        marginTop: 2,
+                                    }}
+                                >
+                                    {t('profile.credits.subtitle')}
+                                </Text>
+                            </View>
+                        </View>
+
+                        <View
+                            style={{
+                                alignItems: 'flex-end',
+                                backgroundColor: theme.accentSoft,
+                                paddingHorizontal: 14,
+                                paddingVertical: 8,
+                                borderRadius: 12,
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    color: theme.accent,
+                                    fontSize: 22,
+                                    fontWeight: '700',
+                                    fontVariant: ['tabular-nums'],
+                                }}
+                            >
+                                {user.credits}
+                            </Text>
+                        </View>
+                    </View>
+
+                    {hasPendingPayment ? (
+                        <View
+                            style={{
+                                backgroundColor: theme.accentSoft,
+                                borderRadius: 10,
+                                padding: 12,
+                            }}
+                        >
+                            <Text
+                                style={{
+                                    color: theme.textPrimary,
+                                    fontSize: 13,
+                                    fontWeight: '700',
+                                    marginBottom: 2,
+                                }}
+                            >
+                                {t('profile.credits.pendingTitle')}
+                            </Text>
+                            <Text
+                                style={{
+                                    color: theme.textMuted,
+                                    fontSize: 12,
+                                    lineHeight: 18,
+                                }}
+                            >
+                                {paymentExpiresAt
+                                    ? t(
+                                          'profile.credits.pendingDescriptionWithDate',
+                                          {
+                                              date: paymentExpiresAt,
+                                              quantity:
+                                                  payment?.creditQuantity ?? 1,
+                                          },
+                                      )
+                                    : t('profile.credits.pendingDescription')}
+                            </Text>
+                        </View>
+                    ) : null}
+
+                    {isLoading ? (
+                        <View
+                            style={{
+                                paddingVertical: 10,
+                                alignItems: 'center',
+                            }}
+                        >
+                            <ActivityIndicator color={theme.accent} />
+                        </View>
+                    ) : (
+                        <TouchableOpacity
+                            activeOpacity={0.82}
+                            onPress={openModal}
+                            style={{
+                                backgroundColor: theme.accent,
+                                borderRadius: 10,
+                                paddingVertical: 12,
+                                flexDirection: 'row',
+                                alignItems: 'center',
                                 justifyContent: 'center',
-                                gap: 10,
-                                borderRadius: 16,
-                                paddingVertical: 16,
-                                backgroundColor: theme.home.danger + '18',
-                                borderWidth: 1,
-                                borderColor: theme.home.danger + '70',
+                                gap: 8,
                             }}
                         >
                             <Ionicons
-                                name='log-out-outline'
-                                size={21}
-                                color={theme.home.danger}
+                                name='add-circle-outline'
+                                size={18}
+                                color={theme.btnColor}
                             />
                             <Text
                                 style={{
-                                    color: theme.home.danger,
-                                    fontSize: 16,
-                                    fontWeight: '900',
+                                    color: theme.btnColor,
+                                    fontSize: 15,
+                                    fontWeight: '700',
                                 }}
                             >
-                                {t('profile.logout')}
+                                {t(
+                                    hasPendingPayment
+                                        ? 'profile.credits.continuePayment'
+                                        : 'profile.credits.buy',
+                                )}
                             </Text>
                         </TouchableOpacity>
-                    </View>
-                </ScrollView>
-            </KeyboardAvoidingView>
+                    )}
+                </View>
+
+                <View
+                    style={{
+                        backgroundColor: theme.card,
+                        borderRadius: 14,
+                        borderWidth: 1,
+                        borderColor: theme.border,
+                        overflow: 'hidden',
+                    }}
+                >
+                    <TouchableOpacity
+                        activeOpacity={0.75}
+                        onPress={() =>
+                            navigation.navigate('ProfilePreferences')
+                        }
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            paddingHorizontal: 16,
+                            paddingVertical: 15,
+                            gap: 14,
+                            borderBottomWidth: 1,
+                            borderBottomColor: theme.border,
+                        }}
+                    >
+                        <View
+                            style={{
+                                width: 38,
+                                height: 38,
+                                borderRadius: 10,
+                                backgroundColor: theme.surface,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <Ionicons
+                                name='options-outline'
+                                size={20}
+                                color={theme.textPrimary}
+                            />
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text
+                                style={{
+                                    color: theme.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '700',
+                                }}
+                            >
+                                {t('profile.preferences.title')}
+                            </Text>
+                            <Text
+                                numberOfLines={1}
+                                style={{
+                                    color: theme.textMuted,
+                                    fontSize: 12,
+                                    marginTop: 2,
+                                }}
+                            >
+                                {preferencesSubtitle}
+                            </Text>
+                        </View>
+                        <Ionicons
+                            name='chevron-forward'
+                            size={18}
+                            color={theme.textDim}
+                        />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        activeOpacity={0.75}
+                        onPress={() => navigation.navigate('ProfileSecurity')}
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            paddingHorizontal: 16,
+                            paddingVertical: 15,
+                            gap: 14,
+                        }}
+                    >
+                        <View
+                            style={{
+                                width: 38,
+                                height: 38,
+                                borderRadius: 10,
+                                backgroundColor: theme.surface,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <Ionicons
+                                name='shield-checkmark-outline'
+                                size={20}
+                                color={theme.textPrimary}
+                            />
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text
+                                style={{
+                                    color: theme.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '700',
+                                }}
+                            >
+                                {t('profile.form.title')}
+                            </Text>
+                            <Text
+                                numberOfLines={1}
+                                style={{
+                                    color: theme.textMuted,
+                                    fontSize: 12,
+                                    marginTop: 2,
+                                }}
+                            >
+                                {t('profile.form.description')}
+                            </Text>
+                        </View>
+                        <Ionicons
+                            name='chevron-forward'
+                            size={18}
+                            color={theme.textDim}
+                        />
+                    </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity
+                    activeOpacity={0.78}
+                    onPress={() => void logout()}
+                    style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 8,
+                        borderRadius: 12,
+                        paddingVertical: 14,
+                        backgroundColor: theme.dangerBg,
+                        borderWidth: 1,
+                        borderColor: theme.danger + '35',
+                    }}
+                >
+                    <Ionicons
+                        name='log-out-outline'
+                        size={19}
+                        color={theme.danger}
+                    />
+                    <Text
+                        style={{
+                            color: theme.danger,
+                            fontSize: 15,
+                            fontWeight: '700',
+                        }}
+                    >
+                        {t('profile.logout')}
+                    </Text>
+                </TouchableOpacity>
+            </ScrollView>
 
             <ProfileCreditsModal
                 visible={isModalVisible}
@@ -234,6 +451,6 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                 onGenerateCheckout={() => void generateCheckout()}
                 onRefreshStatus={() => void refreshStatus()}
             />
-        </LinearGradient>
+        </View>
     )
 }

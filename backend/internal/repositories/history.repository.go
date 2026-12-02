@@ -2,13 +2,29 @@ package repositories
 
 import (
 	"fitcha/internal/models"
+	"time"
 
 	"gorm.io/gorm"
 )
 
+type MachineHistorySummaryData struct {
+	MachineID    string
+	SessionCount int
+	FirstID      string
+	RecordID     string
+	RecentIDs    []string
+}
+
+type HistorySummaryData struct {
+	WorkoutDates []string
+	Machines     []MachineHistorySummaryData
+	EntriesByID  map[string]models.HistoryEntry
+}
+
 type IHistoryRepository interface {
 	FindByUserID(userID uint) ([]models.HistoryEntry, error)
-	FindPageByUserMachineIDAndUserID(userMachineID string, userID uint, page int, limit int) ([]models.HistoryEntry, int64, error)
+	FindSummaryDataByUserID(userID uint, maxWorkoutDates int) (HistorySummaryData, error)
+	FindPageByUserMachineIDAndUserID(userMachineID string, userID uint, since *time.Time, page int, limit int) ([]models.HistoryEntry, int64, error)
 	FindRecordByUserMachineIDAndUserID(userMachineID string, userID uint, metricKind string) (models.HistoryEntry, error)
 	CreateMany(entries []models.HistoryEntry) ([]models.HistoryEntry, error)
 	DeleteByIDAndUserID(historyID string, userID uint) error
@@ -43,12 +59,202 @@ func (r *historyRepository) FindByUserID(userID uint) ([]models.HistoryEntry, er
 	return entries, nil
 }
 
-func (r *historyRepository) FindPageByUserMachineIDAndUserID(userMachineID string, userID uint, page int, limit int) ([]models.HistoryEntry, int64, error) {
+func (r *historyRepository) FindSummaryDataByUserID(userID uint, maxWorkoutDates int) (HistorySummaryData, error) {
+	result := HistorySummaryData{
+		WorkoutDates: []string{},
+		Machines:     []MachineHistorySummaryData{},
+		EntriesByID:  map[string]models.HistoryEntry{},
+	}
+
+	if maxWorkoutDates <= 0 {
+		maxWorkoutDates = 365
+	}
+
+	var rawDates []string
+	if err := r.db.Raw(`
+		SELECT day_key
+		FROM (
+			SELECT DISTINCT TO_CHAR(tb_history_entries.performed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day_key
+			FROM tb_history_entries
+			JOIN tb_user_machines ON tb_user_machines.id = tb_history_entries.user_machine_id
+			WHERE tb_user_machines.user_id = ?
+			ORDER BY day_key DESC
+			LIMIT ?
+		) recent_days
+		ORDER BY day_key ASC
+	`, userID, maxWorkoutDates).Scan(&rawDates).Error; err != nil {
+		return result, err
+	}
+	if rawDates != nil {
+		result.WorkoutDates = rawDates
+	}
+
+	type countRow struct {
+		MachineID    string `gorm:"column:user_machine_id"`
+		SessionCount int    `gorm:"column:session_count"`
+	}
+	var countRows []countRow
+	if err := r.db.Raw(`
+		SELECT tb_history_entries.user_machine_id, COUNT(*)::int AS session_count
+		FROM tb_history_entries
+		JOIN tb_user_machines ON tb_user_machines.id = tb_history_entries.user_machine_id
+		WHERE tb_user_machines.user_id = ?
+		GROUP BY tb_history_entries.user_machine_id
+	`, userID).Scan(&countRows).Error; err != nil {
+		return result, err
+	}
+
+	if len(countRows) == 0 {
+		return result, nil
+	}
+
+	machineSummaries := make(map[string]*MachineHistorySummaryData, len(countRows))
+	for _, row := range countRows {
+		machineSummaries[row.MachineID] = &MachineHistorySummaryData{
+			MachineID:    row.MachineID,
+			SessionCount: row.SessionCount,
+			RecentIDs:    []string{},
+		}
+	}
+
+	type rankedRow struct {
+		MachineID string `gorm:"column:user_machine_id"`
+		EntryID   string `gorm:"column:id"`
+		RnAsc     int    `gorm:"column:rn_asc"`
+		RnDesc    int    `gorm:"column:rn_desc"`
+	}
+	var rankedRows []rankedRow
+	if err := r.db.Raw(`
+		WITH ranked AS (
+			SELECT
+				tb_history_entries.user_machine_id,
+				tb_history_entries.id,
+				ROW_NUMBER() OVER (
+					PARTITION BY tb_history_entries.user_machine_id
+					ORDER BY tb_history_entries.performed_at ASC, tb_history_entries.id ASC
+				) AS rn_asc,
+				ROW_NUMBER() OVER (
+					PARTITION BY tb_history_entries.user_machine_id
+					ORDER BY tb_history_entries.performed_at DESC, tb_history_entries.id DESC
+				) AS rn_desc
+			FROM tb_history_entries
+			JOIN tb_user_machines ON tb_user_machines.id = tb_history_entries.user_machine_id
+			WHERE tb_user_machines.user_id = ?
+		)
+		SELECT user_machine_id, id, rn_asc, rn_desc
+		FROM ranked
+		WHERE rn_asc = 1 OR rn_desc <= 4
+		ORDER BY user_machine_id ASC, rn_desc DESC
+	`, userID).Scan(&rankedRows).Error; err != nil {
+		return result, err
+	}
+
+	candidateIDSet := make(map[string]struct{}, len(rankedRows)+len(countRows))
+	for _, row := range rankedRows {
+		summary, ok := machineSummaries[row.MachineID]
+		if !ok {
+			continue
+		}
+		if row.RnAsc == 1 {
+			summary.FirstID = row.EntryID
+			candidateIDSet[row.EntryID] = struct{}{}
+		}
+		if row.RnDesc <= 4 {
+			summary.RecentIDs = append(summary.RecentIDs, row.EntryID)
+			candidateIDSet[row.EntryID] = struct{}{}
+		}
+	}
+
+	type recordRow struct {
+		MachineID string `gorm:"column:user_machine_id"`
+		EntryID   string `gorm:"column:id"`
+	}
+	var recordRows []recordRow
+	if err := r.db.Raw(`
+		WITH scored AS (
+			SELECT
+				he.user_machine_id,
+				he.id,
+				he.performed_at,
+				CASE
+					WHEN COALESCE(NULLIF(cm.tracking_type, ''), NULLIF(um.tracking_type, ''), 'sets') = 'duration'
+						THEN COALESCE(SUM(hs.duration_seconds), 0)::double precision
+					WHEN NOT (CASE WHEN cm.id IS NOT NULL THEN cm.requires_weight ELSE um.requires_weight END)
+						THEN COALESCE(SUM(hs.reps), 0)::double precision
+					ELSE COALESCE(SUM(CASE WHEN hs.reps > 0 THEN hs.weight * hs.reps ELSE hs.weight END), 0)::double precision
+				END AS metric_score,
+				COALESCE(MAX(hs.weight), 0)::double precision AS max_weight
+			FROM tb_history_entries he
+			JOIN tb_user_machines um ON um.id = he.user_machine_id
+			LEFT JOIN tb_machines cm ON cm.id = um.machine_id
+			LEFT JOIN tb_history_sets hs ON hs.history_entry_id = he.id
+			WHERE um.user_id = ?
+			GROUP BY he.user_machine_id, he.id, he.performed_at, cm.id, cm.tracking_type, cm.requires_weight, um.tracking_type, um.requires_weight
+		),
+		ranked_records AS (
+			SELECT
+				user_machine_id,
+				id,
+				ROW_NUMBER() OVER (
+					PARTITION BY user_machine_id
+					ORDER BY metric_score DESC, max_weight DESC, performed_at DESC, id DESC
+				) AS rn
+			FROM scored
+		)
+		SELECT user_machine_id, id
+		FROM ranked_records
+		WHERE rn = 1
+	`, userID).Scan(&recordRows).Error; err != nil {
+		return result, err
+	}
+
+	for _, row := range recordRows {
+		if summary, ok := machineSummaries[row.MachineID]; ok {
+			summary.RecordID = row.EntryID
+			candidateIDSet[row.EntryID] = struct{}{}
+		}
+	}
+
+	candidateIDs := make([]string, 0, len(candidateIDSet))
+	for id := range candidateIDSet {
+		candidateIDs = append(candidateIDs, id)
+	}
+
+	if len(candidateIDs) > 0 {
+		var entries []models.HistoryEntry
+		if err := r.db.
+			Where("id IN ?", candidateIDs).
+			Preload("Sets", func(db *gorm.DB) *gorm.DB {
+				return db.Order("position asc")
+			}).
+			Find(&entries).Error; err != nil {
+			return result, err
+		}
+
+		for _, entry := range entries {
+			result.EntriesByID[entry.ID] = entry
+		}
+	}
+
+	for _, row := range countRows {
+		if summary, ok := machineSummaries[row.MachineID]; ok {
+			result.Machines = append(result.Machines, *summary)
+		}
+	}
+
+	return result, nil
+}
+
+func (r *historyRepository) FindPageByUserMachineIDAndUserID(userMachineID string, userID uint, since *time.Time, page int, limit int) ([]models.HistoryEntry, int64, error) {
 	query := r.db.
 		Model(&models.HistoryEntry{}).
 		Joins("JOIN tb_user_machines ON tb_user_machines.id = tb_history_entries.user_machine_id").
 		Where("tb_history_entries.user_machine_id = ?", userMachineID).
 		Where("tb_user_machines.user_id = ?", userID)
+
+	if since != nil {
+		query = query.Where("tb_history_entries.performed_at >= ?", *since)
+	}
 
 	var total int64
 	if err := query.Count(&total).Error; err != nil {

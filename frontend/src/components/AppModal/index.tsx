@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect, useRef } from 'react'
 import {
     Animated,
@@ -20,13 +19,17 @@ export function AppModal(props: AppModalProps) {
         compact = false,
     } = props
 
-    const scale = useRef(new Animated.Value(0.9)).current
+    const scale = useRef(new Animated.Value(0.94)).current
     const fade = useRef(new Animated.Value(0)).current
     const { t } = useTheme()
     const { height: viewportHeight } = useWindowDimensions()
+    const maxModalHeight = Math.max(viewportHeight - overlayPadding * 2, 240)
+    const defaultMaxHeight = compact
+        ? maxModalHeight
+        : Math.min(Math.round(viewportHeight * 0.86), maxModalHeight)
     const modalMinHeight = Math.min(
-        viewportHeight * 0.5,
-        viewportHeight - overlayPadding * 2,
+        Math.round(viewportHeight * 0.45),
+        defaultMaxHeight,
     )
 
     useEffect(() => {
@@ -34,18 +37,18 @@ export function AppModal(props: AppModalProps) {
             Animated.parallel([
                 Animated.spring(scale, {
                     toValue: 1,
-                    tension: 65,
-                    friction: 8,
+                    tension: 70,
+                    friction: 9,
                     useNativeDriver: true,
                 }),
                 Animated.timing(fade, {
                     toValue: 1,
-                    duration: 200,
+                    duration: 180,
                     useNativeDriver: true,
                 }),
             ]).start()
         } else {
-            scale.setValue(0.9)
+            scale.setValue(0.94)
             fade.setValue(0)
         }
     }, [fade, scale, visible])
@@ -69,48 +72,45 @@ export function AppModal(props: AppModalProps) {
                 }}
             >
                 <Animated.View
-                    style={{ transform: [{ scale }], width: '100%' }}
+                    style={{
+                        transform: [{ scale }],
+                        width: '100%',
+                        maxWidth: 440,
+                        maxHeight: maxModalHeight,
+                    }}
                 >
                     <View
-                        style={{
-                            borderRadius: 20,
-                            ...Platform.select({
-                                ios: {
-                                    shadowColor: t.shadow,
-                                    shadowOffset: { width: 0, height: 8 },
-                                    shadowOpacity: 0.12,
-                                    shadowRadius: 24,
-                                },
-                                android: { elevation: 12 },
-                            }),
-                        }}
+                        style={[
+                            {
+                                width: '100%',
+                                ...(compact
+                                    ? {
+                                          maxHeight: maxModalHeight,
+                                      }
+                                    : {
+                                          minHeight: modalMinHeight,
+                                          maxHeight: defaultMaxHeight,
+                                      }),
+                                backgroundColor: t.card,
+                                borderRadius: 16,
+                                padding: 20,
+                                borderWidth: 1,
+                                borderColor: t.border,
+                                overflow: 'hidden',
+                                ...Platform.select({
+                                    ios: {
+                                        shadowColor: t.shadow,
+                                        shadowOffset: { width: 0, height: 10 },
+                                        shadowOpacity: 0.16,
+                                        shadowRadius: 24,
+                                    },
+                                    android: { elevation: 12 },
+                                }),
+                            },
+                            contentStyle,
+                        ]}
                     >
-                        <LinearGradient
-                            colors={t.gradientModal}
-                            style={[
-                                {
-                                    width: '100%',
-                                    ...(compact
-                                        ? {
-                                              maxHeight:
-                                                  viewportHeight -
-                                                  overlayPadding * 2,
-                                          }
-                                        : {
-                                              minHeight: modalMinHeight,
-                                              maxHeight: '80%',
-                                          }),
-                                    borderRadius: 20,
-                                    padding: 26,
-                                    borderWidth: 0.5,
-                                    borderColor: t.border,
-                                    overflow: 'hidden',
-                                },
-                                contentStyle,
-                            ]}
-                        >
-                            {children}
-                        </LinearGradient>
+                        {children}
                     </View>
                 </Animated.View>
             </Animated.View>
