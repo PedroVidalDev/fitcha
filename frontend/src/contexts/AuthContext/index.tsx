@@ -6,6 +6,7 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useRef,
     useState,
 } from 'react'
 import {
@@ -309,17 +310,22 @@ export const useAuth = () => useContext(AuthContext)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [session, setSession] = useState<StoredAuthSession | null>(null)
+    const sessionRef = useRef<StoredAuthSession | null>(null)
+    sessionRef.current = session
     const [isLoading, setIsLoading] = useState(true)
     const [isSessionExpiredNoticeVisible, setIsSessionExpiredNoticeVisible] =
         useState(false)
 
     const persistSession = useCallback(
-        async (nextSession: StoredAuthSession) => {
-            resetWorkoutSyncState()
+        async (nextSession: StoredAuthSession, resetSync = true) => {
+            if (resetSync) {
+                resetWorkoutSyncState()
+            }
             setAxiosAuthToken(nextSession.token)
             await AsyncStorage.setItem(AUTH_KEY, JSON.stringify(nextSession))
             await AsyncStorage.removeItem(LEGACY_AUTH_KEY)
             setIsSessionExpiredNoticeVisible(false)
+            sessionRef.current = nextSession
             setSession(nextSession)
         },
         [],
@@ -334,6 +340,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         resetWorkoutSyncState()
         setAxiosAuthToken(null)
         await AsyncStorage.multiRemove([AUTH_KEY, LEGACY_AUTH_KEY])
+        sessionRef.current = null
         setSession(null)
     }, [])
 
@@ -462,44 +469,67 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const setCredits = useCallback(
         async (credits: number) => {
-            if (!session || session.user.credits === credits) return
+            const currentSession = sessionRef.current
+            if (!currentSession || currentSession.user.credits === credits) {
+                return
+            }
 
-            const nextSession = buildSession(session.token, {
-                ...session.user,
+            const nextSession = buildSession(currentSession.token, {
+                ...currentSession.user,
                 credits,
             })
 
-            await persistSession(nextSession)
+            await persistSession(nextSession, false)
         },
-        [persistSession, session],
+        [persistSession],
     )
 
     const setAvatar = useCallback(
         async (avatar: string) => {
-            if (!session || (session.user.avatar ?? '') === avatar) return
+            const currentSession = sessionRef.current
+            if (
+                !currentSession ||
+                (currentSession.user.avatar ?? '') === avatar
+            ) {
+                return
+            }
 
-            const nextSession = buildSession(session.token, {
-                ...session.user,
+            const nextSession = buildSession(currentSession.token, {
+                ...currentSession.user,
                 avatar,
             })
 
-            await persistSession(nextSession)
+            await persistSession(nextSession, false)
         },
-        [persistSession, session],
+        [persistSession],
     )
 
     const refreshUser = useCallback(async () => {
-        if (!session) return
+        const currentSession = sessionRef.current
+        if (!currentSession) return
 
         try {
             const apiUser = await getMe()
             const normalized = normalizeUser(apiUser)
-            const nextSession = buildSession(session.token, normalized)
-            await persistSession(nextSession)
+            const currentUser = currentSession.user
+
+            if (
+                currentUser.id === normalized.id &&
+                currentUser.name === normalized.name &&
+                currentUser.email === normalized.email &&
+                (currentUser.avatar ?? '') === (normalized.avatar ?? '') &&
+                currentUser.credits === normalized.credits &&
+                currentUser.verified === normalized.verified
+            ) {
+                return
+            }
+
+            const nextSession = buildSession(currentSession.token, normalized)
+            await persistSession(nextSession, false)
         } catch {
             // Keep cached session if offline
         }
-    }, [persistSession, session])
+    }, [persistSession])
 
     const logout = useCallback(async () => {
         await clearSession()
