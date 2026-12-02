@@ -3,6 +3,18 @@ name: Build APK & Release
 on:
   push:
     branches: [main]
+    paths:
+      - 'frontend/**'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Release mode (ota = EAS Update only, apk = full Android APK build & GitHub Release)'
+        required: true
+        default: 'ota'
+        type: choice
+        options:
+          - ota
+          - apk
 
 permissions:
   contents: write
@@ -13,7 +25,7 @@ defaults:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Release Android App
     runs-on: ubuntu-latest
 
     steps:
@@ -38,10 +50,23 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Detect OTA-safe frontend changes
-        id: ota_changes
+      - name: Detect release mode
+        id: release_mode
         run: |
           set -euo pipefail
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.mode }}" = "apk" ]; then
+              echo "should_publish_ota=false" >> "$GITHUB_OUTPUT"
+              echo "should_build_apk=true" >> "$GITHUB_OUTPUT"
+              echo "Manual workflow_dispatch: full APK build."
+            else
+              echo "should_publish_ota=true" >> "$GITHUB_OUTPUT"
+              echo "should_build_apk=false" >> "$GITHUB_OUTPUT"
+              echo "Manual workflow_dispatch: OTA update only."
+            fi
+            exit 0
+          fi
 
           BASE_SHA="${{ github.event.before }}"
 
@@ -49,26 +74,19 @@ jobs:
             BASE_SHA=$(git -C "$GITHUB_WORKSPACE" rev-list --max-count=1 HEAD^ 2>/dev/null || true)
           fi
 
-          if [ -z "$BASE_SHA" ]; then
-            echo "should_publish=false" >> "$GITHUB_OUTPUT"
-            echo "reason=no_base_sha" >> "$GITHUB_OUTPUT"
-            echo "No base SHA available. Skipping OTA publish."
-            exit 0
-          fi
-
-          if ! git -C "$GITHUB_WORKSPACE" cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            echo "Base SHA $BASE_SHA is not available in the local checkout."
-            echo "should_publish=false" >> "$GITHUB_OUTPUT"
-            echo "reason=missing_base_commit" >> "$GITHUB_OUTPUT"
+          if [ -z "$BASE_SHA" ] || ! git -C "$GITHUB_WORKSPACE" cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "should_publish_ota=false" >> "$GITHUB_OUTPUT"
+            echo "should_build_apk=true" >> "$GITHUB_OUTPUT"
+            echo "No valid base SHA available. Falling back to full APK build."
             exit 0
           fi
 
           mapfile -t CHANGED_FILES < <(git -C "$GITHUB_WORKSPACE" diff --name-only "$BASE_SHA" "$GITHUB_SHA")
 
           if [ "${#CHANGED_FILES[@]}" -eq 0 ]; then
-            echo "should_publish=false" >> "$GITHUB_OUTPUT"
-            echo "reason=no_changes" >> "$GITHUB_OUTPUT"
-            echo "No changed files detected. Skipping OTA publish."
+            echo "should_publish_ota=false" >> "$GITHUB_OUTPUT"
+            echo "should_build_apk=false" >> "$GITHUB_OUTPUT"
+            echo "No changed files detected."
             exit 0
           fi
 
@@ -85,30 +103,31 @@ jobs:
                 ;;
               frontend/*)
                 has_unsafe_frontend_change=true
-                echo "Unsafe for OTA publish: $file"
+                echo "Requires native APK build: $file"
                 ;;
             esac
           done
 
-          if [ "$has_safe_frontend_change" = true ] && [ "$has_unsafe_frontend_change" = false ]; then
-            echo "should_publish=true" >> "$GITHUB_OUTPUT"
-            echo "reason=ota_safe_changes_only" >> "$GITHUB_OUTPUT"
-            echo "OTA-safe frontend changes detected."
+          if [ "$has_unsafe_frontend_change" = true ]; then
+            echo "should_publish_ota=false" >> "$GITHUB_OUTPUT"
+            echo "should_build_apk=true" >> "$GITHUB_OUTPUT"
+            echo "Frontend native/config files changed: running full APK build."
             exit 0
           fi
 
-          echo "should_publish=false" >> "$GITHUB_OUTPUT"
-
-          if [ "$has_safe_frontend_change" = false ]; then
-            echo "reason=no_frontend_runtime_changes" >> "$GITHUB_OUTPUT"
-            echo "No OTA-safe frontend changes detected."
-          else
-            echo "reason=contains_unsafe_frontend_changes" >> "$GITHUB_OUTPUT"
-            echo "Frontend changes include files that require a new build or version review."
+          if [ "$has_safe_frontend_change" = true ]; then
+            echo "should_publish_ota=true" >> "$GITHUB_OUTPUT"
+            echo "should_build_apk=false" >> "$GITHUB_OUTPUT"
+            echo "OTA-safe frontend changes only: publishing EAS Update and skipping APK build."
+            exit 0
           fi
 
+          echo "should_publish_ota=false" >> "$GITHUB_OUTPUT"
+          echo "should_build_apk=false" >> "$GITHUB_OUTPUT"
+          echo "No frontend runtime changes detected."
+
       - name: Publish preview OTA update
-        if: steps.ota_changes.outputs.should_publish == 'true'
+        if: steps.release_mode.outputs.should_publish_ota == 'true'
         run: |
           UPDATE_MESSAGE=$(git log -1 --pretty=%s | tr '\n' ' ' | cut -c1-120)
           UPDATE_MESSAGE=${UPDATE_MESSAGE:-main@${GITHUB_SHA::7}}
@@ -124,15 +143,20 @@ jobs:
 
       - name: Resolve app version
         id: app_version
+        if: steps.release_mode.outputs.should_build_apk == 'true'
         run: |
           APP_VERSION=$(node -p "require('./app.json').expo.version")
           echo "version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "Resolved app version: $APP_VERSION"
 
       - name: Build APK
+        if: steps.release_mode.outputs.should_build_apk == 'true'
+        env:
+          EAS_SKIP_AUTO_FINGERPRINT: '1'
         run: eas build --platform android --profile preview --non-interactive --wait --json > build.json
 
       - name: Download APK artifact
+        if: steps.release_mode.outputs.should_build_apk == 'true'
         run: |
           BUILD_URL=$(node -e "const fs=require('fs'); const raw=JSON.parse(fs.readFileSync('build.json','utf8')); const build=Array.isArray(raw)?raw[0]:raw; if(!build?.artifacts?.buildUrl){process.exit(1)}; process.stdout.write(build.artifacts.buildUrl)")
           echo "Downloading APK from: $BUILD_URL"
@@ -140,6 +164,7 @@ jobs:
 
       - name: Generate version tag
         id: version
+        if: steps.release_mode.outputs.should_build_apk == 'true'
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
           TAG="v${{ steps.app_version.outputs.version }}-$SHORT_SHA"
@@ -147,6 +172,7 @@ jobs:
           echo "Generated tag: $TAG"
 
       - name: Create GitHub Release
+        if: steps.release_mode.outputs.should_build_apk == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
@@ -163,6 +189,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Sync release metadata to API
+        if: steps.release_mode.outputs.should_build_apk == 'true'
         env:
           APP_RELEASE_SYNC_URL: ${{ secrets.APP_RELEASE_SYNC_URL }}
           APP_UPDATE_TOKEN: ${{ secrets.APP_UPDATE_TOKEN }}
