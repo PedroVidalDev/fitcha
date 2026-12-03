@@ -33,13 +33,18 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB) {
 		passwordResetTokenRepo,
 		emailJobs,
 	)
-	authController := controllers.NewAuthController(authService)
+	userAvatarStorage, err := services.NewUserAvatarStorage(os.Getenv("USER_AVATAR_DIR"))
+	if err != nil {
+		panic(err)
+	}
+	authController := controllers.NewAuthController(authService, userAvatarStorage)
 
 	paymentRepo := repositories.NewPaymentRepository(db)
 	machineRepo := repositories.NewMachineRepository(db)
 	userMachineRepo := repositories.NewUserMachineRepository(db)
 	workoutRepo := repositories.NewWorkoutRepository(db)
 	historyRepo := repositories.NewHistoryRepository(db)
+	friendRepo := repositories.NewFriendRepository(db)
 
 	aiWorkoutService := services.NewAIWorkoutService(db, authRepo, machineRepo)
 	aiWorkoutController := controllers.NewAIWorkoutController(aiWorkoutService)
@@ -58,6 +63,8 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB) {
 	workoutController := controllers.NewWorkoutController(workoutService)
 	historyService := services.NewHistoryService(db, historyRepo)
 	historyController := controllers.NewHistoryController(historyService)
+	friendService := services.NewFriendService(friendRepo, authRepo, userMachineRepo, historyRepo, workoutRepo)
+	friendController := controllers.NewFriendController(friendService)
 
 	RegisterAuthRoutes(r, authController)
 	RegisterAppReleaseRoutes(r, appReleaseController)
@@ -66,12 +73,20 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB) {
 	RegisterMachineRoutes(r, machineController)
 	RegisterWorkoutRoutes(r, workoutController)
 	RegisterHistoryRoutes(r, historyController)
+	RegisterFriendRoutes(r, friendController)
 	uploads := r.Group("/uploads/machines")
 	uploads.Use(func(ctx *gin.Context) {
 		ctx.Header("Cache-Control", "public, max-age=31536000, immutable")
 		ctx.Next()
 	})
 	uploads.Static("/", machinePhotoStorage.RootDir())
+
+	avatarUploads := r.Group("/uploads/avatars")
+	avatarUploads.Use(func(ctx *gin.Context) {
+		ctx.Header("Cache-Control", "public, max-age=31536000, immutable")
+		ctx.Next()
+	})
+	avatarUploads.Static("/", userAvatarStorage.RootDir())
 
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{

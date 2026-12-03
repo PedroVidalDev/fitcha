@@ -2,8 +2,13 @@ import { formatDateLabel } from '@/src/utils/formatDateLabel'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../../contexts/I18nContext'
 import { CatalogMachine } from '../../../dtos/CatalogMachine'
+import { MachineLeaderboardEntry } from '../../../dtos/Friend'
 import { HistoryEntry } from '../../../dtos/HistoryEntry'
 import { Machine } from '../../../dtos/Machine'
+import {
+    getBatchMachineLeaderboards,
+    getMachineLeaderboard,
+} from '../../../services/friends'
 import {
     getMachineHistoryRecord,
     HistoryApiEntry,
@@ -64,6 +69,9 @@ export function useMachineDetail(
         HistoryApiEntry[]
     >([])
     const [recordEntry, setRecordEntry] = useState<HistoryApiEntry | null>(null)
+    const [leaderboardEntries, setLeaderboardEntries] = useState<
+        MachineLeaderboardEntry[]
+    >([])
     const [historyPage, setHistoryPage] = useState(1)
     const [historyTotalPages, setHistoryTotalPages] = useState(0)
     const [isHistoryLoading, setIsHistoryLoading] = useState(!catalogMachine)
@@ -112,6 +120,34 @@ export function useMachineDetail(
             setRecordEntry(null)
         }
     }, [])
+
+    const loadLeaderboard = useCallback(
+        async (targetMachineId: string, fallbackCatalogId?: string) => {
+            try {
+                if (targetMachineId) {
+                    const response =
+                        await getMachineLeaderboard(targetMachineId)
+                    setLeaderboardEntries(response.entries)
+                    return
+                }
+
+                if (fallbackCatalogId) {
+                    const response = await getBatchMachineLeaderboards([
+                        fallbackCatalogId,
+                    ])
+                    setLeaderboardEntries(
+                        response.byCatalogMachine[fallbackCatalogId] ?? [],
+                    )
+                    return
+                }
+
+                setLeaderboardEntries([])
+            } catch {
+                setLeaderboardEntries([])
+            }
+        },
+        [],
+    )
 
     const loadHistoryPageForMachine = useCallback(
         async (
@@ -214,6 +250,7 @@ export function useMachineDetail(
         setChartRawHistory([])
         setAllTimeRecentHistory([])
         setRecordEntry(null)
+        setLeaderboardEntries([])
         setHistoryPage(1)
         setHistoryTotalPages(0)
         setHistoryError('')
@@ -242,7 +279,12 @@ export function useMachineDetail(
                     }
                 }
 
-                if (!active || !linkedMachine) return
+                if (!active || !linkedMachine) {
+                    if (active) {
+                        void loadLeaderboard('', catalogMachine.id)
+                    }
+                    return
+                }
 
                 setResolvedMachineId(linkedMachine.id)
                 setMachine(linkedMachine)
@@ -253,6 +295,7 @@ export function useMachineDetail(
                         loadHistoryPageForMachine(linkedMachine.id, 1, 'all'),
                         loadChartHistoryForMachine(linkedMachine.id, 'all'),
                         loadRecord(linkedMachine.id),
+                        loadLeaderboard(linkedMachine.id),
                     ])
                     if (active) setMachine(loadedMachine)
                 } catch {
@@ -280,6 +323,7 @@ export function useMachineDetail(
                     loadHistoryPageForMachine(machineId, 1, 'all'),
                     loadChartHistoryForMachine(machineId, 'all'),
                     loadRecord(machineId),
+                    loadLeaderboard(machineId),
                 ])
                 if (active) setMachine(loadedMachine)
             } catch {
@@ -296,6 +340,7 @@ export function useMachineDetail(
         catalogMachine,
         loadChartHistoryForMachine,
         loadHistoryPageForMachine,
+        loadLeaderboard,
         loadRecord,
         machineId,
     ])
@@ -334,12 +379,14 @@ export function useMachineDetail(
                 ),
                 loadChartHistoryForMachine(resolvedMachineId, period),
                 loadRecord(resolvedMachineId),
+                loadLeaderboard(resolvedMachineId),
             ])
         },
         [
             historyPage,
             loadChartHistoryForMachine,
             loadHistoryPageForMachine,
+            loadLeaderboard,
             loadRecord,
             period,
             rawHistory.length,
@@ -375,6 +422,7 @@ export function useMachineDetail(
         history,
         chartHistory,
         recordHistory,
+        leaderboardEntries,
         historyPage,
         historyTotalPages,
         isHistoryLoading,

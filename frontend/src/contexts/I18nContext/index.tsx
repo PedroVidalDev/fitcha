@@ -5,6 +5,7 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useMemo,
     useState,
 } from 'react'
 import {
@@ -59,16 +60,25 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         void AsyncStorage.setItem(LOCALE_STORAGE_KEY, nextLocale)
     }, [])
 
+    const t = useCallback(
+        (key: TranslationKey, params?: TranslationParams) =>
+            translate(locale, key, params),
+        [locale],
+    )
+
+    const contextValue = useMemo(
+        () => ({
+            locale,
+            setLocale,
+            t,
+        }),
+        [locale, setLocale, t],
+    )
+
     if (!ready) return null
 
     return (
-        <I18nContext.Provider
-            value={{
-                locale,
-                setLocale,
-                t: (key, params) => translate(locale, key, params),
-            }}
-        >
+        <I18nContext.Provider value={contextValue}>
             {children}
         </I18nContext.Provider>
     )

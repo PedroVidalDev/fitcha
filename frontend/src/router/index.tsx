@@ -26,6 +26,8 @@ import {
 
 import DayScreen from '../screens/Day'
 import CustomMachinesScreen from '../screens/CustomMachines'
+import FriendProfileScreen from '../screens/FriendProfile'
+import FriendsScreen from '../screens/Friends'
 import HomeScreen from '../screens/Home'
 import LoginScreen from '../screens/Login'
 import ProfileScreen from '../screens/Profile'
@@ -392,6 +394,22 @@ export function AppNavigator() {
                                 component={ProfileSecurityScreen}
                                 options={{
                                     title: translate('profile.form.title'),
+                                }}
+                            />
+
+                            <Stack.Screen
+                                name='Friends'
+                                component={FriendsScreen}
+                                options={{
+                                    title: translate('friends.title'),
+                                }}
+                            />
+
+                            <Stack.Screen
+                                name='FriendProfile'
+                                component={FriendProfileScreen}
+                                options={{
+                                    title: translate('friendProfile.title'),
                                 }}
                             />
                         </>

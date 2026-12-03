@@ -1,6 +1,7 @@
 import { ConfirmModal } from '@/src/components/ConfirmModal'
 import { ExerciseImageGalleryModal } from '@/src/components/ExerciseImageGalleryModal'
 import { resolveMachineImages } from '@/src/components/ExerciseImageGalleryModal/helpers'
+import { MachineFriendsLeaderboard } from '@/src/components/MachineFriendsLeaderboard'
 import { getCategoryByKey } from '@/src/constants/categories'
 import { HistoryEntry } from '@/src/dtos/HistoryEntry'
 import { RootStackParamList } from '@/src/router/types'
@@ -54,6 +55,7 @@ export default function MachineDetailScreen() {
         history,
         chartHistory,
         recordHistory,
+        leaderboardEntries,
         historyPage,
         historyTotalPages,
         isHistoryLoading,
@@ -455,6 +457,16 @@ export default function MachineDetailScreen() {
                                 machine={machine}
                                 history={recordHistory}
                                 width={chartWidth}
+                            />
+
+                            <MachineFriendsLeaderboard
+                                entries={leaderboardEntries}
+                                variant='card'
+                                onPressFriend={(friendId) =>
+                                    navigation.navigate('FriendProfile', {
+                                        friendId,
+                                    })
+                                }
                             />
                         </>
                     ) : null}

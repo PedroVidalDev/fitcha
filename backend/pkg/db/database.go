@@ -51,6 +51,7 @@ func InitDB() (*gorm.DB, error) {
 	err = db.AutoMigrate(
 		&models.AppRelease{},
 		&models.User{},
+		&models.UserFriend{},
 		&models.EmailVerificationToken{},
 		&models.PasswordResetToken{},
 		&models.Payment{},

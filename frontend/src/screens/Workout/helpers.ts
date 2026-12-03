@@ -64,14 +64,15 @@ export function getWorkoutDraft(draft?: WorkoutDraft): WorkoutDraft {
     }
 }
 
-export function getDurationElapsedSeconds(draft?: WorkoutDraft): number {
+export function getDurationElapsedSeconds(
+    draft?: WorkoutDraft,
+    nowMs = Date.now(),
+): number {
     const normalizedDraft = getWorkoutDraft(draft)
     const runningElapsed = normalizedDraft.duration.startedAt
         ? Math.max(
               0,
-              Math.floor(
-                  (Date.now() - normalizedDraft.duration.startedAt) / 1000,
-              ),
+              Math.floor((nowMs - normalizedDraft.duration.startedAt) / 1000),
           )
         : 0
 

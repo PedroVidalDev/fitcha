@@ -20,14 +20,17 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useI18n } from '../../contexts/I18nContext'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useCreditCheckout } from '../../hooks/useCreditCheckout'
+import { getFriendsCount } from '../../services/friends'
 import {
     DEFAULT_REST_INTERVAL_SECONDS,
     formatRestIntervalLabel,
     getRestIntervalSeconds,
 } from '../../services/restTimerSettings'
+import { AvatarActionsModal } from './components/AvatarActionsModal'
 import { ProfileCreditsModal } from './components/ProfileCreditsModal'
 import { ProfileHeaderCard } from './components/ProfileHeaderCard'
 import { formatDate } from './helpers'
+import { useProfileAvatar } from './hooks/useProfileAvatar'
 import { type ProfileScreenProps } from './types'
 
 type Navigation = CompositeNavigationProp<
@@ -39,9 +42,18 @@ export default function ProfileScreen(props: ProfileScreenProps) {
     void props
 
     const { t: theme } = useTheme()
-    const { user, logout } = useAuth()
+    const { user, logout, refreshUser } = useAuth()
     const { locale, t } = useI18n()
     const navigation = useNavigation<Navigation>()
+    const {
+        isAvatarModalVisible,
+        isUpdatingAvatar,
+        openAvatarModal,
+        closeAvatarModal,
+        takeAvatarPhoto,
+        pickAvatarFromGallery,
+        removeAvatarPhoto,
+    } = useProfileAvatar()
 
     const {
         payment,
@@ -69,18 +81,31 @@ export default function ProfileScreen(props: ProfileScreenProps) {
     const [restIntervalSeconds, setRestIntervalSeconds] = useState(
         DEFAULT_REST_INTERVAL_SECONDS,
     )
+    const [friendsCount, setFriendsCount] = useState<number | null>(null)
 
     useFocusEffect(
         useCallback(() => {
             void reloadSummary()
+            void refreshUser()
             void getRestIntervalSeconds().then(setRestIntervalSeconds)
-        }, [reloadSummary]),
+            void getFriendsCount()
+                .then(setFriendsCount)
+                .catch(() => {})
+        }, [refreshUser, reloadSummary]),
     )
 
     if (!user) return null
 
     const paymentExpiresAt = formatDate(payment?.paymentExpiresAt, locale)
     const hasPendingPayment = payment?.status === 'pending'
+
+    const friendsSubtitle =
+        friendsCount && friendsCount > 0
+            ? t('profile.friends.subtitleCount', {
+                  count: friendsCount,
+                  pluralSuffix: friendsCount !== 1 ? 's' : '',
+              })
+            : t('profile.friends.subtitleEmpty')
 
     const preferencesSubtitle = t('profile.preferences.subtitle', {
         rest: formatRestIntervalLabel(restIntervalSeconds),
@@ -102,7 +127,13 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                 }}
                 showsVerticalScrollIndicator={false}
             >
-                <ProfileHeaderCard name={user.name} email={user.email} />
+                <ProfileHeaderCard
+                    name={user.name}
+                    email={user.email}
+                    avatar={user.avatar}
+                    isUpdatingAvatar={isUpdatingAvatar}
+                    onPressAvatar={openAvatarModal}
+                />
 
                 <View
                     style={{
@@ -288,6 +319,63 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                 >
                     <TouchableOpacity
                         activeOpacity={0.75}
+                        onPress={() => navigation.navigate('Friends')}
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            paddingHorizontal: 16,
+                            paddingVertical: 15,
+                            gap: 14,
+                            borderBottomWidth: 1,
+                            borderBottomColor: theme.border,
+                        }}
+                    >
+                        <View
+                            style={{
+                                width: 38,
+                                height: 38,
+                                borderRadius: 10,
+                                backgroundColor: theme.accentSoft,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <Ionicons
+                                name='people-outline'
+                                size={20}
+                                color={theme.accent}
+                            />
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text
+                                style={{
+                                    color: theme.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '700',
+                                }}
+                            >
+                                {t('profile.friends.title')}
+                            </Text>
+                            <Text
+                                numberOfLines={1}
+                                style={{
+                                    color: theme.textMuted,
+                                    fontSize: 12,
+                                    marginTop: 2,
+                                }}
+                            >
+                                {friendsSubtitle}
+                            </Text>
+                        </View>
+                        <Ionicons
+                            name='chevron-forward'
+                            size={18}
+                            color={theme.textDim}
+                        />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        activeOpacity={0.75}
                         onPress={() =>
                             navigation.navigate('ProfilePreferences')
                         }
@@ -450,6 +538,16 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                 onBack={goBackStep}
                 onGenerateCheckout={() => void generateCheckout()}
                 onRefreshStatus={() => void refreshStatus()}
+            />
+
+            <AvatarActionsModal
+                visible={isAvatarModalVisible}
+                hasAvatar={Boolean(user.avatar?.trim())}
+                isBusy={isUpdatingAvatar}
+                onClose={closeAvatarModal}
+                onTakePhoto={() => void takeAvatarPhoto()}
+                onPickFromGallery={() => void pickAvatarFromGallery()}
+                onRemovePhoto={() => void removeAvatarPhoto()}
             />
         </View>
     )

@@ -4,6 +4,7 @@ export type ApiUser = {
     UpdatedAt?: string
     credits?: number
     verified?: boolean
+    avatar?: string
     name: string
     email: string
 }
@@ -14,6 +15,7 @@ export type User = {
     updatedAt?: string
     credits: number
     verified: boolean
+    avatar?: string
     name: string
     email: string
 }
@@ -67,4 +69,6 @@ export type AuthContextValue = {
     logout: () => Promise<void>
     changePassword: (input: ChangePasswordInput) => Promise<void>
     setCredits: (credits: number) => Promise<void>
+    setAvatar: (avatar: string) => Promise<void>
+    refreshUser: () => Promise<void>
 }

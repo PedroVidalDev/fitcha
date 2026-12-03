@@ -3,8 +3,10 @@ package auth
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -13,6 +15,7 @@ import (
 const (
 	PurposeAuthAccess        = "auth_access"
 	PurposeEmailVerification = "email_verification"
+	PurposeFriendQR          = "friend_qr"
 )
 
 type tokenClaims struct {
@@ -27,6 +30,14 @@ func GenerateToken(userId uint) (string, error) {
 func GenerateEmailVerificationToken(userID uint) (string, error) {
 	expiresAt := time.Now().Add(72 * time.Hour)
 	return signToken(newTokenClaims(userID, PurposeEmailVerification, &expiresAt))
+}
+
+func GenerateFriendQRToken(userID uint) (string, error) {
+	if userID == 0 {
+		return "", errors.New("usuario invalido")
+	}
+
+	return signToken(newTokenClaims(userID, PurposeFriendQR, nil))
 }
 
 func ValidateToken(tokenString string) (*tokenClaims, error) {
@@ -68,6 +79,41 @@ func ValidateEmailVerificationToken(tokenString string) (uint, error) {
 
 	if claims.Purpose != PurposeEmailVerification {
 		return 0, errors.New("token invalido")
+	}
+
+	return extractSubjectUserID(claims.Subject)
+}
+
+func ExtractFriendQRToken(raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return ""
+	}
+
+	if strings.Contains(trimmed, "://") {
+		if parsed, err := url.Parse(trimmed); err == nil {
+			if code := strings.TrimSpace(parsed.Query().Get("code")); code != "" {
+				return code
+			}
+		}
+	}
+
+	return trimmed
+}
+
+func ValidateFriendQRToken(raw string) (uint, error) {
+	tokenString := ExtractFriendQRToken(raw)
+	if tokenString == "" {
+		return 0, errors.New("codigo QR invalido")
+	}
+
+	claims, err := ValidateToken(tokenString)
+	if err != nil {
+		return 0, errors.New("codigo QR invalido")
+	}
+
+	if claims.Purpose != PurposeFriendQR {
+		return 0, errors.New("codigo QR invalido")
 	}
 
 	return extractSubjectUserID(claims.Subject)

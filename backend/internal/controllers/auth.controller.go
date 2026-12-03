@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"errors"
 	dtos "fitcha/internal/dtos/user"
 	"fitcha/internal/middlewares"
 	"fitcha/internal/services"
@@ -12,7 +13,8 @@ import (
 )
 
 type AuthController struct {
-	service *services.AuthService
+	service       *services.AuthService
+	avatarStorage *services.UserAvatarStorage
 }
 
 func authErrorResponse(err error) (int, gin.H) {
@@ -39,8 +41,8 @@ func authErrorResponse(err error) (int, gin.H) {
 	return http.StatusBadRequest, gin.H{"error": err.Error()}
 }
 
-func NewAuthController(s *services.AuthService) *AuthController {
-	return &AuthController{service: s}
+func NewAuthController(s *services.AuthService, avatarStorage *services.UserAvatarStorage) *AuthController {
+	return &AuthController{service: s, avatarStorage: avatarStorage}
 }
 
 func (c *AuthController) Register(ctx *gin.Context) {
@@ -166,6 +168,95 @@ func (c *AuthController) ResetPasswordPage(ctx *gin.Context) {
 	}
 
 	renderResetPasswordHTML(ctx, token)
+}
+
+func (c *AuthController) Me(ctx *gin.Context) {
+	userID, err := getAuthenticatedUserID(ctx)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusUnauthorized, err)
+		return
+	}
+
+	user, err := c.service.GetProfile(userID)
+	if err != nil {
+		status, payload := authErrorResponse(err)
+		middlewares.AbortWithErrorPayload(ctx, status, err, payload)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, user)
+}
+
+func (c *AuthController) UploadAvatar(ctx *gin.Context) {
+	userID, err := getAuthenticatedUserID(ctx)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusUnauthorized, err)
+		return
+	}
+
+	if c.avatarStorage == nil {
+		middlewares.AbortWithError(ctx, http.StatusServiceUnavailable, errors.New("armazenamento de fotos indisponivel"))
+		return
+	}
+
+	currentUser, err := c.service.GetProfile(userID)
+	if err != nil {
+		status, payload := authErrorResponse(err)
+		middlewares.AbortWithErrorPayload(ctx, status, err, payload)
+		return
+	}
+
+	ctx.Request.Body = http.MaxBytesReader(ctx.Writer, ctx.Request.Body, 6<<20)
+	fileHeader, err := ctx.FormFile("photo")
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, errors.New("foto nao informada"))
+		return
+	}
+
+	relativeURL, err := c.avatarStorage.Save(userID, fileHeader)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
+	avatarURL := buildPublicUploadURL(ctx, relativeURL)
+	updatedUser, err := c.service.UpdateAvatar(userID, avatarURL)
+	if err != nil {
+		c.avatarStorage.DeleteByURL(userID, relativeURL)
+		status, payload := authErrorResponse(err)
+		middlewares.AbortWithErrorPayload(ctx, status, err, payload)
+		return
+	}
+
+	c.avatarStorage.DeleteByURL(userID, currentUser.Avatar)
+	ctx.JSON(http.StatusOK, updatedUser)
+}
+
+func (c *AuthController) DeleteAvatar(ctx *gin.Context) {
+	userID, err := getAuthenticatedUserID(ctx)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusUnauthorized, err)
+		return
+	}
+
+	currentUser, err := c.service.GetProfile(userID)
+	if err != nil {
+		status, payload := authErrorResponse(err)
+		middlewares.AbortWithErrorPayload(ctx, status, err, payload)
+		return
+	}
+
+	updatedUser, err := c.service.UpdateAvatar(userID, "")
+	if err != nil {
+		status, payload := authErrorResponse(err)
+		middlewares.AbortWithErrorPayload(ctx, status, err, payload)
+		return
+	}
+
+	if c.avatarStorage != nil {
+		c.avatarStorage.DeleteByURL(userID, currentUser.Avatar)
+	}
+	ctx.JSON(http.StatusOK, updatedUser)
 }
 
 func (c *AuthController) ChangePassword(ctx *gin.Context) {
