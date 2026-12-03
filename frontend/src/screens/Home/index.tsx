@@ -1,3 +1,6 @@
+import { PartyInviteBanner } from '@/src/components/PartyInviteBanner'
+import { useParty } from '@/src/contexts/PartyContext'
+import { PartyInvite, PartySnapshot } from '@/src/dtos/Party'
 import { useDashboardSummary } from '@/src/hooks/useDashboardSummary'
 import { MainTabParamList, RootStackParamList } from '@/src/router/types'
 import { Ionicons } from '@expo/vector-icons'
@@ -11,6 +14,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { useCallback, useEffect, useState } from 'react'
 import {
     ActivityIndicator,
+    Alert,
     ScrollView,
     Text,
     TouchableOpacity,
@@ -44,17 +48,30 @@ export default function HomeScreen(props: HomeScreenProps) {
     const { user } = useAuth()
     const navigation = useNavigation<Navigation>()
     const { summary, isLoading, refresh } = useDashboardSummary()
+    const {
+        activeParty,
+        pendingInvites,
+        refreshActiveParty,
+        refreshPendingInvites,
+        joinParty,
+        declineInvite,
+    } = useParty()
     const [activeWorkoutSession, setActiveWorkoutSession] =
         useState<ActiveWorkoutSession | null>(null)
     const [selectedWorkoutId, setSelectedWorkoutId] = useState<number | null>(
         null,
     )
+    const [busyInviteId, setBusyInviteId] = useState<string | null>(null)
 
     useFocusEffect(
         useCallback(() => {
             let isActive = true
 
             void refresh()
+            if (user) {
+                void refreshActiveParty()
+                void refreshPendingInvites()
+            }
             void (async () => {
                 const session = await getActiveWorkoutSession()
 
@@ -65,7 +82,55 @@ export default function HomeScreen(props: HomeScreenProps) {
             return () => {
                 isActive = false
             }
-        }, [refresh]),
+        }, [refresh, refreshActiveParty, refreshPendingInvites, user]),
+    )
+
+    const handleOpenActiveParty = useCallback(
+        (party: PartySnapshot) => {
+            if (party.status === 'active') {
+                navigation.navigate('Workout', {
+                    workoutId: party.hostWorkoutId ?? 0,
+                    partyId: party.id,
+                })
+                return
+            }
+            navigation.navigate('PartyLobby', { partyId: party.id })
+        },
+        [navigation],
+    )
+
+    const handleAcceptPartyInvite = useCallback(
+        async (invite: PartyInvite) => {
+            if (busyInviteId) return
+            setBusyInviteId(invite.id)
+            try {
+                const party = await joinParty(invite.partyId)
+                handleOpenActiveParty(party)
+            } catch (error) {
+                Alert.alert(
+                    translate('party.title'),
+                    error instanceof Error
+                        ? error.message
+                        : translate('party.errors.join'),
+                )
+            } finally {
+                setBusyInviteId(null)
+            }
+        },
+        [busyInviteId, handleOpenActiveParty, joinParty, translate],
+    )
+
+    const handleDeclinePartyInvite = useCallback(
+        async (invite: PartyInvite) => {
+            if (busyInviteId) return
+            setBusyInviteId(invite.id)
+            try {
+                await declineInvite(invite.id)
+            } finally {
+                setBusyInviteId(null)
+            }
+        },
+        [busyInviteId, declineInvite],
     )
 
     useEffect(() => {
@@ -141,6 +206,21 @@ export default function HomeScreen(props: HomeScreenProps) {
                 <AnimatedCard index={0}>
                     <HomeHeroCard summary={summary} firstName={firstName} />
                 </AnimatedCard>
+
+                {user ? (
+                    <PartyInviteBanner
+                        activeParty={activeParty}
+                        pendingInvites={pendingInvites}
+                        busyInviteId={busyInviteId}
+                        onOpenActiveParty={handleOpenActiveParty}
+                        onAcceptInvite={(invite) =>
+                            void handleAcceptPartyInvite(invite)
+                        }
+                        onDeclineInvite={(invite) =>
+                            void handleDeclinePartyInvite(invite)
+                        }
+                    />
+                ) : null}
 
                 <AnimatedCard index={1}>
                     <View
