@@ -320,6 +320,34 @@ func (c *PartyController) Finish(ctx *gin.Context) {
 	})
 }
 
+func (c *PartyController) SyncLiveState(ctx *gin.Context) {
+	userID, err := getAuthenticatedUserID(ctx)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusUnauthorized, err)
+		return
+	}
+
+	var input dtos.SyncPartyLiveStateInput
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
+	err = c.service.HandleSyncState(ctx.Request.Context(), ctx.Param("partyId"), userID, services.PartySyncStateInput{
+		CurrentExerciseKey:   input.CurrentExerciseKey,
+		CurrentExerciseIndex: input.CurrentExerciseIndex,
+		RestEndsAt:           input.RestEndsAt,
+		ProgressByExercise:   input.ProgressByExercise,
+	})
+	if err != nil {
+		status, payload := partyErrorResponse(err)
+		middlewares.AbortWithErrorPayload(ctx, status, err, payload)
+		return
+	}
+
+	ctx.Status(http.StatusNoContent)
+}
+
 func (c *PartyController) Leave(ctx *gin.Context) {
 	userID, err := getAuthenticatedUserID(ctx)
 	if err != nil {

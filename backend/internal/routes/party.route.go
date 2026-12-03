@@ -28,6 +28,7 @@ func RegisterPartyRoutes(
 	parties.POST("/:partyId/invites", partyController.InviteFriends)
 	parties.POST("/:partyId/join", partyController.Join)
 	parties.POST("/:partyId/start", partyController.Start)
+	parties.PUT("/:partyId/live-state", partyController.SyncLiveState)
 	parties.POST("/:partyId/finish", partyController.Finish)
 	parties.POST("/:partyId/leave", partyController.Leave)
 

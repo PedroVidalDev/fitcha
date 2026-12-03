@@ -8,6 +8,7 @@ import (
 	"fitcha/internal/services"
 	"fitcha/pkg/realtime"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 
@@ -46,9 +47,19 @@ func wsOriginPatterns() []string {
 		if trimmed == "" {
 			continue
 		}
+		if trimmed == "*" {
+			return []string{"*"}
+		}
+		if parsed, err := url.Parse(trimmed); err == nil && parsed.Host != "" {
+			patterns = append(patterns, parsed.Host)
+			continue
+		}
 		trimmed = strings.TrimPrefix(trimmed, "https://")
 		trimmed = strings.TrimPrefix(trimmed, "http://")
-		patterns = append(patterns, trimmed)
+		trimmed = strings.TrimRight(trimmed, "/")
+		if trimmed != "" {
+			patterns = append(patterns, trimmed)
+		}
 	}
 
 	if len(patterns) == 0 {
