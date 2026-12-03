@@ -5,7 +5,7 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 import { MachineLeaderboardEntry } from '@/src/dtos/Friend'
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import { formatLeaderboardMetric, getLeaderboardRankColor } from './helpers'
 import { type MachineFriendsLeaderboardProps } from './types'
 
@@ -202,8 +202,7 @@ export function MachineFriendsLeaderboard(
                         borderTopColor: t.border,
                         flexDirection: 'row',
                         alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
+                        gap: 10,
                     }}
                 >
                     <View
@@ -211,10 +210,12 @@ export function MachineFriendsLeaderboard(
                             flexDirection: 'row',
                             alignItems: 'center',
                             gap: 4,
+                            flexShrink: 0,
                         }}
                     >
                         <Ionicons name='trophy' size={14} color='#F59E0B' />
                         <Text
+                            numberOfLines={1}
                             style={{
                                 color: t.textMuted,
                                 fontSize: 11,
@@ -225,14 +226,16 @@ export function MachineFriendsLeaderboard(
                         </Text>
                     </View>
 
-                    <View
-                        style={{
+                    <ScrollView
+                        horizontal
+                        nestedScrollEnabled
+                        showsHorizontalScrollIndicator={false}
+                        style={{ flex: 1 }}
+                        contentContainerStyle={{
                             flexDirection: 'row',
                             alignItems: 'center',
                             gap: 6,
-                            flexWrap: 'wrap',
-                            justifyContent: 'flex-end',
-                            flex: 1,
+                            paddingRight: 2,
                         }}
                     >
                         {entries.map((entry) => {
@@ -249,6 +252,7 @@ export function MachineFriendsLeaderboard(
                                     style={{
                                         flexDirection: 'row',
                                         alignItems: 'center',
+                                        flexShrink: 0,
                                         gap: 5,
                                         paddingLeft: 4,
                                         paddingRight: 8,
@@ -271,6 +275,7 @@ export function MachineFriendsLeaderboard(
                                         ringWidth={1.5}
                                     />
                                     <Text
+                                        numberOfLines={1}
                                         style={{
                                             color: rankColor,
                                             fontSize: 11,
@@ -280,6 +285,7 @@ export function MachineFriendsLeaderboard(
                                         #{entry.rank}
                                     </Text>
                                     <Text
+                                        numberOfLines={1}
                                         style={{
                                             color: entry.isCurrentUser
                                                 ? t.accent
@@ -298,7 +304,7 @@ export function MachineFriendsLeaderboard(
                                 </TouchableOpacity>
                             )
                         })}
-                    </View>
+                    </ScrollView>
                 </View>
 
                 {detailModal}
