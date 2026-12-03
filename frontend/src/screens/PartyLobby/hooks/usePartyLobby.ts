@@ -1,6 +1,7 @@
 import { useAuth } from '@/src/contexts/AuthContext'
 import { useParty } from '@/src/contexts/PartyContext'
 import { useWorkouts } from '@/src/hooks/useWorkouts'
+import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PartyLobbyScreenProps } from '../types'
 
@@ -25,13 +26,26 @@ export function usePartyLobby(props: PartyLobbyScreenProps) {
     const [isStarting, setIsStarting] = useState(false)
     const [isLeaving, setIsLeaving] = useState(false)
     const [isUpdatingWorkout, setIsUpdatingWorkout] = useState(false)
+    const [isRefreshing, setIsRefreshing] = useState(false)
     const [errorMessage, setErrorMessage] = useState<string | null>(null)
     const navigatedToWorkoutRef = useRef(false)
 
-    useEffect(() => {
-        void refreshActiveParty()
-        void refreshWorkouts()
-    }, [refreshActiveParty, refreshWorkouts])
+    useFocusEffect(
+        useCallback(() => {
+            void refreshActiveParty()
+            void refreshWorkouts()
+        }, [refreshActiveParty, refreshWorkouts]),
+    )
+
+    const handleRefresh = useCallback(async () => {
+        if (isRefreshing) return
+        setIsRefreshing(true)
+        try {
+            await refreshActiveParty()
+        } finally {
+            setIsRefreshing(false)
+        }
+    }, [isRefreshing, refreshActiveParty])
 
     // Auto-enter WorkoutScreen when host starts the party
     useEffect(() => {
@@ -121,11 +135,13 @@ export function usePartyLobby(props: PartyLobbyScreenProps) {
         isStarting,
         isLeaving,
         isUpdatingWorkout,
+        isRefreshing,
         errorMessage,
         setIsInviteModalVisible,
         setIsCodeModalVisible,
         setIsWorkoutPickerVisible,
         setIsLeaveConfirmVisible,
+        handleRefresh,
         handleStartParty,
         handleSelectWorkout,
         handleInviteFriends,

@@ -280,6 +280,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         emitDurationLogged,
         emitRestTimerUpdated,
         emitSyncState,
+        syncLiveState,
     } = useParty()
     const partySnapshot =
         isPartyMode && activeParty?.id === partyId ? activeParty : null
@@ -316,6 +317,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     const allowExitRef = useRef(false)
     const hydratedPartyRef = useRef<string | null>(null)
     const prevPartyConnectedRef = useRef(false)
+    const hasLocalPartyEditsRef = useRef(false)
 
     useEffect(() => {
         if (user?.id && viewingUserId === 0) {
@@ -480,6 +482,46 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         [emitRestTimerUpdated, isPartyMode, restStartedAt],
     )
 
+    const syncPartyDraftsFallback = useCallback(
+        (
+            nextDrafts: WorkoutDraftMap,
+            exerciseIndex: number,
+            restEndsAtOverride?: number | null,
+        ) => {
+            if (!isPartyMode || sessionMachines.length === 0) return
+            const clampedIdx = Math.max(
+                0,
+                Math.min(exerciseIndex, sessionMachines.length - 1),
+            )
+            const currentMachine = sessionMachines[clampedIdx]
+            if (!currentMachine) return
+
+            const resolvedRestEndsAt =
+                restEndsAtOverride !== undefined
+                    ? restEndsAtOverride
+                    : restStartedAt
+                      ? restStartedAt + restTargetSeconds * 1000
+                      : null
+
+            void syncLiveState({
+                currentExerciseKey: currentMachine.id,
+                currentExerciseIndex: clampedIdx,
+                restEndsAt: resolvedRestEndsAt,
+                progressByExercise: draftsToPartyProgress(
+                    sessionMachines,
+                    nextDrafts,
+                ),
+            })
+        },
+        [
+            isPartyMode,
+            restStartedAt,
+            restTargetSeconds,
+            sessionMachines,
+            syncLiveState,
+        ],
+    )
+
     const updateDraftField = useCallback(
         (
             machineId: string,
@@ -491,6 +533,23 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 (m) => m.id === machineId,
             )
             if (!targetMachine || targetMachine.trackingType !== 'sets') return
+
+            const currentMachineDraft = getWorkoutDraft(drafts[machineId])
+            const wasConfirmed = currentMachineDraft.confirmed[field]
+            const updatedMachineDraft = {
+                ...currentMachineDraft,
+                sets: {
+                    ...currentMachineDraft.sets,
+                    [field]: {
+                        ...currentMachineDraft.sets[field],
+                        [draftField]: value,
+                    },
+                },
+                confirmed: {
+                    ...currentMachineDraft.confirmed,
+                    [field]: false,
+                },
+            }
 
             setDrafts((prev) => {
                 const machineDraft = getWorkoutDraft(prev[machineId])
@@ -513,8 +572,25 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                     },
                 }
             })
+
+            if (isPartyMode && wasConfirmed) {
+                hasLocalPartyEditsRef.current = true
+                if (!emitSetUnconfirmed(machineId, field)) {
+                    syncPartyDraftsFallback(
+                        { ...drafts, [machineId]: updatedMachineDraft },
+                        currentIdx,
+                    )
+                }
+            }
         },
-        [sessionMachines],
+        [
+            currentIdx,
+            drafts,
+            emitSetUnconfirmed,
+            isPartyMode,
+            sessionMachines,
+            syncPartyDraftsFallback,
+        ],
     )
 
     const toggleConfirmDraftField = useCallback(
@@ -528,6 +604,13 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             const isCurrentlyConfirmed = machineDraft.confirmed[field]
 
             if (isCurrentlyConfirmed) {
+                const updatedMachineDraft = {
+                    ...machineDraft,
+                    confirmed: {
+                        ...machineDraft.confirmed,
+                        [field]: false,
+                    },
+                }
                 setDrafts((prev) => {
                     const nextDraft = getWorkoutDraft(prev[machineId])
                     return {
@@ -542,7 +625,13 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                     }
                 })
                 if (isPartyMode) {
-                    emitSetUnconfirmed(machineId, field)
+                    hasLocalPartyEditsRef.current = true
+                    if (!emitSetUnconfirmed(machineId, field)) {
+                        syncPartyDraftsFallback(
+                            { ...drafts, [machineId]: updatedMachineDraft },
+                            currentIdx,
+                        )
+                    }
                 }
                 return
             }
@@ -577,6 +666,17 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             const normalizedSet = {
                 weight: resolvedWeight,
                 reps: resolvedReps,
+            }
+            const updatedMachineDraft = {
+                ...machineDraft,
+                sets: {
+                    ...machineDraft.sets,
+                    [field]: normalizedSet,
+                },
+                confirmed: {
+                    ...machineDraft.confirmed,
+                    [field]: true,
+                },
             }
 
             setDrafts((prev) => {
@@ -646,7 +746,8 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             }
 
             if (isPartyMode) {
-                emitSetLogged({
+                hasLocalPartyEditsRef.current = true
+                const sent = emitSetLogged({
                     exerciseKey: machineId,
                     setKey: field,
                     weight: targetMachine.requiresWeight
@@ -655,17 +756,27 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                     reps: parseReps(resolvedReps),
                     isPr: hitNewPr,
                 })
+                if (!sent) {
+                    syncPartyDraftsFallback(
+                        { ...drafts, [machineId]: updatedMachineDraft },
+                        currentIdx,
+                        Date.now() + defaultRestSeconds * 1000,
+                    )
+                }
             }
 
             startRestTimer()
         },
         [
+            currentIdx,
+            defaultRestSeconds,
             drafts,
             emitSetLogged,
             emitSetUnconfirmed,
             isPartyMode,
             sessionMachines,
             startRestTimer,
+            syncPartyDraftsFallback,
         ],
     )
 
@@ -753,10 +864,24 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
             if (isRunning) {
                 if (isPartyMode) {
-                    emitDurationLogged(
-                        machineId,
-                        getDurationElapsedSeconds(draft),
-                    )
+                    const elapsedSeconds = getDurationElapsedSeconds(draft)
+                    hasLocalPartyEditsRef.current = true
+                    if (!emitDurationLogged(machineId, elapsedSeconds)) {
+                        syncPartyDraftsFallback(
+                            {
+                                ...drafts,
+                                [machineId]: {
+                                    ...draft,
+                                    duration: {
+                                        startedAt: null,
+                                        accumulatedSeconds: elapsedSeconds,
+                                    },
+                                },
+                            },
+                            currentIdx,
+                            Date.now() + defaultRestSeconds * 1000,
+                        )
+                    }
                 }
                 startRestTimer()
                 return
@@ -765,12 +890,15 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             skipRestTimer()
         },
         [
+            currentIdx,
+            defaultRestSeconds,
             drafts,
             emitDurationLogged,
             isPartyMode,
             sessionMachines,
             skipRestTimer,
             startRestTimer,
+            syncPartyDraftsFallback,
         ],
     )
 
@@ -1180,7 +1308,12 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         const wasConnected = prevPartyConnectedRef.current
         prevPartyConnectedRef.current = isPartyConnected
 
-        if (!wasConnected && isPartyConnected && sessionMachines.length > 0) {
+        if (
+            !wasConnected &&
+            isPartyConnected &&
+            hasLocalPartyEditsRef.current &&
+            sessionMachines.length > 0
+        ) {
             const currentMachine = sessionMachines[currentIdx]
             if (currentMachine) {
                 emitSyncState({
@@ -1440,35 +1573,72 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             if (index < 0 || index >= exercises.length) return
             setCurrentIdx(index)
             if (isPartyMode && exercises[index]) {
-                emitExerciseSelected(exercises[index].machine.id, index)
+                hasLocalPartyEditsRef.current = true
+                if (!emitExerciseSelected(exercises[index].machine.id, index)) {
+                    syncPartyDraftsFallback(drafts, index)
+                }
             }
         },
-        [emitExerciseSelected, exercises, isPartyMode],
+        [
+            drafts,
+            emitExerciseSelected,
+            exercises,
+            isPartyMode,
+            syncPartyDraftsFallback,
+        ],
     )
 
     const handlePreviousExercise = useCallback(() => {
-        setCurrentIdx((prev) => {
-            const next = Math.max(0, prev - 1)
-            if (isPartyMode && exercises[next]) {
-                emitExerciseSelected(exercises[next].machine.id, next)
+        const next = Math.max(0, currentIdx - 1)
+        setCurrentIdx(next)
+        if (isPartyMode && exercises[next]) {
+            hasLocalPartyEditsRef.current = true
+            if (!emitExerciseSelected(exercises[next].machine.id, next)) {
+                syncPartyDraftsFallback(drafts, next)
             }
-            return next
-        })
-    }, [emitExerciseSelected, exercises, isPartyMode])
+        }
+    }, [
+        currentIdx,
+        drafts,
+        emitExerciseSelected,
+        exercises,
+        isPartyMode,
+        syncPartyDraftsFallback,
+    ])
 
     const handleNextOrFinish = useCallback(() => {
         if (isLast) {
             handleFinish()
             return
         }
-        setCurrentIdx((prev) => {
-            const next = Math.min(exercises.length - 1, prev + 1)
-            if (isPartyMode && exercises[next]) {
-                emitExerciseSelected(exercises[next].machine.id, next)
+        const next = Math.min(exercises.length - 1, currentIdx + 1)
+        setCurrentIdx(next)
+        if (isPartyMode && exercises[next]) {
+            hasLocalPartyEditsRef.current = true
+            if (!emitExerciseSelected(exercises[next].machine.id, next)) {
+                syncPartyDraftsFallback(drafts, next)
             }
-            return next
-        })
-    }, [emitExerciseSelected, exercises, handleFinish, isLast, isPartyMode])
+        }
+    }, [
+        currentIdx,
+        drafts,
+        emitExerciseSelected,
+        exercises,
+        handleFinish,
+        isLast,
+        isPartyMode,
+        syncPartyDraftsFallback,
+    ])
+
+    const handleSelectPartyMember = useCallback(
+        (targetUserId: number) => {
+            setViewingUserId(targetUserId)
+            if (isPartyMode && user && targetUserId !== user.id) {
+                void refreshActiveParty()
+            }
+        },
+        [isPartyMode, refreshActiveParty, user],
+    )
 
     const viewingMember = useMemo(() => {
         if (!partySnapshot || !user || viewingUserId === user.id) return null
@@ -1510,7 +1680,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         viewingMember,
         latestPrNotice,
         clearPrNotice,
-        handleSelectPartyMember: setViewingUserId,
+        handleSelectPartyMember,
         elapsed,
         totalVolume,
         totalConfirmedSets,
