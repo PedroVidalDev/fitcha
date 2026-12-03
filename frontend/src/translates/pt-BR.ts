@@ -89,6 +89,12 @@ export const ptBR = {
     'auth.errors.invalidCredentials': 'E-mail ou senha incorretos',
     'auth.errors.emailAlreadyExists': 'Este e-mail já está em uso',
     'auth.errors.emailNotVerified': 'Verifique seu e-mail antes de entrar',
+    'auth.errors.googleAccountOnly':
+        'Esta conta usa login com Google. Entre com o Google ou defina uma senha em Esqueci minha senha.',
+    'auth.errors.googleFailed': 'Não foi possível entrar com Google',
+    'auth.google.continueWithGoogle': 'Continuar com Google',
+    'auth.google.registerWithGoogle': 'Cadastrar com Google',
+    'auth.google.errorTitle': 'Erro no login com Google',
     'auth.errors.currentPasswordInvalid': 'A senha atual está incorreta',
     'auth.errors.genericLogin': 'Não foi possível entrar',
     'auth.errors.genericRegister': 'Não foi possível criar a conta',
@@ -226,6 +232,9 @@ export const ptBR = {
     'profile.credits.buy': 'Comprar créditos',
     'profile.form.title': 'Segurança',
     'profile.form.description': 'Altere a senha real da sua conta.',
+    'profile.form.setPasswordTitle': 'Definir senha',
+    'profile.form.setPasswordDescription':
+        'Defina uma senha para também poder entrar com e-mail e senha.',
     'profile.form.currentPasswordLabel': 'Senha atual',
     'profile.form.currentPasswordPlaceholder': 'Digite sua senha atual',
     'profile.form.currentPasswordRequired': 'Informe sua senha atual',

@@ -4,6 +4,7 @@ export type ApiUser = {
     UpdatedAt?: string
     credits?: number
     verified?: boolean
+    hasPassword?: boolean
     avatar?: string
     name: string
     email: string
@@ -15,6 +16,7 @@ export type User = {
     updatedAt?: string
     credits: number
     verified: boolean
+    hasPassword: boolean
     avatar?: string
     name: string
     email: string
@@ -57,6 +59,7 @@ export type AuthContextValue = {
     isLoading: boolean
     isSessionExpiredNoticeVisible: boolean
     login: (email: string, password: string) => Promise<void>
+    loginWithGoogle: () => Promise<boolean>
     register: (
         name: string,
         email: string,

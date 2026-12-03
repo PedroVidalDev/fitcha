@@ -33,6 +33,14 @@ export function getAuthErrorPresentation(
                           'auth.errors.emailNotVerified' as TranslationKey,
                   }
                 : null
+        case 'AUTH_GOOGLE_ACCOUNT_ONLY':
+            return screen === 'login'
+                ? {
+                      field: 'password' as AuthField,
+                      translationKey:
+                          'auth.errors.googleAccountOnly' as TranslationKey,
+                  }
+                : null
         default:
             return null
     }

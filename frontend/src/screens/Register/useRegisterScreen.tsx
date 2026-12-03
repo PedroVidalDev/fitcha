@@ -12,12 +12,16 @@ const EMAIL_REGEX = /\S+@\S+\.\S+/
 
 export function useRegisterScreen() {
     const { t } = useI18n()
-    const { register } = useAuth()
+    const { register, loginWithGoogle } = useAuth()
     const [name, setName] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [confirmPassword, setConfirmPassword] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false)
+    const [googleErrorMessage, setGoogleErrorMessage] = useState<string | null>(
+        null,
+    )
     const [isServiceErrorModalVisible, setIsServiceErrorModalVisible] =
         useState(false)
     const [successMessage, setSuccessMessage] = useState<string | null>(null)
@@ -138,6 +142,32 @@ export function useRegisterScreen() {
         setIsServiceErrorModalVisible(false)
     }, [])
 
+    const closeGoogleErrorModal = useCallback(() => {
+        setGoogleErrorMessage(null)
+    }, [])
+
+    const handleGoogleRegister = useCallback(async () => {
+        if (isSubmitting || isGoogleSubmitting) return
+
+        setIsGoogleSubmitting(true)
+        try {
+            await loginWithGoogle()
+        } catch (error) {
+            if (isServiceUnavailableAuthError(error)) {
+                setIsServiceErrorModalVisible(true)
+                return
+            }
+
+            const message =
+                error instanceof Error
+                    ? error.message
+                    : t('auth.errors.googleFailed')
+            setGoogleErrorMessage(message)
+        } finally {
+            setIsGoogleSubmitting(false)
+        }
+    }, [isGoogleSubmitting, isSubmitting, loginWithGoogle, t])
+
     const clearSuccessMessage = useCallback(() => {
         setSuccessMessage(null)
     }, [])
@@ -148,6 +178,8 @@ export function useRegisterScreen() {
         password,
         confirmPassword,
         isSubmitting,
+        isGoogleSubmitting,
+        googleErrorMessage,
         isServiceErrorModalVisible,
         successMessage,
         errors,
@@ -156,7 +188,9 @@ export function useRegisterScreen() {
         handlePasswordChange,
         handleConfirmPasswordChange,
         handleRegister,
+        handleGoogleRegister,
         closeServiceErrorModal,
+        closeGoogleErrorModal,
         clearSuccessMessage,
     }
 }

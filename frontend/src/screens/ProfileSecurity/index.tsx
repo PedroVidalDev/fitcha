@@ -56,14 +56,23 @@ export default function ProfileSecurityScreen() {
                 >
                     <ProfileCard>
                         <ProfileSectionHeading
-                            title={t('profile.form.title')}
-                            description={t('profile.form.description')}
+                            title={t(
+                                user.hasPassword
+                                    ? 'profile.form.title'
+                                    : 'profile.form.setPasswordTitle',
+                            )}
+                            description={t(
+                                user.hasPassword
+                                    ? 'profile.form.description'
+                                    : 'profile.form.setPasswordDescription',
+                            )}
                         />
 
                         <ProfilePasswordSection
                             values={values}
                             errors={errors}
                             isSubmitting={isSubmitting}
+                            hasPassword={user.hasPassword}
                             setField={setField}
                             onSave={handleSavePassword}
                         />

@@ -11,6 +11,7 @@ import {
 } from 'react-native'
 import { AppModal } from '../../components/AppModal'
 import { ConfirmModal } from '../../components/ConfirmModal'
+import { GoogleAuthButton } from '../../components/GoogleAuthButton'
 import { Input } from '../../components/Input'
 import { useI18n } from '../../contexts/I18nContext'
 import { useTheme } from '../../contexts/ThemeContext'
@@ -25,13 +26,17 @@ export default function Login() {
         errors,
         password,
         handleLogin,
+        handleGoogleLogin,
         isSubmitting,
+        isGoogleSubmitting,
+        googleErrorMessage,
         handleEmailChange,
         forgotPasswordEmail,
         forgotPasswordError,
         handlePasswordChange,
         handleForgotPassword,
         closeServiceErrorModal,
+        closeGoogleErrorModal,
         openForgotPasswordModal,
         closeForgotPasswordModal,
         isRequestingPasswordReset,
@@ -244,28 +249,38 @@ export default function Login() {
                         />
                     </View>
 
-                    <TouchableOpacity
-                        onPress={() => navigation.navigate('Register')}
-                        activeOpacity={0.75}
-                        style={{
-                            paddingVertical: 14,
-                            borderRadius: 10,
-                            alignItems: 'center',
-                            backgroundColor: theme.surface,
-                            borderWidth: 1,
-                            borderColor: theme.border,
-                        }}
-                    >
-                        <Text
+                    <View style={{ gap: 12 }}>
+                        <GoogleAuthButton
+                            label={t('auth.google.continueWithGoogle')}
+                            isLoading={isGoogleSubmitting}
+                            disabled={isSubmitting}
+                            onPress={() => void handleGoogleLogin()}
+                        />
+
+                        <TouchableOpacity
+                            onPress={() => navigation.navigate('Register')}
+                            activeOpacity={0.75}
+                            disabled={isSubmitting || isGoogleSubmitting}
                             style={{
-                                color: theme.textPrimary,
-                                fontSize: 15,
-                                fontWeight: '600',
+                                paddingVertical: 14,
+                                borderRadius: 10,
+                                alignItems: 'center',
+                                backgroundColor: theme.surface,
+                                borderWidth: 1,
+                                borderColor: theme.border,
                             }}
                         >
-                            {t('auth.login.createAccountCta')}
-                        </Text>
-                    </TouchableOpacity>
+                            <Text
+                                style={{
+                                    color: theme.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '600',
+                                }}
+                            >
+                                {t('auth.login.createAccountCta')}
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
                 </Animated.View>
             </KeyboardAvoidingView>
 
@@ -380,6 +395,17 @@ export default function Login() {
                 confirmVariant='accent'
                 onClose={closePasswordResetSuccessModal}
                 onConfirm={closePasswordResetSuccessModal}
+            />
+
+            <ConfirmModal
+                visible={!!googleErrorMessage}
+                title={t('auth.google.errorTitle')}
+                message={googleErrorMessage ?? ''}
+                confirmLabel={t('common.actions.understand')}
+                hideCancel
+                confirmVariant='accent'
+                onClose={closeGoogleErrorModal}
+                onConfirm={closeGoogleErrorModal}
             />
         </View>
     )

@@ -91,6 +91,12 @@ export const esES: TranslationDictionary = {
     'auth.errors.invalidCredentials': 'Correo o contrasena incorrectos',
     'auth.errors.emailAlreadyExists': 'Este correo ya esta en uso',
     'auth.errors.emailNotVerified': 'Verifica tu correo antes de entrar',
+    'auth.errors.googleAccountOnly':
+        'Esta cuenta usa inicio de sesion con Google. Entra con Google o define una contrasena en Olvide mi contrasena.',
+    'auth.errors.googleFailed': 'No fue posible iniciar sesion con Google',
+    'auth.google.continueWithGoogle': 'Continuar con Google',
+    'auth.google.registerWithGoogle': 'Registrarse con Google',
+    'auth.google.errorTitle': 'Error al iniciar con Google',
     'auth.errors.currentPasswordInvalid': 'La contrasena actual es incorrecta',
     'auth.errors.genericLogin': 'No fue posible iniciar sesion',
     'auth.errors.genericRegister': 'No fue posible crear la cuenta',
@@ -230,6 +236,9 @@ export const esES: TranslationDictionary = {
     'profile.credits.buy': 'Comprar creditos',
     'profile.form.title': 'Seguridad',
     'profile.form.description': 'Cambia la contrasena real de tu cuenta.',
+    'profile.form.setPasswordTitle': 'Definir contrasena',
+    'profile.form.setPasswordDescription':
+        'Define una contrasena para poder entrar tambien con correo y contrasena.',
     'profile.form.currentPasswordLabel': 'Contrasena actual',
     'profile.form.currentPasswordPlaceholder': 'Ingresa tu contrasena actual',
     'profile.form.currentPasswordRequired': 'Ingresa tu contrasena actual',

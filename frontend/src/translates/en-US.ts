@@ -91,6 +91,12 @@ export const enUS: TranslationDictionary = {
     'auth.errors.invalidCredentials': 'Incorrect email or password',
     'auth.errors.emailAlreadyExists': 'This email is already in use',
     'auth.errors.emailNotVerified': 'Verify your email before signing in',
+    'auth.errors.googleAccountOnly':
+        'This account uses Google sign-in. Continue with Google or set a password via Forgot password.',
+    'auth.errors.googleFailed': 'Unable to sign in with Google',
+    'auth.google.continueWithGoogle': 'Continue with Google',
+    'auth.google.registerWithGoogle': 'Sign up with Google',
+    'auth.google.errorTitle': 'Google sign-in error',
     'auth.errors.currentPasswordInvalid': 'The current password is incorrect',
     'auth.errors.genericLogin': 'Unable to sign in',
     'auth.errors.genericRegister': 'Unable to create the account',
@@ -228,6 +234,9 @@ export const enUS: TranslationDictionary = {
     'profile.credits.buy': 'Buy credits',
     'profile.form.title': 'Security',
     'profile.form.description': 'Change your real account password.',
+    'profile.form.setPasswordTitle': 'Set password',
+    'profile.form.setPasswordDescription':
+        'Set a password so you can also sign in with email and password.',
     'profile.form.currentPasswordLabel': 'Current password',
     'profile.form.currentPasswordPlaceholder': 'Enter your current password',
     'profile.form.currentPasswordRequired': 'Enter your current password',

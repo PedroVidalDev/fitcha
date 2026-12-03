@@ -11,6 +11,7 @@ import {
     View,
 } from 'react-native'
 import { ConfirmModal } from '../../components/ConfirmModal'
+import { GoogleAuthButton } from '../../components/GoogleAuthButton'
 import { Input } from '../../components/Input'
 import { useI18n } from '../../contexts/I18nContext'
 import { useTheme } from '../../contexts/ThemeContext'
@@ -26,6 +27,8 @@ export default function Register() {
         password,
         confirmPassword,
         isSubmitting,
+        isGoogleSubmitting,
+        googleErrorMessage,
         isServiceErrorModalVisible,
         successMessage,
         errors,
@@ -34,7 +37,9 @@ export default function Register() {
         handlePasswordChange,
         handleConfirmPasswordChange,
         handleRegister,
+        handleGoogleRegister,
         closeServiceErrorModal,
+        closeGoogleErrorModal,
         clearSuccessMessage,
     } = useRegisterScreen()
 
@@ -132,12 +137,52 @@ export default function Register() {
                             style={{
                                 fontSize: 14,
                                 color: theme.textMuted,
-                                marginBottom: 32,
+                                marginBottom: 24,
                                 fontWeight: '500',
                             }}
                         >
                             {t('auth.register.subtitle')}
                         </Text>
+
+                        <GoogleAuthButton
+                            label={t('auth.google.registerWithGoogle')}
+                            isLoading={isGoogleSubmitting}
+                            disabled={isSubmitting}
+                            onPress={() => void handleGoogleRegister()}
+                        />
+
+                        <View
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                marginVertical: 20,
+                            }}
+                        >
+                            <View
+                                style={{
+                                    flex: 1,
+                                    height: 1,
+                                    backgroundColor: theme.border,
+                                }}
+                            />
+                            <Text
+                                style={{
+                                    color: theme.textDim,
+                                    fontSize: 12,
+                                    marginHorizontal: 14,
+                                    fontWeight: '600',
+                                }}
+                            >
+                                {t('common.or')}
+                            </Text>
+                            <View
+                                style={{
+                                    flex: 1,
+                                    height: 1,
+                                    backgroundColor: theme.border,
+                                }}
+                            />
+                        </View>
 
                         <Input
                             label={t('auth.register.nameLabel')}
@@ -257,6 +302,17 @@ export default function Register() {
                 confirmVariant='accent'
                 onClose={closeSuccessModal}
                 onConfirm={closeSuccessModal}
+            />
+
+            <ConfirmModal
+                visible={!!googleErrorMessage}
+                title={t('auth.google.errorTitle')}
+                message={googleErrorMessage ?? ''}
+                confirmLabel={t('common.actions.understand')}
+                hideCancel
+                confirmVariant='accent'
+                onClose={closeGoogleErrorModal}
+                onConfirm={closeGoogleErrorModal}
             />
         </View>
     )

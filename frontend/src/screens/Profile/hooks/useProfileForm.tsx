@@ -54,7 +54,9 @@ export function useProfileForm(
         clearAll()
         let valid = true
 
-        if (!values.currentPassword.trim()) {
+        const requiresCurrentPassword = user?.hasPassword !== false
+
+        if (requiresCurrentPassword && !values.currentPassword.trim()) {
             setError(
                 'currentPassword',
                 t('profile.form.currentPasswordRequired'),

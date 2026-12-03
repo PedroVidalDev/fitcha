@@ -12,10 +12,14 @@ const EMAIL_REGEX = /\S+@\S+\.\S+/
 
 export function useLoginScreen() {
     const { t } = useI18n()
-    const { login, requestPasswordReset } = useAuth()
+    const { login, loginWithGoogle, requestPasswordReset } = useAuth()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false)
+    const [googleErrorMessage, setGoogleErrorMessage] = useState<string | null>(
+        null,
+    )
     const [isServiceErrorModalVisible, setIsServiceErrorModalVisible] =
         useState(false)
     const [isForgotPasswordModalVisible, setIsForgotPasswordModalVisible] =
@@ -105,6 +109,32 @@ export function useLoginScreen() {
         setIsServiceErrorModalVisible(false)
     }, [])
 
+    const closeGoogleErrorModal = useCallback(() => {
+        setGoogleErrorMessage(null)
+    }, [])
+
+    const handleGoogleLogin = useCallback(async () => {
+        if (isSubmitting || isGoogleSubmitting) return
+
+        setIsGoogleSubmitting(true)
+        try {
+            await loginWithGoogle()
+        } catch (error) {
+            if (isServiceUnavailableAuthError(error)) {
+                setIsServiceErrorModalVisible(true)
+                return
+            }
+
+            const message =
+                error instanceof Error
+                    ? error.message
+                    : t('auth.errors.googleFailed')
+            setGoogleErrorMessage(message)
+        } finally {
+            setIsGoogleSubmitting(false)
+        }
+    }, [isGoogleSubmitting, isSubmitting, loginWithGoogle, t])
+
     const closePasswordResetSuccessModal = useCallback(() => {
         setPasswordResetSuccessMessage(null)
     }, [])
@@ -181,6 +211,8 @@ export function useLoginScreen() {
         email,
         password,
         isSubmitting,
+        isGoogleSubmitting,
+        googleErrorMessage,
         isServiceErrorModalVisible,
         isForgotPasswordModalVisible,
         forgotPasswordEmail,
@@ -191,7 +223,9 @@ export function useLoginScreen() {
         handleEmailChange,
         handlePasswordChange,
         handleLogin,
+        handleGoogleLogin,
         closeServiceErrorModal,
+        closeGoogleErrorModal,
         closePasswordResetSuccessModal,
         openForgotPasswordModal,
         closeForgotPasswordModal,
