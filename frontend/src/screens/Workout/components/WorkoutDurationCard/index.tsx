@@ -49,16 +49,22 @@ export function WorkoutDurationCard(props: WorkoutDurationCardProps) {
                 >
                     {formatTime(config.elapsedSeconds)}
                 </Text>
-                {config.lastDurationSeconds !== null ? (
+                {config.recordDurationSeconds !== null ? (
                     <Text
                         style={{
-                            color: t.textMuted,
+                            color: config.isNewRecord
+                                ? isCompleted
+                                    ? t.success
+                                    : t.accent
+                                : t.textMuted,
                             fontSize: 12,
+                            fontWeight: config.isNewRecord ? '700' : '400',
                             marginTop: 2,
+                            fontVariant: ['tabular-nums'],
                         }}
                     >
                         {translate('workout.duration.lastRecord', {
-                            value: formatTime(config.lastDurationSeconds),
+                            value: formatTime(config.recordDurationSeconds),
                         })}
                     </Text>
                 ) : null}

@@ -7,7 +7,10 @@ import {
     getRestIntervalSeconds,
 } from '@/src/services/restTimerSettings'
 import { getCachedWorkoutData } from '@/src/services/workoutData'
-import { getHistoryEntryPrimaryMetric } from '@/src/utils/workoutRecords'
+import {
+    getHistoryEntryDuration,
+    getHistoryEntryPrimaryMetric,
+} from '@/src/utils/workoutRecords'
 import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BackHandler } from 'react-native'
@@ -163,6 +166,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     const [removedMachineIds, setRemovedMachineIds] = useState<string[]>([])
     const [startedAt, setStartedAt] = useState(() => Date.now())
     const [elapsed, setElapsed] = useState(0)
+    const [durationNowMs, setDurationNowMs] = useState(() => Date.now())
     const [defaultRestSeconds, setDefaultRestSeconds] = useState(
         DEFAULT_REST_INTERVAL_SECONDS,
     )
@@ -521,7 +525,10 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 const nextDraft = getWorkoutDraft(prev[machineId])
 
                 if (nextDraft.duration.startedAt !== null) {
-                    const elapsedSeconds = getDurationElapsedSeconds(nextDraft)
+                    const elapsedSeconds = getDurationElapsedSeconds(
+                        nextDraft,
+                        now,
+                    )
 
                     return {
                         ...prev,
@@ -952,6 +959,27 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         return () => clearInterval(interval)
     }, [restStartedAt, startedAt])
 
+    const hasRunningDuration = useMemo(
+        () =>
+            sessionMachines.some(
+                (item) =>
+                    item.trackingType === 'duration' &&
+                    drafts[item.id]?.duration?.startedAt != null,
+            ),
+        [drafts, sessionMachines],
+    )
+
+    useEffect(() => {
+        if (!hasRunningDuration) return
+
+        setDurationNowMs(Date.now())
+        const interval = setInterval(() => {
+            setDurationNowMs(Date.now())
+        }, 500)
+
+        return () => clearInterval(interval)
+    }, [hasRunningDuration])
+
     useEffect(() => {
         let isMounted = true
         void getRestIntervalSeconds().then((seconds) => {
@@ -1025,24 +1053,36 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                       })
                     : []
 
-            const durationConfig: WorkoutDurationConfig | null =
-                item.trackingType === 'duration'
-                    ? {
-                          trackingType: item.trackingType,
-                          elapsedSeconds: getDurationElapsedSeconds(draft),
-                          state:
-                              draft.duration.startedAt !== null
-                                  ? 'running'
-                                  : draft.duration.accumulatedSeconds > 0
-                                    ? 'completed'
-                                    : 'idle',
-                          lastDurationSeconds:
-                              item.recordSets?.[0]?.durationSeconds &&
-                              item.recordSets[0].durationSeconds > 0
-                                  ? item.recordSets[0].durationSeconds
-                                  : null,
-                      }
-                    : null
+            let durationConfig: WorkoutDurationConfig | null = null
+            if (item.trackingType === 'duration') {
+                const elapsedSeconds = getDurationElapsedSeconds(
+                    draft,
+                    durationNowMs,
+                )
+                const savedRecordSeconds =
+                    item.recordSets && item.recordSets.length > 0
+                        ? getHistoryEntryDuration({ sets: item.recordSets })
+                        : 0
+                const isNewRecord =
+                    savedRecordSeconds > 0 &&
+                    elapsedSeconds > savedRecordSeconds
+
+                durationConfig = {
+                    trackingType: item.trackingType,
+                    elapsedSeconds,
+                    state:
+                        draft.duration.startedAt !== null
+                            ? 'running'
+                            : draft.duration.accumulatedSeconds > 0
+                              ? 'completed'
+                              : 'idle',
+                    recordDurationSeconds:
+                        savedRecordSeconds > 0
+                            ? Math.max(savedRecordSeconds, elapsedSeconds)
+                            : null,
+                    isNewRecord,
+                }
+            }
 
             return {
                 machine: item,
@@ -1053,7 +1093,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 isComplete: isDraftComplete(item, draft),
             }
         })
-    }, [drafts, kgUnit, sessionMachines])
+    }, [drafts, durationNowMs, kgUnit, sessionMachines])
 
     const restRemainingSeconds = restStartedAt
         ? Math.max(0, restTargetSeconds - restElapsed)

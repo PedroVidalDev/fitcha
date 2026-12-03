@@ -80,7 +80,8 @@ export type WorkoutDurationConfig = {
     trackingType: MachineTrackingType
     elapsedSeconds: number
     state: WorkoutDurationState
-    lastDurationSeconds: number | null
+    recordDurationSeconds: number | null
+    isNewRecord: boolean
 }
 
 export type WorkoutMachineProgressItem = {

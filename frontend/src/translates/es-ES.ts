@@ -663,7 +663,7 @@ export const esES: TranslationDictionary = {
     'workout.duration.startCta': 'Iniciar',
     'workout.duration.stopCta': 'Finalizar',
     'workout.duration.restartCta': 'Reiniciar',
-    'workout.duration.lastRecord': 'Ultimo {value}',
+    'workout.duration.lastRecord': 'Récord {value}',
     'workout.fillSeries': 'completa las series del ejercicio',
     'workout.series.confirmCta': 'Confirmar',
     'workout.series.confirmedCta': 'Confirmada',

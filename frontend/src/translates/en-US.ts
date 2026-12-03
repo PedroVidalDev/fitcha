@@ -651,7 +651,7 @@ export const enUS: TranslationDictionary = {
     'workout.duration.startCta': 'Start',
     'workout.duration.stopCta': 'Finish',
     'workout.duration.restartCta': 'Restart',
-    'workout.duration.lastRecord': 'Last {value}',
+    'workout.duration.lastRecord': 'Record {value}',
     'workout.fillSeries': 'fill in the exercise sets',
     'workout.series.confirmCta': 'Confirm',
     'workout.series.confirmedCta': 'Confirmed',

@@ -656,7 +656,7 @@ export const ptBR = {
     'workout.duration.startCta': 'Iniciar',
     'workout.duration.stopCta': 'Finalizar',
     'workout.duration.restartCta': 'Reiniciar',
-    'workout.duration.lastRecord': 'Último {value}',
+    'workout.duration.lastRecord': 'Recorde {value}',
     'workout.fillSeries': 'preencha as séries do exercício',
     'workout.series.confirmCta': 'Confirmar',
     'workout.series.confirmedCta': 'Confirmada',
