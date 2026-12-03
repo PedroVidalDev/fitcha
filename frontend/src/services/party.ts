@@ -3,6 +3,7 @@ import {
     FinishPartyWorkoutPayload,
     FinishPartyWorkoutResponse,
     PartyInvite,
+    PartyLiveExerciseProgress,
     PartySnapshot,
 } from '../dtos/Party'
 import { translateRuntime } from '../translates/runtime'
@@ -201,6 +202,21 @@ export async function finishPartyWorkout(
             ),
         )
     }
+}
+
+export type SyncPartyLiveStatePayload = {
+    currentExerciseKey: string
+    currentExerciseIndex: number
+    restEndsAt: number | null
+    progressByExercise: Record<string, PartyLiveExerciseProgress>
+}
+
+export async function syncPartyLiveState(
+    partyId: string,
+    payload: SyncPartyLiveStatePayload,
+) {
+    ensureApiUrlConfigured()
+    await axiosApp.put(`/me/parties/${partyId}/live-state`, payload)
 }
 
 export async function leaveParty(partyId: string) {

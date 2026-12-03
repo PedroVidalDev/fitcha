@@ -40,6 +40,13 @@ type FinishPartyWorkoutInput struct {
 	Results         []FinishPartyExerciseInput `json:"results"`
 }
 
+type SyncPartyLiveStateInput struct {
+	CurrentExerciseKey   string                                            `json:"currentExerciseKey"`
+	CurrentExerciseIndex int                                               `json:"currentExerciseIndex"`
+	RestEndsAt           *int64                                            `json:"restEndsAt"`
+	ProgressByExercise   map[string]repositories.PartyLiveExerciseProgress `json:"progressByExercise"`
+}
+
 type WSTicketResponseType struct {
 	Ticket           string `json:"ticket"`
 	ExpiresInSeconds int    `json:"expiresInSeconds"`

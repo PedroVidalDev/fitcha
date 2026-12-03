@@ -30,8 +30,7 @@ export function FriendLiveWorkoutView(props: FriendLiveWorkoutViewProps) {
     // Reset manual override when switching to a different friend
     useEffect(() => {
         setPinnedManual(false)
-        setSelectedIdx(friendCurrentIdx)
-    }, [member.userId, friendCurrentIdx])
+    }, [member.userId])
 
     // Auto-follow the friend's current exercise unless user manually tapped another pill
     useEffect(() => {

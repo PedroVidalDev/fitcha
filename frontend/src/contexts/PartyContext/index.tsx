@@ -20,12 +20,15 @@ import {
     useRef,
     useState,
 } from 'react'
+import { AppState, AppStateStatus } from 'react-native'
 import { useAuth } from '../AuthContext'
 import {
     PartyContextValue,
     PartyLogSetEventInput,
     PartySyncStateEventInput,
 } from './types'
+
+const DISCONNECTED_POLL_INTERVAL_MS = 4000
 
 const PartyContext = createContext<PartyContextValue | undefined>(undefined)
 
@@ -42,6 +45,8 @@ export function PartyProvider({ children }: { children: ReactNode }) {
     const partySocketRef = useRef<ManagedWebSocket | null>(null)
     const userSocketRef = useRef<ManagedWebSocket | null>(null)
     const prCounterRef = useRef(0)
+    const stateVersionRef = useRef(0)
+    const eventSeqRef = useRef(0)
     const activePartyId = activeParty?.id ?? null
     const activePartyStatus = activeParty?.status ?? null
     const shouldKeepPartySocket =
@@ -54,13 +59,31 @@ export function PartyProvider({ children }: { children: ReactNode }) {
 
     const refreshActiveParty = useCallback(async () => {
         if (!user) {
+            stateVersionRef.current += 1
             setActiveParty(null)
             return null
         }
 
+        const versionAtStart = stateVersionRef.current
         try {
             const party = await partyService.getActiveParty()
-            setActiveParty(party)
+            if (stateVersionRef.current !== versionAtStart) {
+                return party
+            }
+            setActiveParty((prev) => {
+                if (party) return party
+                if (
+                    prev &&
+                    (prev.status === 'completed' ||
+                        prev.members.some(
+                            (m) =>
+                                m.userId === user.id && m.status === 'finished',
+                        ))
+                ) {
+                    return prev
+                }
+                return null
+            })
             return party
         } catch {
             return null
@@ -135,8 +158,49 @@ export function PartyProvider({ children }: { children: ReactNode }) {
         }
     }, [refreshPendingInvites, user])
 
+    // Refresh party state and pending invites whenever the app returns to foreground
+    useEffect(() => {
+        if (!user) return
+
+        let lastState: AppStateStatus = AppState.currentState
+        const subscription = AppState.addEventListener(
+            'change',
+            (nextState) => {
+                const cameFromBackground =
+                    lastState === 'background' || lastState === 'inactive'
+                lastState = nextState
+
+                if (nextState === 'active' && cameFromBackground) {
+                    void refreshActiveParty()
+                    void refreshPendingInvites()
+                }
+            },
+        )
+
+        return () => {
+            subscription.remove()
+        }
+    }, [refreshActiveParty, refreshPendingInvites, user])
+
+    // Fallback HTTP sync while an open party has no active WebSocket connection
+    useEffect(() => {
+        if (!shouldKeepPartySocket || isConnected) return
+
+        const interval = setInterval(() => {
+            if (AppState.currentState === 'active') {
+                void refreshActiveParty()
+            }
+        }, DISCONNECTED_POLL_INTERVAL_MS)
+
+        return () => {
+            clearInterval(interval)
+        }
+    }, [isConnected, refreshActiveParty, shouldKeepPartySocket])
+
     const handlePartyEnvelope = useCallback(
         (envelope: PartyWsEnvelope) => {
+            stateVersionRef.current += 1
+
             switch (envelope.type) {
                 case 'party.snapshot': {
                     const snapshot = envelope.payload as PartySnapshot
@@ -214,8 +278,17 @@ export function PartyProvider({ children }: { children: ReactNode }) {
                         userId: number
                         online: boolean
                     }
+                    let missingMember = false
                     setActiveParty((prev) => {
                         if (!prev || prev.id !== payload.partyId) return prev
+                        if (
+                            !prev.members.some(
+                                (m) => m.userId === payload.userId,
+                            )
+                        ) {
+                            missingMember = true
+                            return prev
+                        }
                         return {
                             ...prev,
                             members: prev.members.map((m) =>
@@ -234,6 +307,9 @@ export function PartyProvider({ children }: { children: ReactNode }) {
                             ),
                         }
                     })
+                    if (missingMember) {
+                        void refreshActiveParty()
+                    }
                     break
                 }
 
@@ -285,8 +361,17 @@ export function PartyProvider({ children }: { children: ReactNode }) {
                         partyId: string
                         liveState: PartyLiveMemberState
                     }
+                    let missingMember = false
                     setActiveParty((prev) => {
                         if (!prev || prev.id !== payload.partyId) return prev
+                        if (
+                            !prev.members.some(
+                                (m) => m.userId === payload.liveState.userId,
+                            )
+                        ) {
+                            missingMember = true
+                            return prev
+                        }
                         return {
                             ...prev,
                             members: prev.members.map((m) =>
@@ -300,6 +385,9 @@ export function PartyProvider({ children }: { children: ReactNode }) {
                             ),
                         }
                     })
+                    if (missingMember) {
+                        void refreshActiveParty()
+                    }
                     break
                 }
 
@@ -392,7 +480,7 @@ export function PartyProvider({ children }: { children: ReactNode }) {
                 }
             }
         },
-        [user],
+        [refreshActiveParty, user],
     )
 
     // Party room WS lifecycle
@@ -421,6 +509,7 @@ export function PartyProvider({ children }: { children: ReactNode }) {
 
     const createParty = useCallback(async (workoutId: number) => {
         const snapshot = await partyService.createParty(workoutId)
+        stateVersionRef.current += 1
         setActiveParty(snapshot)
         return snapshot
     }, [])
@@ -434,6 +523,7 @@ export function PartyProvider({ children }: { children: ReactNode }) {
                 activePartyId,
                 workoutId,
             )
+            stateVersionRef.current += 1
             setActiveParty(snapshot)
             return snapshot
         },
@@ -452,6 +542,7 @@ export function PartyProvider({ children }: { children: ReactNode }) {
 
     const joinParty = useCallback(async (partyId: string) => {
         const snapshot = await partyService.joinParty(partyId)
+        stateVersionRef.current += 1
         setActiveParty(snapshot)
         setPendingInvites((prev) =>
             prev.filter((invite) => invite.partyId !== partyId),
@@ -461,6 +552,7 @@ export function PartyProvider({ children }: { children: ReactNode }) {
 
     const joinPartyByCode = useCallback(async (code: string) => {
         const snapshot = await partyService.joinPartyByCode(code)
+        stateVersionRef.current += 1
         setActiveParty(snapshot)
         setPendingInvites((prev) =>
             prev.filter((invite) => invite.partyId !== snapshot.id),
@@ -478,6 +570,7 @@ export function PartyProvider({ children }: { children: ReactNode }) {
             throw new Error('Nenhuma party ativa')
         }
         const snapshot = await partyService.startParty(activePartyId)
+        stateVersionRef.current += 1
         setActiveParty(snapshot)
         return snapshot
     }, [activePartyId])
@@ -491,6 +584,7 @@ export function PartyProvider({ children }: { children: ReactNode }) {
                 activePartyId,
                 payload,
             )
+            stateVersionRef.current += 1
             setActiveParty(response.party)
             return response
         },
@@ -502,6 +596,7 @@ export function PartyProvider({ children }: { children: ReactNode }) {
         await partyService.leaveParty(activePartyId)
         partySocketRef.current?.stop()
         partySocketRef.current = null
+        stateVersionRef.current += 1
         setActiveParty(null)
         setIsConnected(false)
     }, [activePartyId])
@@ -524,47 +619,112 @@ export function PartyProvider({ children }: { children: ReactNode }) {
 
     const emitExerciseSelected = useCallback(
         (exerciseKey: string, index: number) => {
-            partySocketRef.current?.send('workout.exercise_selected', {
-                exerciseKey,
-                index,
-            })
+            const requestId = `ev-${++eventSeqRef.current}`
+            return Boolean(
+                partySocketRef.current?.send(
+                    'workout.exercise_selected',
+                    {
+                        exerciseKey,
+                        index,
+                    },
+                    requestId,
+                ),
+            )
         },
         [],
     )
 
     const emitSetLogged = useCallback((input: PartyLogSetEventInput) => {
-        partySocketRef.current?.send('workout.set_logged', input)
+        const requestId = `ev-${++eventSeqRef.current}`
+        return Boolean(
+            partySocketRef.current?.send(
+                'workout.set_logged',
+                input,
+                requestId,
+            ),
+        )
     }, [])
 
     const emitSetUnconfirmed = useCallback(
         (exerciseKey: string, setKey: string) => {
-            partySocketRef.current?.send('workout.set_unconfirmed', {
-                exerciseKey,
-                setKey,
-            })
+            const requestId = `ev-${++eventSeqRef.current}`
+            return Boolean(
+                partySocketRef.current?.send(
+                    'workout.set_unconfirmed',
+                    {
+                        exerciseKey,
+                        setKey,
+                    },
+                    requestId,
+                ),
+            )
         },
         [],
     )
 
     const emitDurationLogged = useCallback(
         (exerciseKey: string, durationSeconds: number) => {
-            partySocketRef.current?.send('workout.duration_logged', {
-                exerciseKey,
-                durationSeconds,
-            })
+            const requestId = `ev-${++eventSeqRef.current}`
+            return Boolean(
+                partySocketRef.current?.send(
+                    'workout.duration_logged',
+                    {
+                        exerciseKey,
+                        durationSeconds,
+                    },
+                    requestId,
+                ),
+            )
         },
         [],
     )
 
     const emitRestTimerUpdated = useCallback((restEndsAt: number | null) => {
-        partySocketRef.current?.send('workout.rest_timer_updated', {
-            restEndsAt,
-        })
+        return Boolean(
+            partySocketRef.current?.send('workout.rest_timer_updated', {
+                restEndsAt,
+            }),
+        )
     }, [])
 
     const emitSyncState = useCallback((input: PartySyncStateEventInput) => {
-        partySocketRef.current?.send('workout.sync_state', input)
+        const requestId = `ev-${++eventSeqRef.current}`
+        return Boolean(
+            partySocketRef.current?.send(
+                'workout.sync_state',
+                input,
+                requestId,
+            ),
+        )
     }, [])
+
+    const syncLiveState = useCallback(
+        async (input: PartySyncStateEventInput) => {
+            const requestId = `ev-${++eventSeqRef.current}`
+            if (
+                partySocketRef.current?.send(
+                    'workout.sync_state',
+                    input,
+                    requestId,
+                )
+            ) {
+                return true
+            }
+            if (!activePartyId) return false
+            try {
+                await partyService.syncPartyLiveState(activePartyId, {
+                    currentExerciseKey: input.currentExerciseKey,
+                    currentExerciseIndex: input.currentExerciseIndex,
+                    restEndsAt: input.restEndsAt ?? null,
+                    progressByExercise: input.progressByExercise,
+                })
+                return true
+            } catch {
+                return false
+            }
+        },
+        [activePartyId],
+    )
 
     const value = useMemo<PartyContextValue>(
         () => ({
@@ -592,6 +752,7 @@ export function PartyProvider({ children }: { children: ReactNode }) {
             emitDurationLogged,
             emitRestTimerUpdated,
             emitSyncState,
+            syncLiveState,
         }),
         [
             activeParty,
@@ -618,6 +779,7 @@ export function PartyProvider({ children }: { children: ReactNode }) {
             emitDurationLogged,
             emitRestTimerUpdated,
             emitSyncState,
+            syncLiveState,
         ],
     )
 

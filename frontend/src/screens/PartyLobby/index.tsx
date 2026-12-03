@@ -7,6 +7,7 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 import { Ionicons } from '@expo/vector-icons'
 import {
     ActivityIndicator,
+    RefreshControl,
     ScrollView,
     Text,
     TouchableOpacity,
@@ -35,11 +36,13 @@ export default function PartyLobbyScreen(props: PartyLobbyScreenProps) {
         isStarting,
         isLeaving,
         isUpdatingWorkout,
+        isRefreshing,
         errorMessage,
         setIsInviteModalVisible,
         setIsCodeModalVisible,
         setIsWorkoutPickerVisible,
         setIsLeaveConfirmVisible,
+        handleRefresh,
         handleStartParty,
         handleSelectWorkout,
         handleInviteFriends,
@@ -77,6 +80,14 @@ export default function PartyLobbyScreen(props: PartyLobbyScreenProps) {
                     gap: 14,
                 }}
                 showsVerticalScrollIndicator={false}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={isRefreshing}
+                        onRefresh={() => void handleRefresh()}
+                        tintColor={t.accent}
+                        colors={[t.accent]}
+                    />
+                }
             >
                 <View
                     style={{

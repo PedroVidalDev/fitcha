@@ -43,10 +43,14 @@ export type PartyContextValue = {
     ) => Promise<FinishPartyWorkoutResponse>
     leaveParty: () => Promise<void>
     clearFinishedParty: () => void
-    emitExerciseSelected: (exerciseKey: string, index: number) => void
-    emitSetLogged: (input: PartyLogSetEventInput) => void
-    emitSetUnconfirmed: (exerciseKey: string, setKey: string) => void
-    emitDurationLogged: (exerciseKey: string, durationSeconds: number) => void
-    emitRestTimerUpdated: (restEndsAt: number | null) => void
-    emitSyncState: (input: PartySyncStateEventInput) => void
+    emitExerciseSelected: (exerciseKey: string, index: number) => boolean
+    emitSetLogged: (input: PartyLogSetEventInput) => boolean
+    emitSetUnconfirmed: (exerciseKey: string, setKey: string) => boolean
+    emitDurationLogged: (
+        exerciseKey: string,
+        durationSeconds: number,
+    ) => boolean
+    emitRestTimerUpdated: (restEndsAt: number | null) => boolean
+    emitSyncState: (input: PartySyncStateEventInput) => boolean
+    syncLiveState: (input: PartySyncStateEventInput) => Promise<boolean>
 }
