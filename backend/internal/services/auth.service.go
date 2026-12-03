@@ -22,6 +22,8 @@ type AuthService struct {
 	verificationTokens  repositories.IEmailVerificationTokenRepository
 	passwordResetTokens repositories.IPasswordResetTokenRepository
 	emails              jobs.EmailJobEnqueuer
+	googleClient        auth.IGoogleOAuthClient
+	googleStore         auth.IGoogleAuthStore
 	now                 func() time.Time
 	generateTokenPair   func() (string, string, error)
 }
@@ -43,11 +45,18 @@ func NewAuthService(
 }
 
 func (s *AuthService) Login(email, password string) (dtos.AuthResponseType, error) {
-	user, err := s.repo.FindByEmail(email)
+	user, err := s.repo.FindByEmail(strings.ToLower(strings.TrimSpace(email)))
 	if err != nil {
 		return dtos.AuthResponseType{}, newAuthError(
 			AuthErrorInvalidCredentials,
 			"email ou senha incorretos",
+		)
+	}
+
+	if !user.HasPassword() {
+		return dtos.AuthResponseType{}, newAuthError(
+			AuthErrorGoogleAccountOnly,
+			"esta conta utiliza login com Google. Entre com o Google ou defina uma senha em Esqueci minha senha",
 		)
 	}
 
@@ -84,8 +93,8 @@ func (s *AuthService) Register(name, email, password string) (dtos.RegisterRespo
 	}
 
 	user := models.User{
-		Name:     name,
-		Email:    email,
+		Name:     strings.TrimSpace(name),
+		Email:    strings.ToLower(strings.TrimSpace(email)),
 		Password: string(hashedPassword),
 		Verified: false,
 	}
@@ -258,12 +267,21 @@ func (s *AuthService) ChangePassword(userID uint, currentPassword, newPassword s
 		return newAuthError(AuthErrorUserNotFound, "usuario nao encontrado")
 	}
 
-	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(currentPassword))
-	if err != nil {
-		return newAuthError(
-			AuthErrorCurrentPasswordInvalid,
-			"senha atual incorreta",
-		)
+	if user.HasPassword() {
+		if strings.TrimSpace(currentPassword) == "" {
+			return newAuthError(
+				AuthErrorCurrentPasswordInvalid,
+				"senha atual incorreta",
+			)
+		}
+
+		err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(currentPassword))
+		if err != nil {
+			return newAuthError(
+				AuthErrorCurrentPasswordInvalid,
+				"senha atual incorreta",
+			)
+		}
 	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)

@@ -22,14 +22,16 @@ func authErrorResponse(err error) (int, gin.H) {
 		status := http.StatusBadRequest
 
 		switch authErr.Code {
-		case services.AuthErrorInvalidCredentials:
+		case services.AuthErrorInvalidCredentials, services.AuthErrorInvalidGoogleTicket:
 			status = http.StatusUnauthorized
 		case services.AuthErrorEmailAlreadyExists:
 			status = http.StatusConflict
-		case services.AuthErrorEmailNotVerified:
+		case services.AuthErrorEmailNotVerified, services.AuthErrorGoogleAccountOnly, services.AuthErrorGoogleEmailUnverified:
 			status = http.StatusForbidden
 		case services.AuthErrorUserNotFound:
 			status = http.StatusNotFound
+		case services.AuthErrorGoogleNotConfigured:
+			status = http.StatusServiceUnavailable
 		}
 
 		return status, gin.H{
@@ -72,6 +74,67 @@ func (c *AuthController) Login(ctx *gin.Context) {
 	}
 
 	authResponse, err := c.service.Login(input.Email, input.Password)
+	if err != nil {
+		status, payload := authErrorResponse(err)
+		middlewares.AbortWithErrorPayload(ctx, status, err, payload)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, authResponse)
+}
+
+func (c *AuthController) GoogleStart(ctx *gin.Context) {
+	redirectURI := ctx.Query("redirect_uri")
+	authURL, err := c.service.StartGoogleAuth(ctx.Request.Context(), redirectURI)
+	if err != nil {
+		status, payload := authErrorResponse(err)
+		middlewares.RecordError(ctx, status, err)
+		renderVerificationHTML(ctx, status, "Login com Google indisponivel", payload["error"].(string))
+		return
+	}
+
+	ctx.Redirect(http.StatusFound, authURL)
+}
+
+func (c *AuthController) GoogleCallback(ctx *gin.Context) {
+	state := ctx.Query("state")
+	if googleErr := strings.TrimSpace(ctx.Query("error")); googleErr != "" {
+		if target := c.service.ResolveGoogleErrorRedirect(ctx.Request.Context(), state, googleErr); target != "" {
+			ctx.Redirect(http.StatusFound, target)
+			return
+		}
+		renderVerificationHTML(
+			ctx,
+			http.StatusBadRequest,
+			"Login com Google cancelado",
+			"Nao foi possivel concluir o login com Google. Voce pode fechar esta pagina e tentar novamente no app.",
+		)
+		return
+	}
+
+	redirectURL, err := c.service.CompleteGoogleAuthCallback(
+		ctx.Request.Context(),
+		ctx.Query("code"),
+		state,
+	)
+	if err != nil {
+		status, payload := authErrorResponse(err)
+		middlewares.RecordError(ctx, status, err)
+		renderVerificationHTML(ctx, status, "Falha no login com Google", payload["error"].(string))
+		return
+	}
+
+	ctx.Redirect(http.StatusFound, redirectURL)
+}
+
+func (c *AuthController) GoogleExchange(ctx *gin.Context) {
+	var input dtos.ExchangeGoogleTicketType
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
+	authResponse, err := c.service.ExchangeGoogleTicket(ctx.Request.Context(), input.Ticket)
 	if err != nil {
 		status, payload := authErrorResponse(err)
 		middlewares.AbortWithErrorPayload(ctx, status, err, payload)

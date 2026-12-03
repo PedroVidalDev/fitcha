@@ -6,6 +6,7 @@ import (
 	"fitcha/internal/jobs"
 	"fitcha/internal/repositories"
 	"fitcha/internal/services"
+	"fitcha/pkg/auth"
 	"fitcha/pkg/mercadopago"
 	"fitcha/pkg/queue"
 	"fitcha/pkg/realtime"
@@ -74,14 +75,20 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB) {
 	redisClient := queue.NewRedisClientFromEnv()
 	var partyLiveStore repositories.IPartyLiveStore
 	var wsTicketStore realtime.ITicketStore
+	var googleAuthStore auth.IGoogleAuthStore
 	if queue.IsRedisAvailable(redisClient) {
 		partyLiveStore = repositories.NewRedisPartyLiveStore(redisClient)
 		wsTicketStore = realtime.NewRedisTicketStore(redisClient)
+		googleAuthStore = auth.NewRedisGoogleAuthStore(redisClient)
 	} else {
-		log.Printf("Aviso: Redis indisponivel para Workout Party; usando armazenamento em memoria")
+		log.Printf("Aviso: Redis indisponivel para Workout Party/Google Auth; usando armazenamento em memoria")
 		partyLiveStore = repositories.NewMemoryPartyLiveStore()
 		wsTicketStore = realtime.NewMemoryTicketStore()
+		googleAuthStore = auth.NewMemoryGoogleAuthStore()
 	}
+
+	googleOAuthClient := auth.NewGoogleOAuthClient(auth.LoadGoogleOAuthConfigFromEnv())
+	authService.ConfigureGoogleAuth(googleOAuthClient, googleAuthStore)
 
 	partyRepo := repositories.NewPartyRepository(db)
 	partyService := services.NewPartyService(
