@@ -1,13 +1,18 @@
 package routes
 
 import (
+	"context"
 	"fitcha/internal/controllers"
 	"fitcha/internal/jobs"
 	"fitcha/internal/repositories"
 	"fitcha/internal/services"
+	"fitcha/pkg/auth"
 	"fitcha/pkg/mercadopago"
 	"fitcha/pkg/queue"
+	"fitcha/pkg/realtime"
+	"log"
 	"os"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -66,6 +71,49 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB) {
 	friendService := services.NewFriendService(friendRepo, authRepo, userMachineRepo, historyRepo, workoutRepo)
 	friendController := controllers.NewFriendController(friendService)
 
+	realtimeHub := realtime.NewHub()
+	redisClient := queue.NewRedisClientFromEnv()
+	var partyLiveStore repositories.IPartyLiveStore
+	var wsTicketStore realtime.ITicketStore
+	var googleAuthStore auth.IGoogleAuthStore
+	if queue.IsRedisAvailable(redisClient) {
+		partyLiveStore = repositories.NewRedisPartyLiveStore(redisClient)
+		wsTicketStore = realtime.NewRedisTicketStore(redisClient)
+		googleAuthStore = auth.NewRedisGoogleAuthStore(redisClient)
+	} else {
+		log.Printf("Aviso: Redis indisponivel para Workout Party/Google Auth; usando armazenamento em memoria")
+		partyLiveStore = repositories.NewMemoryPartyLiveStore()
+		wsTicketStore = realtime.NewMemoryTicketStore()
+		googleAuthStore = auth.NewMemoryGoogleAuthStore()
+	}
+
+	googleOAuthClient := auth.NewGoogleOAuthClient(auth.LoadGoogleOAuthConfigFromEnv())
+	authService.ConfigureGoogleAuth(googleOAuthClient, googleAuthStore)
+
+	partyRepo := repositories.NewPartyRepository(db)
+	partyService := services.NewPartyService(
+		db,
+		partyRepo,
+		partyLiveStore,
+		friendRepo,
+		authRepo,
+		workoutRepo,
+		userMachineRepo,
+		historyRepo,
+		historyService,
+		realtimeHub,
+	)
+	partyController := controllers.NewPartyController(partyService, wsTicketStore)
+	partyWSController := controllers.NewPartyWSController(partyService, realtimeHub, wsTicketStore)
+
+	go func() {
+		ticker := time.NewTicker(5 * time.Minute)
+		defer ticker.Stop()
+		for range ticker.C {
+			_, _ = partyService.ExpireStaleParties(context.Background())
+		}
+	}()
+
 	RegisterAuthRoutes(r, authController)
 	RegisterAppReleaseRoutes(r, appReleaseController)
 	RegisterCreditRoutes(r, creditController)
@@ -74,6 +122,7 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB) {
 	RegisterWorkoutRoutes(r, workoutController)
 	RegisterHistoryRoutes(r, historyController)
 	RegisterFriendRoutes(r, friendController)
+	RegisterPartyRoutes(r, partyController, partyWSController)
 	uploads := r.Group("/uploads/machines")
 	uploads.Use(func(ctx *gin.Context) {
 		ctx.Header("Cache-Control", "public, max-age=31536000, immutable")

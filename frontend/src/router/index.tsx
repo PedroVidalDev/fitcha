@@ -30,6 +30,8 @@ import FriendProfileScreen from '../screens/FriendProfile'
 import FriendsScreen from '../screens/Friends'
 import HomeScreen from '../screens/Home'
 import LoginScreen from '../screens/Login'
+import PartyLobbyScreen from '../screens/PartyLobby'
+import PartySummaryScreen from '../screens/PartySummary'
 import ProfileScreen from '../screens/Profile'
 import ProfilePreferencesScreen from '../screens/ProfilePreferences'
 import ProfileSecurityScreen from '../screens/ProfileSecurity'
@@ -375,6 +377,24 @@ export function AppNavigator() {
                                 options={{
                                     headerShown: false,
                                     animation: 'slide_from_bottom',
+                                    gestureEnabled: false,
+                                }}
+                            />
+
+                            <Stack.Screen
+                                name='PartyLobby'
+                                component={PartyLobbyScreen}
+                                options={{
+                                    title: translate('party.lobby.title'),
+                                }}
+                            />
+
+                            <Stack.Screen
+                                name='PartySummary'
+                                component={PartySummaryScreen}
+                                options={{
+                                    title: translate('party.summary.navTitle'),
+                                    headerBackVisible: false,
                                     gestureEnabled: false,
                                 }}
                             />

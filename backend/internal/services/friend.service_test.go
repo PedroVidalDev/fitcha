@@ -70,6 +70,7 @@ type stubUserRepo struct {
 }
 
 func (r *stubUserRepo) FindByEmail(email string) (models.User, error) { return models.User{}, gorm.ErrRecordNotFound }
+func (r *stubUserRepo) FindByGoogleID(googleID string) (models.User, error) { return models.User{}, gorm.ErrRecordNotFound }
 func (r *stubUserRepo) FindByID(userID uint) (models.User, error) {
 	user, ok := r.users[userID]
 	if !ok {
@@ -79,6 +80,7 @@ func (r *stubUserRepo) FindByID(userID uint) (models.User, error) {
 }
 func (r *stubUserRepo) CreateUser(p models.User) (models.User, error)           { return p, nil }
 func (r *stubUserRepo) VerifyUser(userID uint) (models.User, error)             { return models.User{}, nil }
+func (r *stubUserRepo) LinkGoogleAccount(userID uint, googleID string, avatar string, verify bool) (models.User, error) { return models.User{}, nil }
 func (r *stubUserRepo) UpdatePassword(userID uint, password string) (models.User, error) { return models.User{}, nil }
 func (r *stubUserRepo) UpdateAvatar(userID uint, avatar string) (models.User, error)     { return models.User{}, nil }
 func (r *stubUserRepo) AddCredits(userID uint, amount int) (models.User, error) { return models.User{}, nil }

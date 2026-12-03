@@ -14,6 +14,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native'
+import { FriendAddedModal } from './components/FriendAddedModal'
 import { FriendListItem } from './components/FriendListItem'
 import { FriendsActionBar } from './components/FriendsActionBar'
 import { MyQrCodeModal } from './components/MyQrCodeModal'
@@ -56,6 +57,10 @@ export default function FriendsScreen() {
         confirmAddScannedFriend,
         removeTarget,
         isRemoving,
+        addedFriend,
+        closeAddedFriendModal,
+        removeErrorMessage,
+        closeRemoveErrorModal,
         requestRemoveFriend,
         cancelRemoveFriend,
         confirmRemoveFriend,
@@ -304,6 +309,28 @@ export default function FriendsScreen() {
                 isBusy={isRemoving}
                 onClose={cancelRemoveFriend}
                 onConfirm={confirmRemoveFriend}
+            />
+
+            <FriendAddedModal
+                friend={addedFriend}
+                onClose={closeAddedFriendModal}
+                onViewProfile={(friend) => {
+                    closeAddedFriendModal()
+                    navigation.navigate('FriendProfile', {
+                        friendId: friend.id,
+                    })
+                }}
+            />
+
+            <ConfirmModal
+                visible={Boolean(removeErrorMessage)}
+                title={translate('friends.remove.title')}
+                message={removeErrorMessage ?? ''}
+                confirmLabel={translate('common.actions.close')}
+                hideCancel
+                confirmVariant='accent'
+                onClose={closeRemoveErrorModal}
+                onConfirm={closeRemoveErrorModal}
             />
         </View>
     )

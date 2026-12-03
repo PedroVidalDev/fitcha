@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AuthProvider } from './src/contexts/AuthContext'
 import { I18nProvider } from './src/contexts/I18nContext'
+import { PartyProvider } from './src/contexts/PartyContext'
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext'
 import { AppNavigator } from './src/router'
 
@@ -23,9 +24,11 @@ export default function App() {
             <SafeAreaProvider>
                 <I18nProvider>
                     <AuthProvider>
-                        <ThemeProvider>
-                            <InnerApp />
-                        </ThemeProvider>
+                        <PartyProvider>
+                            <ThemeProvider>
+                                <InnerApp />
+                            </ThemeProvider>
+                        </PartyProvider>
                     </AuthProvider>
                 </I18nProvider>
             </SafeAreaProvider>

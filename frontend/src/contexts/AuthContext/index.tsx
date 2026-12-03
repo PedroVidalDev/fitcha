@@ -27,6 +27,11 @@ import {
     setAxiosAuthToken,
 } from '../../services/axios'
 import { clearScheduledNotifications } from '../../services/notifications'
+import {
+    consumeWebGoogleCallbackTicket,
+    exchangeGoogleAuthTicket,
+    startGoogleAuthBrowser,
+} from '../../services/googleAuth'
 import { clearData } from '../../services/storage'
 import { getMe } from '../../services/userProfile'
 import { resetWorkoutSyncState } from '../../services/workoutData'
@@ -53,6 +58,7 @@ const AuthContext = createContext<AuthContextValue>({
     isLoading: true,
     isSessionExpiredNoticeVisible: false,
     login: async () => {},
+    loginWithGoogle: async () => false,
     register: async () => ({ message: '', email: '' }),
     requestPasswordReset: async () => ({ message: '' }),
     dismissSessionExpiredNotice: () => {},
@@ -83,6 +89,7 @@ function normalizeUser(user: ApiUser): User {
         updatedAt: user.UpdatedAt,
         credits: typeof user.credits === 'number' ? user.credits : 0,
         verified: user.verified !== false,
+        hasPassword: user.hasPassword !== false,
         avatar: typeof user.avatar === 'string' ? user.avatar : '',
         name: user.name,
         email: user.email,
@@ -125,6 +132,10 @@ function parseStoredSession(raw: string): StoredAuthSession | null {
             verified:
                 typeof (parsed.user as User).verified === 'boolean'
                     ? (parsed.user as User).verified
+                    : true,
+            hasPassword:
+                typeof (parsed.user as User).hasPassword === 'boolean'
+                    ? (parsed.user as User).hasPassword
                     : true,
             avatar:
                 typeof (parsed.user as User).avatar === 'string'
@@ -347,6 +358,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         const restoreSession = async () => {
             try {
+                const webCallback = consumeWebGoogleCallbackTicket()
+                if (webCallback.ticket) {
+                    try {
+                        const response = await exchangeGoogleAuthTicket(
+                            webCallback.ticket,
+                        )
+                        await persistSession(
+                            buildSession(
+                                response.token,
+                                normalizeUser(response.user),
+                            ),
+                        )
+                        return
+                    } catch {
+                        // Fall through to normal session restore if ticket exchange failed
+                    }
+                }
+
                 const raw = await AsyncStorage.getItem(AUTH_KEY)
 
                 if (!raw) {
@@ -406,6 +435,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         [persistSession],
     )
 
+    const loginWithGoogle = useCallback(async () => {
+        try {
+            const browserResult = await startGoogleAuthBrowser()
+            if (browserResult.status !== 'success') {
+                return false
+            }
+
+            const response = await exchangeGoogleAuthTicket(
+                browserResult.ticket,
+            )
+            await persistSession(
+                buildSession(response.token, normalizeUser(response.user)),
+            )
+            return true
+        } catch (error) {
+            throw buildAuthRequestError(
+                error,
+                'Nao foi possivel entrar com Google',
+            )
+        }
+    }, [persistSession])
+
     const register = useCallback(
         async (name: string, email: string, password: string) => {
             try {
@@ -451,21 +502,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }, [])
 
-    const changePassword = useCallback(async (input: ChangePasswordInput) => {
-        try {
-            ensureApiUrlConfigured()
+    const changePassword = useCallback(
+        async (input: ChangePasswordInput) => {
+            try {
+                ensureApiUrlConfigured()
 
-            await axiosApp.patch('/me/password', {
-                currentPassword: input.currentPassword,
-                newPassword: input.newPassword,
-            })
-        } catch (error) {
-            throw buildAuthRequestError(
-                error,
-                'Nao foi possivel atualizar a senha',
-            )
-        }
-    }, [])
+                await axiosApp.patch('/me/password', {
+                    currentPassword: input.currentPassword,
+                    newPassword: input.newPassword,
+                })
+
+                const currentSession = sessionRef.current
+                if (currentSession && !currentSession.user.hasPassword) {
+                    await persistSession(
+                        buildSession(currentSession.token, {
+                            ...currentSession.user,
+                            hasPassword: true,
+                        }),
+                        false,
+                    )
+                }
+            } catch (error) {
+                throw buildAuthRequestError(
+                    error,
+                    'Nao foi possivel atualizar a senha',
+                )
+            }
+        },
+        [persistSession],
+    )
 
     const setCredits = useCallback(
         async (credits: number) => {
@@ -519,7 +584,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 currentUser.email === normalized.email &&
                 (currentUser.avatar ?? '') === (normalized.avatar ?? '') &&
                 currentUser.credits === normalized.credits &&
-                currentUser.verified === normalized.verified
+                currentUser.verified === normalized.verified &&
+                currentUser.hasPassword === normalized.hasPassword
             ) {
                 return
             }
@@ -559,6 +625,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 isLoading,
                 isSessionExpiredNoticeVisible,
                 login,
+                loginWithGoogle,
                 register,
                 requestPasswordReset,
                 dismissSessionExpiredNotice,

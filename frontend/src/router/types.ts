@@ -15,7 +15,9 @@ export type RootStackParamList = {
     MainTabs: NavigatorScreenParams<MainTabParamList> | undefined
     Day: { workoutId: number }
     MachineDetail: { machineId: string; catalogMachine?: CatalogMachine }
-    Workout: { workoutId: number; resume?: boolean }
+    Workout: { workoutId: number; resume?: boolean; partyId?: string }
+    PartyLobby: { partyId?: string } | undefined
+    PartySummary: { partyId: string }
     ProfilePreferences: undefined
     ProfileSecurity: undefined
     Friends: undefined

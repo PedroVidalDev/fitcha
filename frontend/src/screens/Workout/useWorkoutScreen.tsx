@@ -1,12 +1,23 @@
 import { AddMachineOption } from '@/src/components/AddMachineModal/types'
+import { useAuth } from '@/src/contexts/AuthContext'
+import { useParty } from '@/src/contexts/PartyContext'
 import { HistorySet } from '@/src/dtos/HistoryEntry'
+import {
+    FinishPartyExercisePayload,
+    PartyLiveExerciseProgress,
+    PartyLiveMemberState,
+    PartySnapshot,
+} from '@/src/dtos/Party'
 import { useWorkoutMachines } from '@/src/hooks/useWorkoutMachines'
 import { getMachineHistoryRecord } from '@/src/services/history'
 import {
     DEFAULT_REST_INTERVAL_SECONDS,
     getRestIntervalSeconds,
 } from '@/src/services/restTimerSettings'
-import { getCachedWorkoutData } from '@/src/services/workoutData'
+import {
+    getCachedWorkoutData,
+    markWorkoutDataStale,
+} from '@/src/services/workoutData'
 import {
     getHistoryEntryDuration,
     getHistoryEntryPrimaryMetric,
@@ -149,10 +160,133 @@ function formatPreviousSetLabel(
     return '—'
 }
 
+function buildPartyMachines(party: PartySnapshot): WorkoutMachine[] {
+    return party.exercises.map((ex) => {
+        const personalHistory = party.myHistoryByExercise?.[ex.exerciseKey]
+        return {
+            id: ex.exerciseKey,
+            catalogMachineId: ex.catalogMachineId || undefined,
+            name: ex.name,
+            description: ex.description ?? '',
+            instructions: ex.instructions ?? [],
+            photo: ex.photo ?? '',
+            images: ex.images ?? [],
+            categoryKey: ex.categoryKey,
+            substitutionGroup: ex.substitutionGroup || undefined,
+            trackingType: ex.trackingType,
+            requiresWeight: ex.requiresWeight,
+            lastWeight: personalHistory?.lastWeight ?? null,
+            lastSets: personalHistory?.lastSets ?? null,
+            recordSets: personalHistory?.recordSets ?? null,
+        }
+    })
+}
+
+function hydrateDraftsFromPartyLiveState(
+    liveState?: PartyLiveMemberState,
+): WorkoutDraftMap {
+    if (!liveState?.progressByExercise) return {}
+
+    const map: WorkoutDraftMap = {}
+    for (const [exerciseKey, progress] of Object.entries(
+        liveState.progressByExercise,
+    )) {
+        const draft = getWorkoutDraft(undefined)
+        if (progress.sets) {
+            for (const set of progress.sets) {
+                if (
+                    set.key === 'set1' ||
+                    set.key === 'set2' ||
+                    set.key === 'set3'
+                ) {
+                    draft.sets[set.key] = {
+                        weight: set.weight > 0 ? String(set.weight) : '',
+                        reps: set.reps > 0 ? String(set.reps) : '',
+                    }
+                    draft.confirmed[set.key] = set.confirmed
+                }
+            }
+        }
+        if (progress.durationSeconds > 0) {
+            draft.duration = {
+                startedAt: null,
+                accumulatedSeconds: progress.durationSeconds,
+            }
+        }
+        map[exerciseKey] = draft
+    }
+    return map
+}
+
+function draftsToPartyProgress(
+    machines: WorkoutMachine[],
+    drafts: WorkoutDraftMap,
+): Record<string, PartyLiveExerciseProgress> {
+    const out: Record<string, PartyLiveExerciseProgress> = {}
+    for (const machine of machines) {
+        const draft = getWorkoutDraft(drafts[machine.id])
+        if (machine.trackingType === 'duration') {
+            if (draft.duration.accumulatedSeconds > 0) {
+                out[machine.id] = {
+                    durationSeconds: draft.duration.accumulatedSeconds,
+                    isComplete: true,
+                }
+            }
+            continue
+        }
+
+        const sets = WORKOUT_SET_KEYS.filter((key) => draft.confirmed[key]).map(
+            (key) => {
+                const rawSet = draft.sets[key]
+                const weight = machine.requiresWeight
+                    ? parseWeight(rawSet.weight)
+                    : 0
+                const reps = parseReps(rawSet.reps)
+                return {
+                    key,
+                    weight: Number.isNaN(weight) ? 0 : weight,
+                    reps: Number.isNaN(reps) ? 0 : reps,
+                    confirmed: true,
+                }
+            },
+        )
+        if (sets.length > 0) {
+            out[machine.id] = {
+                sets,
+                durationSeconds: 0,
+                isComplete: sets.length >= WORKOUT_SET_KEYS.length,
+            }
+        }
+    }
+    return out
+}
+
 export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     const { navigation, route } = params
     const workoutId = route.params.workoutId
-    const shouldResume = !!route.params.resume
+    const partyId = route.params.partyId
+    const isPartyMode = Boolean(partyId)
+    const shouldResume = !!route.params.resume && !isPartyMode
+
+    const { user } = useAuth()
+    const {
+        activeParty,
+        isConnected: isPartyConnected,
+        latestPrNotice,
+        clearPrNotice,
+        refreshActiveParty,
+        finishPartyWorkout,
+        leaveParty,
+        emitExerciseSelected,
+        emitSetLogged,
+        emitSetUnconfirmed,
+        emitDurationLogged,
+        emitRestTimerUpdated,
+        emitSyncState,
+    } = useParty()
+    const partySnapshot =
+        isPartyMode && activeParty?.id === partyId ? activeParty : null
+    const [viewingUserId, setViewingUserId] = useState<number>(user?.id ?? 0)
 
     const { t: translate } = useI18n()
     const { machines, refresh, isLoading } = useWorkoutMachines(workoutId)
@@ -178,12 +312,36 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     const [modal, setModal] = useState<WorkoutModalConfig | null>(null)
     const [prCelebration, setPrCelebration] =
         useState<WorkoutPrCelebrationState | null>(null)
-    const [isSessionReady, setIsSessionReady] = useState(!shouldResume)
+    const [isSessionReady, setIsSessionReady] = useState(
+        !shouldResume && !isPartyMode,
+    )
     const celebratedMachineIdsRef = useRef(new Set<string>())
     const celebrationSequenceRef = useRef(0)
     const allowExitRef = useRef(false)
+    const hydratedPartyRef = useRef<string | null>(null)
+    const prevPartyConnectedRef = useRef(false)
+
+    useEffect(() => {
+        if (user?.id && viewingUserId === 0) {
+            setViewingUserId(user.id)
+        }
+    }, [user?.id, viewingUserId])
+
+    useEffect(() => {
+        if (!isPartyMode || partySnapshot) return
+        void refreshActiveParty()
+    }, [isPartyMode, partySnapshot, refreshActiveParty])
+
+    const partyMachines = useMemo<WorkoutMachine[]>(() => {
+        if (!partySnapshot) return []
+        return buildPartyMachines(partySnapshot)
+    }, [partySnapshot])
 
     const sessionMachines = useMemo<WorkoutMachine[]>(() => {
+        if (isPartyMode) {
+            return partyMachines
+        }
+
         const replacements = new Map(
             temporaryMachines
                 .filter((item) => !!item.replacesMachineId)
@@ -206,7 +364,13 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         )
 
         return [...plannedMachines, ...addedMachines]
-    }, [machines, removedMachineIds, temporaryMachines])
+    }, [
+        isPartyMode,
+        machines,
+        partyMachines,
+        removedMachineIds,
+        temporaryMachines,
+    ])
 
     const completedCount = sessionMachines.filter((item) =>
         isDraftComplete(item, drafts[item.id]),
@@ -290,19 +454,35 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     }
 
     const startRestTimer = useCallback(() => {
+        const now = Date.now()
         setRestTargetSeconds(defaultRestSeconds)
-        setRestStartedAt(Date.now())
+        setRestStartedAt(now)
         setRestElapsed(0)
-    }, [defaultRestSeconds])
+        if (isPartyMode) {
+            emitRestTimerUpdated(now + defaultRestSeconds * 1000)
+        }
+    }, [defaultRestSeconds, emitRestTimerUpdated, isPartyMode])
 
     const skipRestTimer = useCallback(() => {
         setRestStartedAt(null)
         setRestElapsed(0)
-    }, [])
+        if (isPartyMode) {
+            emitRestTimerUpdated(null)
+        }
+    }, [emitRestTimerUpdated, isPartyMode])
 
-    const adjustRestTimer = useCallback((deltaSeconds: number) => {
-        setRestTargetSeconds((prev) => Math.max(15, prev + deltaSeconds))
-    }, [])
+    const adjustRestTimer = useCallback(
+        (deltaSeconds: number) => {
+            setRestTargetSeconds((prev) => {
+                const next = Math.max(15, prev + deltaSeconds)
+                if (isPartyMode && restStartedAt) {
+                    emitRestTimerUpdated(restStartedAt + next * 1000)
+                }
+                return next
+            })
+        },
+        [emitRestTimerUpdated, isPartyMode, restStartedAt],
+    )
 
     const updateDraftField = useCallback(
         (
@@ -365,6 +545,9 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                         },
                     }
                 })
+                if (isPartyMode) {
+                    emitSetUnconfirmed(machineId, field)
+                }
                 return
             }
 
@@ -423,6 +606,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 key === field ? true : machineDraft.confirmed[key],
             )
 
+            let hitNewPr = false
             if (
                 allSetsWillBeConfirmed &&
                 targetMachine.recordSets &&
@@ -451,6 +635,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 )
 
                 if (currentRecord > previousRecord) {
+                    hitNewPr = true
                     celebratedMachineIdsRef.current.add(machineId)
                     celebrationSequenceRef.current += 1
                     setPrCelebration({
@@ -464,9 +649,28 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 }
             }
 
+            if (isPartyMode) {
+                emitSetLogged({
+                    exerciseKey: machineId,
+                    setKey: field,
+                    weight: targetMachine.requiresWeight
+                        ? parseWeight(resolvedWeight)
+                        : 0,
+                    reps: parseReps(resolvedReps),
+                    isPr: hitNewPr,
+                })
+            }
+
             startRestTimer()
         },
-        [drafts, sessionMachines, startRestTimer],
+        [
+            drafts,
+            emitSetLogged,
+            emitSetUnconfirmed,
+            isPartyMode,
+            sessionMachines,
+            startRestTimer,
+        ],
     )
 
     const fillFromPrevious = useCallback(
@@ -555,13 +759,26 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             })
 
             if (isRunning) {
+                if (isPartyMode) {
+                    emitDurationLogged(
+                        machineId,
+                        getDurationElapsedSeconds(draft, now),
+                    )
+                }
                 startRestTimer()
                 return
             }
 
             skipRestTimer()
         },
-        [drafts, sessionMachines, skipRestTimer, startRestTimer],
+        [
+            drafts,
+            emitDurationLogged,
+            isPartyMode,
+            sessionMachines,
+            skipRestTimer,
+            startRestTimer,
+        ],
     )
 
     const buildResults = useCallback(
@@ -750,6 +967,67 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
     const finishWorkout = useCallback(
         async (finalResults: WorkoutResult[]) => {
+            if (isPartyMode && partyId) {
+                try {
+                    const partyResults: FinishPartyExercisePayload[] =
+                        sessionMachines
+                            .map((machine) => {
+                                if (
+                                    !isDraftComplete(
+                                        machine,
+                                        drafts[machine.id],
+                                    )
+                                ) {
+                                    return null
+                                }
+                                const draft = getWorkoutDraft(
+                                    drafts[machine.id],
+                                )
+                                if (machine.trackingType === 'duration') {
+                                    return {
+                                        exerciseKey: machine.id,
+                                        sets: [
+                                            {
+                                                weight: 0,
+                                                reps: 0,
+                                                durationSeconds:
+                                                    draft.duration
+                                                        .accumulatedSeconds,
+                                            },
+                                        ],
+                                    }
+                                }
+                                return {
+                                    exerciseKey: machine.id,
+                                    sets: WORKOUT_SET_KEYS.map((key) => ({
+                                        weight: machine.requiresWeight
+                                            ? parseWeight(
+                                                  draft.sets[key].weight,
+                                              )
+                                            : 0,
+                                        reps: parseReps(draft.sets[key].reps),
+                                        durationSeconds: 0,
+                                    })),
+                                }
+                            })
+                            .filter(
+                                (item): item is FinishPartyExercisePayload =>
+                                    item !== null,
+                            )
+
+                    await finishPartyWorkout({
+                        durationSeconds: elapsed,
+                        results: partyResults,
+                    })
+                    markWorkoutDataStale()
+                    allowExitRef.current = true
+                    navigation.replace('PartySummary', { partyId })
+                } catch {
+                    showSaveErrorModal()
+                }
+                return
+            }
+
             if (finalResults.length === 0) {
                 showEmptyWorkoutModal()
                 return
@@ -764,7 +1042,14 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             }
         },
         [
+            drafts,
+            elapsed,
+            finishPartyWorkout,
+            isPartyMode,
+            navigation,
+            partyId,
             saveWorkout,
+            sessionMachines,
             showEmptyWorkoutModal,
             showSavedWorkoutModal,
             showSaveErrorModal,
@@ -812,6 +1097,23 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     ])
 
     const handleQuit = useCallback(() => {
+        if (isPartyMode) {
+            openModal({
+                title: translate('party.leaveConfirm.title'),
+                message: translate('party.leaveConfirm.message'),
+                confirmLabel: translate('party.leaveConfirm.confirm'),
+                confirmVariant: 'danger',
+                onConfirm: () => {
+                    void leaveParty()
+                        .catch(() => {})
+                        .finally(() => {
+                            exitWorkoutScreen()
+                        })
+                },
+            })
+            return
+        }
+
         openModal({
             title: translate('workout.quit.title'),
             message: translate('workout.quit.message'),
@@ -821,7 +1123,14 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 void clearAndExitWorkout()
             },
         })
-    }, [clearAndExitWorkout, openModal, translate])
+    }, [
+        clearAndExitWorkout,
+        exitWorkoutScreen,
+        isPartyMode,
+        leaveParty,
+        openModal,
+        translate,
+    ])
 
     useEffect(() => {
         const unsubscribe = navigation.addListener('beforeRemove', (event) => {
@@ -847,7 +1156,68 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         }
     }, [handleQuit, navigation])
 
+    // Hydrate party workout session from server liveState
     useEffect(() => {
+        if (!isPartyMode || !partySnapshot || !user) return
+        if (hydratedPartyRef.current === partySnapshot.id) return
+
+        hydratedPartyRef.current = partySnapshot.id
+        const myMember = partySnapshot.members.find(
+            (member) => member.userId === user.id,
+        )
+        const liveState = myMember?.liveState
+
+        setDrafts(hydrateDraftsFromPartyLiveState(liveState))
+        setCurrentIdx(liveState?.currentExerciseIndex ?? 0)
+        setStartedAt(
+            liveState?.startedAt && liveState.startedAt > 0
+                ? liveState.startedAt
+                : partySnapshot.startedAt
+                  ? new Date(partySnapshot.startedAt).getTime()
+                  : Date.now(),
+        )
+        setRestStartedAt(null)
+        setRestElapsed(0)
+        setIsSessionReady(true)
+    }, [isPartyMode, partySnapshot, user])
+
+    // Sync local drafts when WS reconnects in party mode
+    useEffect(() => {
+        if (!isPartyMode || !isSessionReady) return
+        const wasConnected = prevPartyConnectedRef.current
+        prevPartyConnectedRef.current = isPartyConnected
+
+        if (!wasConnected && isPartyConnected && sessionMachines.length > 0) {
+            const currentMachine = sessionMachines[currentIdx]
+            if (currentMachine) {
+                emitSyncState({
+                    currentExerciseKey: currentMachine.id,
+                    currentExerciseIndex: currentIdx,
+                    restEndsAt: restStartedAt
+                        ? restStartedAt + restTargetSeconds * 1000
+                        : null,
+                    progressByExercise: draftsToPartyProgress(
+                        sessionMachines,
+                        drafts,
+                    ),
+                })
+            }
+        }
+    }, [
+        currentIdx,
+        drafts,
+        emitSyncState,
+        isPartyConnected,
+        isPartyMode,
+        isSessionReady,
+        restStartedAt,
+        restTargetSeconds,
+        sessionMachines,
+    ])
+
+    useEffect(() => {
+        if (isPartyMode) return
+
         let isCancelled = false
 
         const hydrateSession = async () => {
@@ -903,10 +1273,10 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         return () => {
             isCancelled = true
         }
-    }, [hydrateTemporaryMachineHistory, shouldResume, workoutId])
+    }, [hydrateTemporaryMachineHistory, isPartyMode, shouldResume, workoutId])
 
     useEffect(() => {
-        if (!isSessionReady) return
+        if (!isSessionReady || isPartyMode) return
 
         void saveActiveWorkoutSession({
             workoutId,
@@ -920,6 +1290,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     }, [
         currentIdx,
         drafts,
+        isPartyMode,
         isSessionReady,
         restStartedAt,
         removedMachineIds,
@@ -1108,21 +1479,58 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         (index: number) => {
             if (index < 0 || index >= exercises.length) return
             setCurrentIdx(index)
+            if (isPartyMode && exercises[index]) {
+                emitExerciseSelected(exercises[index].machine.id, index)
+            }
         },
-        [exercises.length],
+        [emitExerciseSelected, exercises, isPartyMode],
     )
 
     const handlePreviousExercise = useCallback(() => {
-        setCurrentIdx((prev) => Math.max(0, prev - 1))
-    }, [])
+        setCurrentIdx((prev) => {
+            const next = Math.max(0, prev - 1)
+            if (isPartyMode && exercises[next]) {
+                emitExerciseSelected(exercises[next].machine.id, next)
+            }
+            return next
+        })
+    }, [emitExerciseSelected, exercises, isPartyMode])
 
     const handleNextOrFinish = useCallback(() => {
         if (isLast) {
             handleFinish()
             return
         }
-        setCurrentIdx((prev) => Math.min(exercises.length - 1, prev + 1))
-    }, [exercises.length, handleFinish, isLast])
+        setCurrentIdx((prev) => {
+            const next = Math.min(exercises.length - 1, prev + 1)
+            if (isPartyMode && exercises[next]) {
+                emitExerciseSelected(exercises[next].machine.id, next)
+            }
+            return next
+        })
+    }, [emitExerciseSelected, exercises, handleFinish, isLast, isPartyMode])
+
+    const viewingMember = useMemo(() => {
+        if (!partySnapshot || !user || viewingUserId === user.id) return null
+        return (
+            partySnapshot.members.find(
+                (member) => member.userId === viewingUserId,
+            ) ?? null
+        )
+    }, [partySnapshot, user, viewingUserId])
+
+    // If the friend we were viewing left the party, return cleanly to own workout
+    useEffect(() => {
+        if (
+            isPartyMode &&
+            user?.id &&
+            viewingUserId !== user.id &&
+            partySnapshot &&
+            !viewingMember
+        ) {
+            setViewingUserId(user.id)
+        }
+    }, [isPartyMode, partySnapshot, user?.id, viewingMember, viewingUserId])
 
     return {
         exercises,
@@ -1131,7 +1539,18 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         canGoPrev,
         canGoNext,
         isLast,
-        isLoading: !isSessionReady || isLoading,
+        isLoading: isPartyMode
+            ? !isSessionReady || !partySnapshot
+            : !isSessionReady || isLoading,
+        isPartyMode,
+        partySnapshot,
+        isPartyConnected,
+        currentUserId: user?.id ?? 0,
+        viewingUserId,
+        viewingMember,
+        latestPrNotice,
+        clearPrNotice,
+        handleSelectPartyMember: setViewingUserId,
         elapsed,
         totalVolume,
         totalConfirmedSets,

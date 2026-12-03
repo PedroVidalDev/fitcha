@@ -5,21 +5,30 @@ import { Text, TouchableOpacity, View } from 'react-native'
 import { type ProfilePasswordSectionProps } from './types'
 
 export function ProfilePasswordSection(props: ProfilePasswordSectionProps) {
-    const { values, errors, isSubmitting, setField, onSave } = props
+    const {
+        values,
+        errors,
+        isSubmitting,
+        hasPassword = true,
+        setField,
+        onSave,
+    } = props
     const { t: theme } = useTheme()
     const { t } = useI18n()
 
     return (
         <View>
-            <Input
-                label={t('profile.form.currentPasswordLabel')}
-                icon='key-outline'
-                value={values.currentPassword}
-                onChangeText={(value) => setField('currentPassword', value)}
-                placeholder={t('profile.form.currentPasswordPlaceholder')}
-                secure
-                error={errors.currentPassword}
-            />
+            {hasPassword ? (
+                <Input
+                    label={t('profile.form.currentPasswordLabel')}
+                    icon='key-outline'
+                    value={values.currentPassword}
+                    onChangeText={(value) => setField('currentPassword', value)}
+                    placeholder={t('profile.form.currentPasswordPlaceholder')}
+                    secure
+                    error={errors.currentPassword}
+                />
+            ) : null}
 
             <Input
                 label={t('profile.form.newPasswordLabel')}

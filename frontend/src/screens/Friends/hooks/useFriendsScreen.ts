@@ -9,7 +9,6 @@ import {
 } from '@/src/services/friends'
 import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert } from 'react-native'
 import { FRIENDS_PAGE_LIMIT, FRIENDS_SEARCH_DEBOUNCE_MS } from '../consts'
 import { RemoveFriendTarget } from '../types'
 
@@ -41,6 +40,10 @@ export function useFriendsScreen() {
         null,
     )
     const [isRemoving, setIsRemoving] = useState(false)
+    const [addedFriend, setAddedFriend] = useState<Friend | null>(null)
+    const [removeErrorMessage, setRemoveErrorMessage] = useState<string | null>(
+        null,
+    )
 
     const requestIdRef = useRef(0)
 
@@ -171,10 +174,7 @@ export function useFriendsScreen() {
             const added = await addFriendByCode(scannedCode)
             setIsScanQrVisible(false)
             resetScanState()
-            Alert.alert(
-                t('friends.title'),
-                t('friends.scanQr.addedSuccess', { name: added.name }),
-            )
+            setAddedFriend(added)
             setPage(1)
             await loadFriendsPage(1, debouncedQuery)
         } catch (error) {
@@ -207,8 +207,8 @@ export function useFriendsScreen() {
             setPage(nextPage)
             await loadFriendsPage(nextPage, debouncedQuery)
         } catch (error) {
-            Alert.alert(
-                t('friends.remove.title'),
+            setRemoveTarget(null)
+            setRemoveErrorMessage(
                 error instanceof Error
                     ? error.message
                     : t('friends.errors.removeFriend'),
@@ -256,6 +256,10 @@ export function useFriendsScreen() {
         confirmAddScannedFriend: () => void confirmAddScannedFriend(),
         removeTarget,
         isRemoving,
+        addedFriend,
+        closeAddedFriendModal: () => setAddedFriend(null),
+        removeErrorMessage,
+        closeRemoveErrorModal: () => setRemoveErrorMessage(null),
         requestRemoveFriend: setRemoveTarget,
         cancelRemoveFriend: () => setRemoveTarget(null),
         confirmRemoveFriend: () => void confirmRemoveFriend(),

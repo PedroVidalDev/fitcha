@@ -10,6 +10,9 @@ import (
 func RegisterAuthRoutes(r *gin.Engine, controller *controllers.AuthController) {
 	r.POST("/register", controller.Register)
 	r.POST("/login", controller.Login)
+	r.GET("/auth/google/start", controller.GoogleStart)
+	r.GET("/auth/google/callback", controller.GoogleCallback)
+	r.POST("/auth/google/exchange", controller.GoogleExchange)
 	r.POST("/verify-email/resend", controller.ResendVerificationEmail)
 	r.GET("/verify-email", controller.VerifyEmail)
 	r.POST("/password/forgot", controller.RequestPasswordReset)
