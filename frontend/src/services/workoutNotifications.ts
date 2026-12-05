@@ -2,6 +2,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Device from 'expo-device'
 import * as Notifications from 'expo-notifications'
 import { Platform, Vibration } from 'react-native'
+import {
+    addRestAlarmAcknowledgedListener,
+    clearAllNativeWorkoutAlarms,
+    consumeNativeAcknowledgedRestEndsAt,
+    dismissNativeOngoingWorkoutNotification,
+    isNativeWorkoutAlarmAvailable,
+    scheduleNativeRestAlarm,
+    showNativeOngoingWorkoutNotification,
+    stopNativeRestAlarm,
+} from 'workout-alarm'
 import { translateRuntime } from '../translates/runtime'
 import {
     getActiveWorkoutSession,
@@ -33,11 +43,14 @@ type RestReadyListener = () => void
 const restReadyListeners = new Set<RestReadyListener>()
 let iosVibrationInterval: ReturnType<typeof setInterval> | null = null
 let isRestAlarmVibrating = false
+let isNativeEventBridgeRegistered = false
 
 export type WorkoutNotificationPayload = {
     workoutId: number
     partyId?: string
     exerciseName?: string
+    workoutStartedAtMs?: number
+    restEndsAtMs?: number
     isResting?: boolean
 }
 
@@ -46,9 +59,20 @@ export type NotificationToggleResult = {
     permissionDenied: boolean
 }
 
+export function ensureNativeWorkoutAlarmListener() {
+    if (isNativeEventBridgeRegistered || Platform.OS !== 'android') return
+    if (!isNativeWorkoutAlarmAvailable()) return
+
+    isNativeEventBridgeRegistered = true
+    addRestAlarmAcknowledgedListener(() => {
+        void acknowledgeRestReadyFromNotification()
+    })
+}
+
 export function subscribeRestReadyFromNotification(
     listener: RestReadyListener,
 ) {
+    ensureNativeWorkoutAlarmListener()
     restReadyListeners.add(listener)
     return () => {
         restReadyListeners.delete(listener)
@@ -63,6 +87,19 @@ export function notifyRestReadyListeners() {
             // Listener failures should not interrupt notification cleanup.
         }
     })
+}
+
+export async function consumeNativeRestAcknowledged(): Promise<boolean> {
+    if (Platform.OS !== 'android' || !isNativeWorkoutAlarmAvailable()) {
+        return false
+    }
+
+    try {
+        const acknowledgedAt = await consumeNativeAcknowledgedRestEndsAt()
+        return acknowledgedAt > 0
+    } catch {
+        return false
+    }
 }
 
 export async function getWorkoutNotificationsEnabled(): Promise<boolean> {
@@ -97,6 +134,8 @@ export async function hasSystemNotificationPermission(): Promise<boolean> {
 
 export async function configureWorkoutNotificationChannelsAndCategories() {
     if (Platform.OS === 'web') return
+
+    ensureNativeWorkoutAlarmListener()
 
     try {
         if (Platform.OS === 'android') {
@@ -206,6 +245,38 @@ export async function resolveEffectiveWorkoutNotificationsState(): Promise<{
     }
 }
 
+function resolveOngoingTexts(payload: WorkoutNotificationPayload) {
+    const exercise = payload.exerciseName?.trim()
+    const ongoingBodyAfterReady = exercise
+        ? translateRuntime('notifications.workout.ongoingBodyWithExercise', {
+              exercise,
+          })
+        : translateRuntime('notifications.workout.ongoingBody')
+
+    const body = payload.isResting
+        ? translateRuntime('notifications.workout.ongoingRestingBody', {
+              exercise:
+                  exercise ||
+                  translateRuntime('notifications.workout.exerciseFallback'),
+          })
+        : ongoingBodyAfterReady
+
+    return {
+        title: translateRuntime('notifications.workout.ongoingTitle'),
+        body,
+        ongoingBodyAfterReady,
+        readyActionTitle: translateRuntime(
+            'notifications.workout.restReadyAction',
+        ),
+        ongoingChannelName: translateRuntime(
+            'notifications.workout.ongoingChannelName',
+        ),
+        alarmChannelName: translateRuntime(
+            'notifications.workout.restAlarmChannelName',
+        ),
+    }
+}
+
 export async function showOngoingWorkoutNotification(
     payload: WorkoutNotificationPayload,
 ) {
@@ -214,27 +285,36 @@ export async function showOngoingWorkoutNotification(
     const { enabled } = await resolveEffectiveWorkoutNotificationsState()
     if (!enabled) return
 
-    await configureWorkoutNotificationChannelsAndCategories()
+    const texts = resolveOngoingTexts(payload)
 
-    const title = translateRuntime('notifications.workout.ongoingTitle')
-    const body = payload.isResting
-        ? translateRuntime('notifications.workout.ongoingRestingBody', {
-              exercise:
-                  payload.exerciseName?.trim() ||
-                  translateRuntime('notifications.workout.exerciseFallback'),
-          })
-        : payload.exerciseName?.trim()
-          ? translateRuntime('notifications.workout.ongoingBodyWithExercise', {
-                exercise: payload.exerciseName.trim(),
+    if (Platform.OS === 'android' && isNativeWorkoutAlarmAvailable()) {
+        try {
+            await showNativeOngoingWorkoutNotification({
+                title: texts.title,
+                body: texts.body,
+                bodyAfterReady: texts.ongoingBodyAfterReady,
+                readyActionTitle: texts.readyActionTitle,
+                workoutStartedAtMs: payload.workoutStartedAtMs ?? Date.now(),
+                restEndsAtMs: payload.isResting
+                    ? (payload.restEndsAtMs ?? 0)
+                    : 0,
+                ongoingChannelName: texts.ongoingChannelName,
+                alarmChannelName: texts.alarmChannelName,
             })
-          : translateRuntime('notifications.workout.ongoingBody')
+            return
+        } catch {
+            // Fall back to expo-notifications if native call fails.
+        }
+    }
+
+    await configureWorkoutNotificationChannelsAndCategories()
 
     try {
         await Notifications.scheduleNotificationAsync({
             identifier: ONGOING_WORKOUT_NOTIFICATION_ID,
             content: {
-                title,
-                body,
+                title: texts.title,
+                body: texts.body,
                 sticky: true,
                 autoDismiss: false,
                 sound: false,
@@ -257,6 +337,14 @@ export async function showOngoingWorkoutNotification(
 
 export async function dismissOngoingWorkoutNotification() {
     if (Platform.OS === 'web') return
+
+    if (Platform.OS === 'android' && isNativeWorkoutAlarmAvailable()) {
+        try {
+            await dismissNativeOngoingWorkoutNotification()
+        } catch {
+            // Ignore native dismiss errors.
+        }
+    }
 
     try {
         await Notifications.cancelScheduledNotificationAsync(
@@ -285,20 +373,47 @@ export async function scheduleRestFinishedNotifications(
     if (!enabled) return
 
     await cancelRestFinishedNotifications()
-    await configureWorkoutNotificationChannelsAndCategories()
 
-    const baseDelaySeconds = Math.max(1, Math.ceil(remainingSeconds))
-    const offsets = [0, 10, 20]
-
-    const title = translateRuntime('notifications.workout.restFinishedTitle')
-    const body = payload.exerciseName?.trim()
+    const exercise = payload.exerciseName?.trim()
+    const alarmTitle = translateRuntime(
+        'notifications.workout.restFinishedTitle',
+    )
+    const alarmBody = exercise
         ? translateRuntime(
               'notifications.workout.restFinishedBodyWithExercise',
-              {
-                  exercise: payload.exerciseName.trim(),
-              },
+              { exercise },
           )
         : translateRuntime('notifications.workout.restFinishedBody')
+    const texts = resolveOngoingTexts(payload)
+
+    const baseDelaySeconds = Math.max(1, Math.ceil(remainingSeconds))
+    const triggerAtMs =
+        payload.restEndsAtMs && payload.restEndsAtMs > Date.now()
+            ? payload.restEndsAtMs
+            : Date.now() + baseDelaySeconds * 1000
+
+    if (Platform.OS === 'android' && isNativeWorkoutAlarmAvailable()) {
+        try {
+            await scheduleNativeRestAlarm({
+                triggerAtMs,
+                alarmTitle,
+                alarmBody,
+                readyActionTitle: texts.readyActionTitle,
+                ongoingTitle: texts.title,
+                ongoingBodyAfterReady: texts.ongoingBodyAfterReady,
+                workoutStartedAtMs: payload.workoutStartedAtMs ?? Date.now(),
+                ongoingChannelName: texts.ongoingChannelName,
+                alarmChannelName: texts.alarmChannelName,
+            })
+            return
+        } catch {
+            // Fall back to expo-notifications if native alarm scheduling fails.
+        }
+    }
+
+    await configureWorkoutNotificationChannelsAndCategories()
+
+    const offsets = [0, 10, 20]
 
     for (let i = 0; i < REST_FINISHED_NOTIFICATION_IDS.length; i++) {
         const identifier = REST_FINISHED_NOTIFICATION_IDS[i]
@@ -308,8 +423,8 @@ export async function scheduleRestFinishedNotifications(
             await Notifications.scheduleNotificationAsync({
                 identifier,
                 content: {
-                    title,
-                    body,
+                    title: alarmTitle,
+                    body: alarmBody,
                     sound: 'default',
                     sticky: true,
                     autoDismiss: false,
@@ -340,6 +455,14 @@ export async function scheduleRestFinishedNotifications(
 export async function cancelRestFinishedNotifications() {
     if (Platform.OS === 'web') return
 
+    if (Platform.OS === 'android' && isNativeWorkoutAlarmAvailable()) {
+        try {
+            await stopNativeRestAlarm()
+        } catch {
+            // Ignore native stop errors.
+        }
+    }
+
     await Promise.all(
         REST_FINISHED_NOTIFICATION_IDS.map(async (id) => {
             try {
@@ -358,6 +481,15 @@ export async function cancelRestFinishedNotifications() {
 
 export async function clearAllWorkoutNotifications() {
     stopRestAlarmVibration()
+
+    if (Platform.OS === 'android' && isNativeWorkoutAlarmAvailable()) {
+        try {
+            await clearAllNativeWorkoutAlarms()
+        } catch {
+            // Ignore native clear errors.
+        }
+    }
+
     await Promise.all([
         dismissOngoingWorkoutNotification(),
         cancelRestFinishedNotifications(),

@@ -1606,6 +1606,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         workoutId,
         partyId,
         currentExerciseName: currentExercise?.machine.name,
+        workoutStartedAt: startedAt,
         restStartedAt,
         restTargetSeconds,
         restRemainingSeconds,

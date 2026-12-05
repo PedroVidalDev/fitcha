@@ -1,6 +1,7 @@
 import {
     cancelRestFinishedNotifications,
     clearAllWorkoutNotifications,
+    consumeNativeRestAcknowledged,
     dismissOngoingWorkoutNotification,
     scheduleRestFinishedNotifications,
     showOngoingWorkoutNotification,
@@ -15,6 +16,7 @@ type UseWorkoutNotificationsParams = {
     workoutId: number
     partyId?: string
     currentExerciseName?: string
+    workoutStartedAt: number
     restStartedAt: number | null
     restTargetSeconds: number
     restRemainingSeconds: number
@@ -26,6 +28,7 @@ export function useWorkoutNotifications(params: UseWorkoutNotificationsParams) {
         workoutId,
         partyId,
         currentExerciseName,
+        workoutStartedAt,
         restStartedAt,
         restTargetSeconds,
         restRemainingSeconds,
@@ -39,6 +42,7 @@ export function useWorkoutNotifications(params: UseWorkoutNotificationsParams) {
         workoutId,
         partyId,
         currentExerciseName,
+        workoutStartedAt,
         restStartedAt,
         restTargetSeconds,
     })
@@ -48,6 +52,7 @@ export function useWorkoutNotifications(params: UseWorkoutNotificationsParams) {
             workoutId,
             partyId,
             currentExerciseName,
+            workoutStartedAt,
             restStartedAt,
             restTargetSeconds,
         }
@@ -57,9 +62,10 @@ export function useWorkoutNotifications(params: UseWorkoutNotificationsParams) {
         restStartedAt,
         restTargetSeconds,
         workoutId,
+        workoutStartedAt,
     ])
 
-    // Subscribe to "Pronto" tapped directly on the rest-finished notification
+    // Subscribe to "Pronto" tapped directly on the notification (native Android or expo-notifications)
     useEffect(() => {
         const unsubscribe = subscribeRestReadyFromNotification(() => {
             onRestAcknowledgedFromNotification()
@@ -70,6 +76,7 @@ export function useWorkoutNotifications(params: UseWorkoutNotificationsParams) {
                     workoutId: current.workoutId,
                     partyId: current.partyId,
                     exerciseName: current.currentExerciseName,
+                    workoutStartedAtMs: current.workoutStartedAt,
                     isResting: false,
                 })
             }
@@ -92,7 +99,7 @@ export function useWorkoutNotifications(params: UseWorkoutNotificationsParams) {
         }
     }, [appState, restRemainingSeconds, restStartedAt])
 
-    // Handle background/foreground transitions for ongoing + rest notifications
+    // Handle background/foreground transitions for live chronometer ongoing notification + exact rest alarm
     useEffect(() => {
         const subscription = AppState.addEventListener(
             'change',
@@ -100,8 +107,16 @@ export function useWorkoutNotifications(params: UseWorkoutNotificationsParams) {
                 setAppState(nextAppState)
 
                 if (nextAppState === 'active') {
-                    void dismissOngoingWorkoutNotification()
-                    void cancelRestFinishedNotifications()
+                    void (async () => {
+                        const wasAckedInBackground =
+                            await consumeNativeRestAcknowledged()
+                        await dismissOngoingWorkoutNotification()
+                        await cancelRestFinishedNotifications()
+
+                        if (wasAckedInBackground) {
+                            onRestAcknowledgedFromNotification()
+                        }
+                    })()
                     return
                 }
 
@@ -112,31 +127,33 @@ export function useWorkoutNotifications(params: UseWorkoutNotificationsParams) {
                     stopRestAlarmVibration()
 
                     const current = latestStateRef.current
+                    const isResting = current.restStartedAt !== null
+                    const restEndsAtMs = isResting
+                        ? (current.restStartedAt as number) +
+                          current.restTargetSeconds * 1000
+                        : 0
+
+                    const remainingSeconds = isResting
+                        ? Math.max(
+                              0,
+                              Math.ceil((restEndsAtMs - Date.now()) / 1000),
+                          )
+                        : 0
+
                     const payload = {
                         workoutId: current.workoutId,
                         partyId: current.partyId,
                         exerciseName: current.currentExerciseName,
+                        workoutStartedAtMs: current.workoutStartedAt,
+                        restEndsAtMs,
+                        isResting: isResting && remainingSeconds > 0,
                     }
 
-                    let remaining = 0
-                    if (current.restStartedAt !== null) {
-                        const elapsedSec = Math.floor(
-                            (Date.now() - current.restStartedAt) / 1000,
-                        )
-                        remaining = Math.max(
-                            0,
-                            current.restTargetSeconds - elapsedSec,
-                        )
-                    }
+                    void showOngoingWorkoutNotification(payload)
 
-                    void showOngoingWorkoutNotification({
-                        ...payload,
-                        isResting: current.restStartedAt !== null,
-                    })
-
-                    if (current.restStartedAt !== null) {
+                    if (isResting) {
                         void scheduleRestFinishedNotifications(
-                            Math.max(1, remaining),
+                            Math.max(1, remainingSeconds),
                             payload,
                         )
                     }
@@ -147,9 +164,9 @@ export function useWorkoutNotifications(params: UseWorkoutNotificationsParams) {
         return () => {
             subscription.remove()
         }
-    }, [])
+    }, [onRestAcknowledgedFromNotification])
 
-    // Ensure notifications and vibration are cleared when leaving the Workout screen
+    // Ensure notifications and alarms are cleared when leaving the Workout screen
     useEffect(() => {
         return () => {
             void clearAllWorkoutNotifications()
