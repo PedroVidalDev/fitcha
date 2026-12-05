@@ -35,6 +35,8 @@ import PartySummaryScreen from '../screens/PartySummary'
 import ProfileScreen from '../screens/Profile'
 import ProfilePreferencesScreen from '../screens/ProfilePreferences'
 import ProfileSecurityScreen from '../screens/ProfileSecurity'
+import ProgressAnalysisDetailScreen from '../screens/ProgressAnalysisDetail'
+import ProgressAnalysisHistoryScreen from '../screens/ProgressAnalysisHistory'
 import RegisterScreen from '../screens/Register'
 import WeekScreen from '../screens/Week'
 import WorkoutScreen from '../screens/Workout'
@@ -430,6 +432,26 @@ export function AppNavigator() {
                                 component={FriendProfileScreen}
                                 options={{
                                     title: translate('friendProfile.title'),
+                                }}
+                            />
+
+                            <Stack.Screen
+                                name='ProgressAnalysisHistory'
+                                component={ProgressAnalysisHistoryScreen}
+                                options={{
+                                    title: translate(
+                                        'progressAnalysis.history.title',
+                                    ),
+                                }}
+                            />
+
+                            <Stack.Screen
+                                name='ProgressAnalysisDetail'
+                                component={ProgressAnalysisDetailScreen}
+                                options={{
+                                    title: translate(
+                                        'progressAnalysis.detail.navTitle',
+                                    ),
                                 }}
                             />
                         </>

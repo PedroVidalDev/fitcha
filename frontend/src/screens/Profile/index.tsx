@@ -377,6 +377,65 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                     <TouchableOpacity
                         activeOpacity={0.75}
                         onPress={() =>
+                            navigation.navigate('ProgressAnalysisHistory')
+                        }
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            paddingHorizontal: 16,
+                            paddingVertical: 15,
+                            gap: 14,
+                            borderBottomWidth: 1,
+                            borderBottomColor: theme.border,
+                        }}
+                    >
+                        <View
+                            style={{
+                                width: 38,
+                                height: 38,
+                                borderRadius: 10,
+                                backgroundColor: theme.accentSoft,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <Ionicons
+                                name='analytics-outline'
+                                size={20}
+                                color={theme.accent}
+                            />
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text
+                                style={{
+                                    color: theme.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '700',
+                                }}
+                            >
+                                {t('profile.analysisHistory.title')}
+                            </Text>
+                            <Text
+                                numberOfLines={1}
+                                style={{
+                                    color: theme.textMuted,
+                                    fontSize: 12,
+                                    marginTop: 2,
+                                }}
+                            >
+                                {t('profile.analysisHistory.subtitle')}
+                            </Text>
+                        </View>
+                        <Ionicons
+                            name='chevron-forward'
+                            size={18}
+                            color={theme.textDim}
+                        />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        activeOpacity={0.75}
+                        onPress={() =>
                             navigation.navigate('ProfilePreferences')
                         }
                         style={{

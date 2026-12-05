@@ -1,4 +1,5 @@
 import { type CatalogMachine } from '@/src/dtos/CatalogMachine'
+import { type ProgressAnalysis } from '@/src/dtos/ProgressAnalysis'
 import { type NavigatorScreenParams } from '@react-navigation/native'
 
 export type MainTabParamList = {
@@ -22,4 +23,9 @@ export type RootStackParamList = {
     ProfileSecurity: undefined
     Friends: undefined
     FriendProfile: { friendId: number }
+    ProgressAnalysisHistory: undefined
+    ProgressAnalysisDetail: {
+        analysisId: string
+        initialAnalysis?: ProgressAnalysis
+    }
 }
