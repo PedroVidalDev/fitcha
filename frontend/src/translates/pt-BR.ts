@@ -901,4 +901,33 @@ export const ptBR = {
     'progressAnalysis.metrics.setsReps': '{sets} séries • {reps} reps',
     'progressAnalysis.metrics.records': 'Recordes',
     'progressAnalysis.metrics.exercisesTracked': '{count} exercícios avaliados',
+    'profile.permissions.title': 'Permissões',
+    'profile.permissions.subtitleEnabled': 'Notificações ativadas',
+    'profile.permissions.subtitleDisabled': 'Notificações desativadas',
+    'profile.permissions.notificationsTitle': 'Notificações',
+    'profile.permissions.notificationsDescription':
+        'Mantém uma notificação de treino em andamento ao sair do app e avisa quando o descanso terminar.',
+    'profile.permissions.notificationsToggleLabel': 'Notificações de treino',
+    'profile.permissions.statusEnabled': 'Ativadas',
+    'profile.permissions.statusDisabled': 'Desativadas',
+    'profile.permissions.deniedMessage':
+        'A permissão de notificações foi bloqueada no sistema. Ative nas configurações do aparelho para usar este recurso.',
+    'profile.permissions.openSettings': 'Abrir configurações',
+    'workout.rest.ready': 'Pronto',
+    'workout.rest.finishedLabel': 'Descanso concluído',
+    'notifications.workout.ongoingChannelName': 'Treino em andamento',
+    'notifications.workout.restAlarmChannelName': 'Fim do descanso',
+    'notifications.workout.restReadyAction': 'Pronto',
+    'notifications.workout.ongoingTitle': 'Treino em andamento',
+    'notifications.workout.ongoingBody': 'Toque para voltar ao seu treino.',
+    'notifications.workout.ongoingBodyWithExercise':
+        'Exercício atual: {exercise}. Toque para voltar.',
+    'notifications.workout.ongoingRestingBody':
+        'Em descanso ({exercise}). Toque para voltar ao treino.',
+    'notifications.workout.exerciseFallback': 'Treino',
+    'notifications.workout.restFinishedTitle': 'Descanso finalizado!',
+    'notifications.workout.restFinishedBody':
+        'Hora da próxima série. Toque em Pronto para confirmar.',
+    'notifications.workout.restFinishedBodyWithExercise':
+        'Hora de voltar para {exercise}. Toque em Pronto para confirmar.',
 } as const

@@ -20,6 +20,7 @@ export type RootStackParamList = {
     PartyLobby: { partyId?: string } | undefined
     PartySummary: { partyId: string }
     ProfilePreferences: undefined
+    ProfilePermissions: undefined
     ProfileSecurity: undefined
     Friends: undefined
     FriendProfile: { friendId: number }

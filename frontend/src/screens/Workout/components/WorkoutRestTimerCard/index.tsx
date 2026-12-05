@@ -1,19 +1,26 @@
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { Ionicons } from '@expo/vector-icons'
 import { Platform, Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { formatTime } from '../../helpers'
 import { type WorkoutRestTimerCardProps } from './types'
 
 export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
-    const { restStartedAt, targetSeconds, remainingSeconds, onAdjust, onSkip } =
-        props
+    const {
+        restStartedAt,
+        targetSeconds,
+        remainingSeconds,
+        onAdjust,
+        onConfirmReady,
+    } = props
     const { t } = useTheme()
     const { t: translate } = useI18n()
     const insets = useSafeAreaInsets()
 
     if (!restStartedAt) return null
 
+    const isFinished = remainingSeconds === 0
     const progress =
         targetSeconds > 0
             ? Math.min(1, Math.max(0, remainingSeconds / targetSeconds))
@@ -28,8 +35,8 @@ export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
                 bottom: Math.max(insets.bottom, 14) + 72,
                 backgroundColor: t.card,
                 borderRadius: 14,
-                borderWidth: 1,
-                borderColor: t.border,
+                borderWidth: isFinished ? 1.5 : 1,
+                borderColor: isFinished ? t.success : t.border,
                 overflow: 'hidden',
                 ...Platform.select({
                     ios: {
@@ -73,17 +80,30 @@ export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
                     </Text>
                 </TouchableOpacity>
 
-                <Text
-                    style={{
-                        color:
-                            remainingSeconds === 0 ? t.success : t.textPrimary,
-                        fontSize: 20,
-                        fontWeight: '700',
-                        fontVariant: ['tabular-nums'],
-                    }}
-                >
-                    {formatTime(remainingSeconds)}
-                </Text>
+                <View style={{ alignItems: 'center' }}>
+                    <Text
+                        style={{
+                            color: isFinished ? t.success : t.textPrimary,
+                            fontSize: 20,
+                            fontWeight: '700',
+                            fontVariant: ['tabular-nums'],
+                        }}
+                    >
+                        {formatTime(remainingSeconds)}
+                    </Text>
+                    {isFinished ? (
+                        <Text
+                            style={{
+                                color: t.success,
+                                fontSize: 11,
+                                fontWeight: '700',
+                                marginTop: 1,
+                            }}
+                        >
+                            {translate('workout.rest.finishedLabel')}
+                        </Text>
+                    ) : null}
+                </View>
 
                 <TouchableOpacity
                     activeOpacity={0.7}
@@ -107,25 +127,27 @@ export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                    activeOpacity={0.82}
-                    onPress={onSkip}
+                    activeOpacity={0.78}
+                    onPress={onConfirmReady}
+                    accessibilityRole='button'
+                    accessibilityLabel={translate('workout.rest.ready')}
                     style={{
-                        backgroundColor: t.accent,
-                        paddingHorizontal: 18,
-                        paddingVertical: 8,
-                        borderRadius: 9,
+                        width: 42,
+                        height: 36,
+                        borderRadius: 10,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: isFinished ? t.success : t.surface,
+                        borderWidth: isFinished ? 0 : 1,
+                        borderColor: t.border,
                         marginLeft: 4,
                     }}
                 >
-                    <Text
-                        style={{
-                            color: t.btnColor,
-                            fontSize: 14,
-                            fontWeight: '700',
-                        }}
-                    >
-                        {translate('workout.rest.skip')}
-                    </Text>
+                    <Ionicons
+                        name='checkmark'
+                        size={20}
+                        color={isFinished ? '#FFFFFF' : t.textMuted}
+                    />
                 </TouchableOpacity>
             </View>
 
@@ -139,9 +161,8 @@ export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
                 <View
                     style={{
                         height: '100%',
-                        width: `${Math.round(progress * 100)}%`,
-                        backgroundColor:
-                            remainingSeconds === 0 ? t.success : t.accent,
+                        width: `${isFinished ? 100 : Math.round(progress * 100)}%`,
+                        backgroundColor: isFinished ? t.success : t.accent,
                     }}
                 />
             </View>

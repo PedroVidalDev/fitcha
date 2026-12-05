@@ -414,7 +414,7 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
                         targetSeconds={restTargetSeconds}
                         remainingSeconds={restRemainingSeconds}
                         onAdjust={handleAdjustRestTimer}
-                        onSkip={handleSkipRestTimer}
+                        onConfirmReady={handleSkipRestTimer}
                     />
 
                     {currentExercise ? (

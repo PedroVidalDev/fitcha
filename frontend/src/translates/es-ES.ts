@@ -915,4 +915,34 @@ export const esES: TranslationDictionary = {
     'progressAnalysis.metrics.setsReps': '{sets} series • {reps} reps',
     'progressAnalysis.metrics.records': 'Récords',
     'progressAnalysis.metrics.exercisesTracked': '{count} ejercicios evaluados',
+    'profile.permissions.title': 'Permisos',
+    'profile.permissions.subtitleEnabled': 'Notificaciones activadas',
+    'profile.permissions.subtitleDisabled': 'Notificaciones desactivadas',
+    'profile.permissions.notificationsTitle': 'Notificaciones',
+    'profile.permissions.notificationsDescription':
+        'Mantiene una notificación de entrenamiento en curso al salir de la app y avisa cuando termina el descanso.',
+    'profile.permissions.notificationsToggleLabel':
+        'Notificaciones de entrenamiento',
+    'profile.permissions.statusEnabled': 'Activadas',
+    'profile.permissions.statusDisabled': 'Desactivadas',
+    'profile.permissions.deniedMessage':
+        'El permiso de notificaciones está bloqueado en el sistema. Actívalo en los ajustes del dispositivo para usar esta función.',
+    'profile.permissions.openSettings': 'Abrir ajustes',
+    'workout.rest.ready': 'Listo',
+    'workout.rest.finishedLabel': 'Descanso terminado',
+    'notifications.workout.ongoingChannelName': 'Entrenamiento en curso',
+    'notifications.workout.restAlarmChannelName': 'Fin del descanso',
+    'notifications.workout.restReadyAction': 'Listo',
+    'notifications.workout.ongoingTitle': 'Entrenamiento en curso',
+    'notifications.workout.ongoingBody': 'Toca para volver a tu entrenamiento.',
+    'notifications.workout.ongoingBodyWithExercise':
+        'Ejercicio actual: {exercise}. Toca para volver.',
+    'notifications.workout.ongoingRestingBody':
+        'En descanso ({exercise}). Toca para volver al entrenamiento.',
+    'notifications.workout.exerciseFallback': 'Entrenamiento',
+    'notifications.workout.restFinishedTitle': '¡Descanso terminado!',
+    'notifications.workout.restFinishedBody':
+        'Hora de la siguiente serie. Toca en Listo para confirmar.',
+    'notifications.workout.restFinishedBodyWithExercise':
+        'Hora de volver a {exercise}. Toca en Listo para confirmar.',
 }
