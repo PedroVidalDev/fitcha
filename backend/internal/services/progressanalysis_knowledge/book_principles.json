@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "key": "schoenfeld_hypertrophy",
+      "title": "Science and Development of Muscle Hypertrophy",
+      "authors": "Brad Schoenfeld, PhD",
+      "focus": "Hipertrofia baseada em evidencias, sobrecarga progressiva, volume semanal e frequencia"
+    },
+    {
+      "key": "helms_pyramid_training",
+      "title": "The Muscle and Strength Pyramid: Training",
+      "authors": "Eric Helms, PhD; Andy Morgan; Andrea Valdez",
+      "focus": "Hierarquia de variaveis (aderencia, volume, intensidade, frequencia), dupla progressao e deloads"
+    },
+    {
+      "key": "israetel_scientific_hypertrophy",
+      "title": "Scientific Principles of Hypertrophy Training",
+      "authors": "Mike Israetel, PhD; James Hoffmann, PhD; Melissa Davis, PhD; Jared Feather",
+      "focus": "Marcos de volume (MV, MEV, MAV, MRV), ciclo estimulo-recuperacao-adaptacao (SRA) e gestao de fadiga"
+    },
+    {
+      "key": "nsca_essentials",
+      "title": "Essentials of Strength Training and Conditioning",
+      "authors": "National Strength and Conditioning Association (NSCA)",
+      "focus": "Regra 2-por-2 de progressao, platos, overreaching funcional vs nao-funcional, overtraining e destreinamento"
+    }
+  ],
+  "principles": [
+    {
+      "key": "adherence_and_consistency",
+      "title": "Aderencia e consistencia como base",
+      "summary": "A regularidade semanal e a base da piramide de resultados; sem constancia, nenhuma variavel secundaria sustenta adaptacao.",
+      "evaluation_signals": [
+        "Comparar numero de dias treinados nos ultimos 30 dias versus os 30 dias anteriores e regularidade de intervalos entre sessoes.",
+        "Hiatos prolongados (mais de 7-10 dias sem treinar) indicam perda de ritmo ou inicio de micro-destreinamento.",
+        "Frequencia estavel de 3 a 5 dias/semana sustenta melhor qualidade de volume do que picos isolados seguidos de pausas."
+      ],
+      "coaching_actions": [
+        "Se a frequencia caiu, priorizar um minimo semanal sustentavel antes de aumentar carga ou volume por sessao.",
+        "Se a consistencia esta alta, usar esse alicerce para aplicar progressao estruturada nos exercicios principais."
+      ],
+      "source_refs": [
+        "The Muscle and Strength Pyramid: Training (Eric Helms et al.) - Piramide Nivel 1: Aderencia",
+        "Essentials of Strength Training and Conditioning (NSCA) - Principio de Reversibilidade e Destreinamento"
+      ]
+    },
+    {
+      "key": "progressive_overload_multifactorial",
+      "title": "Sobrecarga progressiva multifatorial",
+      "summary": "Progresso real nao aparece apenas em aumento de carga maxima; tambem se manifesta em mais repeticoes com a mesma carga, maior tonelagem qualificada ou mais series efetivas.",
+      "evaluation_signals": [
+        "Aumento consistente de carga maxima, e1RM estimado, repeticoes totais ou volume total (series x reps x carga) nos exercicios recorrentes indica sobrecarga ativa.",
+        "Manter carga e repeticoes identicas por muitas sessoes consecutivas sinaliza adaptacao estagnada (plato).",
+        "A regra 2-por-2 sugere que quando o praticante supera a faixa alvo em 2 repeticoes por 2 sessoes seguidas, ha margem clara para subir a carga."
+      ],
+      "coaching_actions": [
+        "Recomendar dupla progressao: primeiro evoluir repeticoes dentro da faixa alvo (ex: 8-12), depois elevar carga em 2,5% a 5%.",
+        "Valorizar ganhos de repeticoes ou volume mesmo quando a carga absoluta ainda nao subiu."
+      ],
+      "source_refs": [
+        "Science and Development of Muscle Hypertrophy (Brad Schoenfeld) - Sobrecarga Progressiva",
+        "The Muscle and Strength Pyramid: Training (Eric Helms et al.) - Dupla Progressao",
+        "Essentials of Strength Training and Conditioning (NSCA) - Regra 2-por-2"
+      ]
+    },
+    {
+      "key": "volume_landmarks_and_junk_volume",
+      "title": "Marcos de volume semanal e distribuicao (MV, MEV, MAV, MRV)",
+      "summary": "O volume semanal (series efetivas por grupo muscular) possui relacao dose-resposta ate o limite recuperavel; abaixo do MEV ha pouco estimulo e acima do MRV ha fadiga excessiva e volume lixo.",
+      "evaluation_signals": [
+        "Grupos musculares grandes geralmente respondem melhor entre 10 e 20 series efetivas por semana quando ha recuperacao adequada.",
+        "Grupos com menos de 4-6 series/semana tendem a ficar perto de manutencao (MV) ou subestimulados.",
+        "Concentrar excesso de series de um unico grupo em uma unica sessao (ex: >10-12 series por grupo no mesmo dia) gera volume lixo e queda de desempenho nas ultimas series."
+      ],
+      "coaching_actions": [
+        "Apontar desequilibrios evidentes entre grupos musculares (ex: muito peito/biceps e poucas costas/pernas).",
+        "Sugerir dividir o volume semanal de grandes grupos em 2 ou mais sessoes por semana para melhorar a tensao mecanica por serie."
+      ],
+      "source_refs": [
+        "Science and Development of Muscle Hypertrophy (Brad Schoenfeld) - Volume e Frequencia",
+        "Scientific Principles of Hypertrophy Training (Mike Israetel et al.) - MV, MEV, MAV e MRV"
+      ]
+    },
+    {
+      "key": "fatigue_overreaching_and_deload",
+      "title": "Gestao de fadiga, platos e necessidade de deload",
+      "summary": "Fadiga acumulada pode mascarar ganho de condicionamento e causar quedas de carga ou repeticoes mesmo com treino frequente; um deload planejado restaura desempenho e sensibilidade ao estimulo.",
+      "evaluation_signals": [
+        "Frequencia e numero de series altos acompanhados de queda simultanea em carga ou repeticoes sugerem fadiga acumulada / overreaching nao-funcional.",
+        "Queda de volume acompanhada de queda de frequencia indica destreinamento ou perda de aderencia, nao excesso de treino.",
+        "Estagnacao prolongada sem queda de frequencia sugere monotonia de estimulo, necessidade de variacao de faixa de reps/exercicios ou ajuste de recuperacao."
+      ],
+      "coaching_actions": [
+        "Quando houver sinais de fadiga com volume alto, sugerir 1 semana de deload (reduzir series pela metade mantendo execucao limpa).",
+        "Quando houver estagnacao com boa frequencia, sugerir ajuste de faixa de repeticoes, variacao de exercicio ou progressao fracionada de carga."
+      ],
+      "source_refs": [
+        "Scientific Principles of Hypertrophy Training (Mike Israetel et al.) - SRA e Deload",
+        "The Muscle and Strength Pyramid: Training (Eric Helms et al.) - Gestao de Fadiga",
+        "Essentials of Strength Training and Conditioning (NSCA) - Overreaching, Overtraining e Platos"
+      ]
+    },
+    {
+      "key": "frequency_and_sra_balance",
+      "title": "Frequencia muscular e ciclo SRA",
+      "summary": "Com volume equalizado, treinar cada grupamento cerca de 2x por semana costuma otimizar qualidade das series e janelas de sintese proteica.",
+      "evaluation_signals": [
+        "Grupos musculares estimulados apenas 1x a cada 10-14 dias perdem oportunidade de consolidacao neural e hipertrofica.",
+        "Treinar o mesmo grupo muscular em dias consecutivos sem recuperacao adequada compromete o ciclo Estimulo-Recuperacao-Adaptacao (SRA)."
+      ],
+      "coaching_actions": [
+        "Sugerir distribuicao mais equilibrada ao longo da semana para grupos prioritarios.",
+        "Evitar sobreposicao intensa do mesmo grupamento em dias seguidos."
+      ],
+      "source_refs": [
+        "Science and Development of Muscle Hypertrophy (Brad Schoenfeld) - Frequencia de Treino",
+        "Scientific Principles of Hypertrophy Training (Mike Israetel et al.) - Ciclo SRA"
+      ]
+    }
+  ]
+}
