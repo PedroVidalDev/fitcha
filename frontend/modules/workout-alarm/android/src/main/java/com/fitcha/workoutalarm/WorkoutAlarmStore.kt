@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat
 
 internal object WorkoutAlarmStore {
   const val ONGOING_CHANNEL_ID = "fitcha_workout_ongoing_v1"
-  const val REST_ALARM_CHANNEL_ID = "fitcha_rest_alarm_v1"
+  const val REST_ALARM_CHANNEL_ID = "fitcha_rest_alarm_v2"
 
   const val ONGOING_NOTIFICATION_ID = 41001
   const val REST_ALARM_NOTIFICATION_ID = 41002
@@ -75,10 +75,10 @@ internal object WorkoutAlarmStore {
       resolvedAlarmName,
       NotificationManager.IMPORTANCE_HIGH
     ).apply {
-      // Sound and continuous vibration are managed directly by WorkoutRestAlarmService
-      // with AudioAttributes.USAGE_ALARM so they never stop after a single pulse.
+      // Vibration-only high-importance channel (no alarm music) so smartbands mirror and buzz too.
       setSound(null, null)
-      enableVibration(false)
+      enableVibration(true)
+      vibrationPattern = longArrayOf(0, 450, 250, 450)
       enableLights(true)
       lightColor = Color.parseColor("#F06B2A")
       lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -156,6 +156,7 @@ internal object WorkoutAlarmStore {
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setSilent(true)
+      .setLocalOnly(true)
       .setAutoCancel(false)
       .setCategory(NotificationCompat.CATEGORY_WORKOUT)
       .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -183,6 +184,42 @@ internal object WorkoutAlarmStore {
     return builder.build()
   }
 
+  fun buildServiceOngoingNotification(
+    context: Context,
+    restEndsAtMs: Long
+  ): Notification {
+    ensureChannels(context)
+    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    val title = prefs.getString(KEY_ONGOING_TITLE, "Treino em andamento") ?: "Treino em andamento"
+    val body = prefs.getString(KEY_ALARM_TITLE, "Descanso finalizado!") ?: "Descanso finalizado!"
+    val readyActionTitle = prefs.getString(KEY_READY_ACTION_TITLE, "Pronto") ?: "Pronto"
+    val workoutStartedAt = prefs.getLong(KEY_WORKOUT_STARTED_AT, System.currentTimeMillis())
+
+    val openAppIntent = createOpenAppPendingIntent(context)
+    val readyIntent = createReadyActionPendingIntent(context, restEndsAtMs)
+
+    return NotificationCompat.Builder(context, ONGOING_CHANNEL_ID)
+      .setSmallIcon(resolveSmallIcon(context))
+      .setColor(Color.parseColor("#22C55E"))
+      .setContentTitle(title)
+      .setContentText(body)
+      .setOngoing(true)
+      .setOnlyAlertOnce(true)
+      .setSilent(true)
+      .setLocalOnly(true)
+      .setAutoCancel(false)
+      .setCategory(NotificationCompat.CATEGORY_WORKOUT)
+      .setPriority(NotificationCompat.PRIORITY_LOW)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setContentIntent(openAppIntent)
+      .setShowWhen(true)
+      .setUsesChronometer(true)
+      .setWhen(if (workoutStartedAt > 0L) workoutStartedAt else System.currentTimeMillis())
+      .setChronometerCountDown(false)
+      .addAction(0, readyActionTitle.ifBlank { "Pronto" }, readyIntent)
+      .build()
+  }
+
   fun buildRestAlarmNotification(
     context: Context,
     title: String,
@@ -195,24 +232,27 @@ internal object WorkoutAlarmStore {
     val openAppIntent = createOpenAppPendingIntent(context)
     val readyIntent = createReadyActionPendingIntent(context, restEndsAtMs)
 
-    val notification = NotificationCompat.Builder(context, REST_ALARM_CHANNEL_ID)
+    // Non-ongoing + localOnly=false + CATEGORY_REMINDER so smartbands (Mi Band, Amazfit, Galaxy Fit, Wear OS)
+    // mirror the notification and vibrate on the user's wrist while the phone vibrates continuously.
+    return NotificationCompat.Builder(context, REST_ALARM_CHANNEL_ID)
       .setSmallIcon(resolveSmallIcon(context))
       .setColor(Color.parseColor("#22C55E"))
       .setContentTitle(title)
       .setContentText(body)
       .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-      .setOngoing(true)
-      .setAutoCancel(false)
-      .setCategory(NotificationCompat.CATEGORY_ALARM)
-      .setPriority(NotificationCompat.PRIORITY_MAX)
+      .setOngoing(false)
+      .setLocalOnly(false)
+      .setOnlyAlertOnce(false)
+      .setAutoCancel(true)
+      .setCategory(NotificationCompat.CATEGORY_REMINDER)
+      .setPriority(NotificationCompat.PRIORITY_HIGH)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setVibrate(longArrayOf(0, 450, 250, 450))
+      .setSound(null)
       .setContentIntent(openAppIntent)
       .setFullScreenIntent(openAppIntent, true)
       .addAction(0, readyActionTitle.ifBlank { "Pronto" }, readyIntent)
       .build()
-
-    notification.flags = notification.flags or Notification.FLAG_INSISTENT or Notification.FLAG_NO_CLEAR
-    return notification
   }
 
   fun showOngoingNotification(
