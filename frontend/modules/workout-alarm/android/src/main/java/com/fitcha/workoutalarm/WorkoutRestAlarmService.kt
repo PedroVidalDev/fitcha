@@ -1,11 +1,10 @@
 package com.fitcha.workoutalarm
 
+import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -19,10 +18,10 @@ import androidx.core.app.ServiceCompat
 
 class WorkoutRestAlarmService : Service() {
   private var vibrator: Vibrator? = null
-  private var mediaPlayer: MediaPlayer? = null
   private var wakeLock: PowerManager.WakeLock? = null
   private val handler = Handler(Looper.getMainLooper())
   private val autoStopRunnable = Runnable { stopSelf() }
+  private var wearableRepingRunnable: Runnable? = null
 
   override fun onBind(intent: Intent?): IBinder? = null
 
@@ -31,11 +30,10 @@ class WorkoutRestAlarmService : Service() {
     val restEndsAtMs = intent?.getLongExtra("rest_ends_at", payload.restEndsAtMs)
       ?: payload.restEndsAtMs
 
-    val notification = WorkoutAlarmStore.buildRestAlarmNotification(
+    // Keep the foreground service anchored to the silent ongoing workout notification (localOnly=true)
+    // so smartbands ignore it, while posting the non-ongoing wearable alert separately.
+    val ongoingNotification = WorkoutAlarmStore.buildServiceOngoingNotification(
       context = this,
-      title = payload.alarmTitle,
-      body = payload.alarmBody,
-      readyActionTitle = payload.readyActionTitle,
       restEndsAtMs = restEndsAtMs
     )
 
@@ -47,14 +45,15 @@ class WorkoutRestAlarmService : Service() {
 
     ServiceCompat.startForeground(
       this,
-      WorkoutAlarmStore.REST_ALARM_NOTIFICATION_ID,
-      notification,
+      WorkoutAlarmStore.ONGOING_NOTIFICATION_ID,
+      ongoingNotification,
       foregroundType
     )
 
     acquireWakeLock()
     startLoopingVibration()
-    startLoopingAlarmSound()
+    postWearableRestAlert(payload, restEndsAtMs)
+    scheduleWearableReping(payload, restEndsAtMs)
 
     // Stay safely below Android 14/15 shortService 3-minute ceiling.
     handler.removeCallbacks(autoStopRunnable)
@@ -69,10 +68,51 @@ class WorkoutRestAlarmService : Service() {
 
   override fun onDestroy() {
     handler.removeCallbacks(autoStopRunnable)
+    wearableRepingRunnable?.let { handler.removeCallbacks(it) }
+    wearableRepingRunnable = null
     stopVibration()
-    stopAlarmSound()
     releaseWakeLock()
     super.onDestroy()
+  }
+
+  private fun postWearableRestAlert(
+    payload: WorkoutAlarmStore.SavedAlarmPayload,
+    restEndsAtMs: Long
+  ) {
+    val alertNotification = WorkoutAlarmStore.buildRestAlarmNotification(
+      context = this,
+      title = payload.alarmTitle,
+      body = payload.alarmBody,
+      readyActionTitle = payload.readyActionTitle,
+      restEndsAtMs = restEndsAtMs
+    )
+    try {
+      val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      manager.notify(WorkoutAlarmStore.REST_ALARM_NOTIFICATION_ID, alertNotification)
+    } catch (_: SecurityException) {
+      // Permission was revoked.
+    }
+  }
+
+  private fun scheduleWearableReping(
+    payload: WorkoutAlarmStore.SavedAlarmPayload,
+    restEndsAtMs: Long
+  ) {
+    wearableRepingRunnable?.let { handler.removeCallbacks(it) }
+    val runnable = object : Runnable {
+      override fun run() {
+        try {
+          val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+          manager.cancel(WorkoutAlarmStore.REST_ALARM_NOTIFICATION_ID)
+        } catch (_: Exception) {
+          // Ignore cancel errors.
+        }
+        postWearableRestAlert(payload, restEndsAtMs)
+        handler.postDelayed(this, 15_000L)
+      }
+    }
+    wearableRepingRunnable = runnable
+    handler.postDelayed(runnable, 15_000L)
   }
 
   private fun acquireWakeLock() {
@@ -131,7 +171,7 @@ class WorkoutRestAlarmService : Service() {
         resolvedVibrator.vibrate(pattern, 0)
       }
     } catch (_: Exception) {
-      // Keep alarm running even if vibration fails.
+      // Keep notification running even if vibration fails.
     }
   }
 
@@ -142,42 +182,6 @@ class WorkoutRestAlarmService : Service() {
       // Ignore cancel errors.
     } finally {
       vibrator = null
-    }
-  }
-
-  private fun startLoopingAlarmSound() {
-    try {
-      stopAlarmSound()
-      val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-        ?: return
-
-      val player = MediaPlayer().apply {
-        setAudioAttributes(WorkoutAlarmStore.buildAlarmAudioAttributes())
-        setDataSource(this@WorkoutRestAlarmService, alarmUri)
-        isLooping = true
-        prepare()
-        start()
-      }
-      mediaPlayer = player
-    } catch (_: Exception) {
-      // If ringtone audio cannot be initialized, continuous vibration still alerts the user.
-      stopAlarmSound()
-    }
-  }
-
-  private fun stopAlarmSound() {
-    try {
-      mediaPlayer?.let {
-        if (it.isPlaying) {
-          it.stop()
-        }
-        it.release()
-      }
-    } catch (_: Exception) {
-      // Ignore cleanup errors.
-    } finally {
-      mediaPlayer = null
     }
   }
 }
