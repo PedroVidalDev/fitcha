@@ -894,4 +894,33 @@ export const enUS: TranslationDictionary = {
     'progressAnalysis.metrics.setsReps': '{sets} sets • {reps} reps',
     'progressAnalysis.metrics.records': 'Records',
     'progressAnalysis.metrics.exercisesTracked': '{count} exercises tracked',
+    'profile.permissions.title': 'Permissions',
+    'profile.permissions.subtitleEnabled': 'Notifications enabled',
+    'profile.permissions.subtitleDisabled': 'Notifications disabled',
+    'profile.permissions.notificationsTitle': 'Notifications',
+    'profile.permissions.notificationsDescription':
+        'Keeps an ongoing workout notification when you leave the app and alerts you when your rest timer ends.',
+    'profile.permissions.notificationsToggleLabel': 'Workout notifications',
+    'profile.permissions.statusEnabled': 'Enabled',
+    'profile.permissions.statusDisabled': 'Disabled',
+    'profile.permissions.deniedMessage':
+        'Notification permission is blocked in system settings. Enable it in device settings to use this feature.',
+    'profile.permissions.openSettings': 'Open settings',
+    'workout.rest.ready': 'Ready',
+    'workout.rest.finishedLabel': 'Rest finished',
+    'notifications.workout.ongoingChannelName': 'Workout in progress',
+    'notifications.workout.restAlarmChannelName': 'Rest timer finished',
+    'notifications.workout.restReadyAction': 'Ready',
+    'notifications.workout.ongoingTitle': 'Workout in progress',
+    'notifications.workout.ongoingBody': 'Tap to return to your workout.',
+    'notifications.workout.ongoingBodyWithExercise':
+        'Current exercise: {exercise}. Tap to return.',
+    'notifications.workout.ongoingRestingBody':
+        'Resting ({exercise}). Tap to return to your workout.',
+    'notifications.workout.exerciseFallback': 'Workout',
+    'notifications.workout.restFinishedTitle': 'Rest finished!',
+    'notifications.workout.restFinishedBody':
+        'Time for your next set. Tap Ready to confirm.',
+    'notifications.workout.restFinishedBodyWithExercise':
+        'Time to get back to {exercise}. Tap Ready to confirm.',
 }
