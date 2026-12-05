@@ -1,12 +1,17 @@
 import { Ionicons } from '@expo/vector-icons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { NavigationContainer } from '@react-navigation/native'
+import {
+    NavigationContainer,
+    useNavigationContainerRef,
+} from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import { useEffect, useState } from 'react'
+import * as Notifications from 'expo-notifications'
+import { useCallback, useEffect, useState } from 'react'
 import {
     ActivityIndicator,
     Alert,
     Linking,
+    Platform,
     TouchableOpacity,
     View,
 } from 'react-native'
@@ -23,6 +28,11 @@ import {
     AvailableAppUpdate,
     resolveAvailableAppUpdate,
 } from '../services/appUpdate'
+import {
+    acknowledgeRestReadyFromNotification,
+    configureWorkoutNotificationChannelsAndCategories,
+    REST_ACTION_READY_ID,
+} from '../services/workoutNotifications'
 
 import DayScreen from '../screens/Day'
 import CustomMachinesScreen from '../screens/CustomMachines'
@@ -33,6 +43,7 @@ import LoginScreen from '../screens/Login'
 import PartyLobbyScreen from '../screens/PartyLobby'
 import PartySummaryScreen from '../screens/PartySummary'
 import ProfileScreen from '../screens/Profile'
+import ProfilePermissionsScreen from '../screens/ProfilePermissions'
 import ProfilePreferencesScreen from '../screens/ProfilePreferences'
 import ProfileSecurityScreen from '../screens/ProfileSecurity'
 import ProgressAnalysisDetailScreen from '../screens/ProgressAnalysisDetail'
@@ -174,11 +185,85 @@ export function AppNavigator() {
         dismissSessionExpiredNotice,
     } = useAuth()
     const { t } = useTheme()
-    const { t: translate } = useI18n()
+    const { locale, t: translate } = useI18n()
+    const navigationRef = useNavigationContainerRef<RootStackParamList>()
     const [availableUpdate, setAvailableUpdate] =
         useState<AvailableAppUpdate | null>(null)
     const [isApplyingUpdate, setIsApplyingUpdate] = useState(false)
     const currentVersion = getInstalledAppVersion()
+
+    const handleNotificationResponse = useCallback(
+        (response: Notifications.NotificationResponse | null) => {
+            if (!response) return
+
+            if (response.actionIdentifier === REST_ACTION_READY_ID) {
+                void acknowledgeRestReadyFromNotification()
+                return
+            }
+
+            const data = response.notification.request.content.data as
+                | {
+                      type?: string
+                      workoutId?: number
+                      partyId?: string | null
+                  }
+                | undefined
+
+            if (
+                !data ||
+                (data.type !== 'ongoing_workout' &&
+                    data.type !== 'rest_finished')
+            ) {
+                return
+            }
+
+            if (!user || !navigationRef.isReady()) return
+
+            const currentRouteName = navigationRef.getCurrentRoute()?.name
+            if (currentRouteName === 'Workout') return
+
+            const workoutId =
+                typeof data.workoutId === 'number' ? data.workoutId : 0
+            const partyId =
+                typeof data.partyId === 'string' && data.partyId.trim()
+                    ? data.partyId
+                    : undefined
+
+            if (workoutId > 0 || partyId) {
+                navigationRef.navigate('Workout', {
+                    workoutId,
+                    ...(partyId ? { partyId } : { resume: true }),
+                })
+            }
+        },
+        [navigationRef, user],
+    )
+
+    useEffect(() => {
+        if (Platform.OS === 'web') return
+        void configureWorkoutNotificationChannelsAndCategories()
+    }, [locale])
+
+    useEffect(() => {
+        if (Platform.OS === 'web') return
+
+        void Notifications.getLastNotificationResponseAsync()
+            .then((lastResponse) => {
+                handleNotificationResponse(lastResponse)
+            })
+            .catch(() => {})
+
+        const subscription =
+            Notifications.addNotificationResponseReceivedListener(
+                (response) => {
+                    handleNotificationResponse(response)
+                },
+            )
+
+        return () => {
+            subscription.remove()
+        }
+    }, [handleNotificationResponse])
 
     useEffect(() => {
         let isMounted = true
@@ -312,6 +397,7 @@ export function AppNavigator() {
     return (
         <>
             <NavigationContainer
+                ref={navigationRef}
                 theme={{
                     dark: t.mode === 'dark',
                     colors: {
@@ -407,6 +493,16 @@ export function AppNavigator() {
                                 options={{
                                     title: translate(
                                         'profile.preferences.title',
+                                    ),
+                                }}
+                            />
+
+                            <Stack.Screen
+                                name='ProfilePermissions'
+                                component={ProfilePermissionsScreen}
+                                options={{
+                                    title: translate(
+                                        'profile.permissions.title',
                                     ),
                                 }}
                             />

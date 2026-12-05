@@ -26,6 +26,7 @@ import {
     formatRestIntervalLabel,
     getRestIntervalSeconds,
 } from '../../services/restTimerSettings'
+import { resolveEffectiveWorkoutNotificationsState } from '../../services/workoutNotifications'
 import { AvatarActionsModal } from './components/AvatarActionsModal'
 import { ProfileCreditsModal } from './components/ProfileCreditsModal'
 import { ProfileHeaderCard } from './components/ProfileHeaderCard'
@@ -82,12 +83,16 @@ export default function ProfileScreen(props: ProfileScreenProps) {
         DEFAULT_REST_INTERVAL_SECONDS,
     )
     const [friendsCount, setFriendsCount] = useState<number | null>(null)
+    const [notificationsEnabled, setNotificationsEnabled] = useState(false)
 
     useFocusEffect(
         useCallback(() => {
             void reloadSummary()
             void refreshUser()
             void getRestIntervalSeconds().then(setRestIntervalSeconds)
+            void resolveEffectiveWorkoutNotificationsState()
+                .then((state) => setNotificationsEnabled(state.enabled))
+                .catch(() => {})
             void getFriendsCount()
                 .then(setFriendsCount)
                 .catch(() => {})
@@ -483,6 +488,69 @@ export default function ProfileScreen(props: ProfileScreenProps) {
                                 }}
                             >
                                 {preferencesSubtitle}
+                            </Text>
+                        </View>
+                        <Ionicons
+                            name='chevron-forward'
+                            size={18}
+                            color={theme.textDim}
+                        />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        activeOpacity={0.75}
+                        onPress={() =>
+                            navigation.navigate('ProfilePermissions')
+                        }
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            paddingHorizontal: 16,
+                            paddingVertical: 15,
+                            gap: 14,
+                            borderBottomWidth: 1,
+                            borderBottomColor: theme.border,
+                        }}
+                    >
+                        <View
+                            style={{
+                                width: 38,
+                                height: 38,
+                                borderRadius: 10,
+                                backgroundColor: theme.surface,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <Ionicons
+                                name='notifications-outline'
+                                size={20}
+                                color={theme.textPrimary}
+                            />
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text
+                                style={{
+                                    color: theme.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '700',
+                                }}
+                            >
+                                {t('profile.permissions.title')}
+                            </Text>
+                            <Text
+                                numberOfLines={1}
+                                style={{
+                                    color: theme.textMuted,
+                                    fontSize: 12,
+                                    marginTop: 2,
+                                }}
+                            >
+                                {t(
+                                    notificationsEnabled
+                                        ? 'profile.permissions.subtitleEnabled'
+                                        : 'profile.permissions.subtitleDisabled',
+                                )}
                             </Text>
                         </View>
                         <Ionicons
