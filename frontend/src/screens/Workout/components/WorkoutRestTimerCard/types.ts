@@ -3,5 +3,5 @@ export type WorkoutRestTimerCardProps = {
     targetSeconds: number
     remainingSeconds: number
     onAdjust: (deltaSeconds: number) => void
-    onSkip: () => void
+    onConfirmReady: () => void
 }

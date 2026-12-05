@@ -38,7 +38,13 @@ import {
     parseReps,
     parseWeight,
 } from './helpers'
+import {
+    cancelRestFinishedNotifications,
+    clearAllWorkoutNotifications,
+    stopRestAlarmVibration,
+} from '@/src/services/workoutNotifications'
 import { useSaveWorkout } from './hooks/useSaveWorkout'
+import { useWorkoutNotifications } from './hooks/useWorkoutNotifications'
 import {
     type TemporaryWorkoutMachine,
     type UseWorkoutScreenParams,
@@ -433,6 +439,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
     const exitWorkoutScreen = useCallback(() => {
         allowExitRef.current = true
+        void clearAllWorkoutNotifications()
         navigation.goBack()
     }, [navigation])
 
@@ -452,6 +459,8 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     }
 
     const startRestTimer = useCallback(() => {
+        stopRestAlarmVibration()
+        void cancelRestFinishedNotifications()
         const now = Date.now()
         setRestTargetSeconds(defaultRestSeconds)
         setRestStartedAt(now)
@@ -462,6 +471,8 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     }, [defaultRestSeconds, emitRestTimerUpdated, isPartyMode])
 
     const skipRestTimer = useCallback(() => {
+        stopRestAlarmVibration()
+        void cancelRestFinishedNotifications()
         setRestStartedAt(null)
         setRestElapsed(0)
         if (isPartyMode) {
@@ -471,6 +482,23 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
     const adjustRestTimer = useCallback(
         (deltaSeconds: number) => {
+            if (
+                deltaSeconds > 0 &&
+                restStartedAt !== null &&
+                restElapsed >= restTargetSeconds
+            ) {
+                const now = Date.now()
+                stopRestAlarmVibration()
+                void cancelRestFinishedNotifications()
+                setRestStartedAt(now)
+                setRestElapsed(0)
+                setRestTargetSeconds(deltaSeconds)
+                if (isPartyMode) {
+                    emitRestTimerUpdated(now + deltaSeconds * 1000)
+                }
+                return
+            }
+
             setRestTargetSeconds((prev) => {
                 const next = Math.max(15, prev + deltaSeconds)
                 if (isPartyMode && restStartedAt) {
@@ -479,7 +507,13 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 return next
             })
         },
-        [emitRestTimerUpdated, isPartyMode, restStartedAt],
+        [
+            emitRestTimerUpdated,
+            isPartyMode,
+            restElapsed,
+            restStartedAt,
+            restTargetSeconds,
+        ],
     )
 
     const syncPartyDraftsFallback = useCallback(
@@ -1567,6 +1601,16 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
     const canGoPrev = currentIdx > 0
     const canGoNext = currentIdx < exercises.length - 1
     const isLast = exercises.length > 0 && currentIdx === exercises.length - 1
+
+    useWorkoutNotifications({
+        workoutId,
+        partyId,
+        currentExerciseName: currentExercise?.machine.name,
+        restStartedAt,
+        restTargetSeconds,
+        restRemainingSeconds,
+        onRestAcknowledgedFromNotification: skipRestTimer,
+    })
 
     const handleSelectExercise = useCallback(
         (index: number) => {
