@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+  <application>
+    <receiver
+      android:name="com.fitcha.workoutalarm.WorkoutRestAlarmReceiver"
+      android:exported="false" />
+
+    <receiver
+      android:name="com.fitcha.workoutalarm.WorkoutRestReadyReceiver"
+      android:exported="false" />
+
+    <service
+      android:name="com.fitcha.workoutalarm.WorkoutRestAlarmService"
+      android:exported="false"
+      android:foregroundServiceType="shortService" />
+  </application>
+</manifest>
