@@ -1,3 +1,4 @@
+import { ConfirmModal } from '@/src/components/ConfirmModal'
 import { PartyInviteBanner } from '@/src/components/PartyInviteBanner'
 import { useParty } from '@/src/contexts/PartyContext'
 import { PartyInvite, PartySnapshot } from '@/src/dtos/Party'
@@ -31,8 +32,10 @@ import {
 } from '../../services/activeWorkout'
 import { HomeExerciseProgressRow } from './components/HomeExerciseProgressRow'
 import { HomeHeroCard } from './components/HomeHeroCard'
+import { HomeProgressAnalysisCard } from './components/HomeProgressAnalysisCard'
 import { ResumeWorkoutModal } from './components/ResumeWorkoutModal'
 import { getFirstName } from './helpers'
+import { useHomeProgressAnalysis } from './hooks/useHomeProgressAnalysis'
 import { type HomeScreenProps } from './types'
 
 type Navigation = CompositeNavigationProp<
@@ -62,6 +65,23 @@ export default function HomeScreen(props: HomeScreenProps) {
         null,
     )
     const [busyInviteId, setBusyInviteId] = useState<string | null>(null)
+    const {
+        status: analysisStatus,
+        isLoadingStatus: isLoadingAnalysisStatus,
+        isGenerating: isGeneratingAnalysis,
+        isCreditConfirmVisible,
+        closeCreditConfirm,
+        refreshStatus: refreshAnalysisStatus,
+        requestGenerate: requestGenerateAnalysis,
+        confirmGenerateWithCredit,
+    } = useHomeProgressAnalysis({
+        onGenerated: (analysis) => {
+            navigation.navigate('ProgressAnalysisDetail', {
+                analysisId: analysis.id,
+                initialAnalysis: analysis,
+            })
+        },
+    })
 
     useFocusEffect(
         useCallback(() => {
@@ -71,6 +91,7 @@ export default function HomeScreen(props: HomeScreenProps) {
             if (user) {
                 void refreshActiveParty()
                 void refreshPendingInvites()
+                void refreshAnalysisStatus()
             }
             void (async () => {
                 const session = await getActiveWorkoutSession()
@@ -82,7 +103,13 @@ export default function HomeScreen(props: HomeScreenProps) {
             return () => {
                 isActive = false
             }
-        }, [refresh, refreshActiveParty, refreshPendingInvites, user]),
+        }, [
+            refresh,
+            refreshActiveParty,
+            refreshAnalysisStatus,
+            refreshPendingInvites,
+            user,
+        ]),
     )
 
     const handleOpenActiveParty = useCallback(
@@ -223,6 +250,25 @@ export default function HomeScreen(props: HomeScreenProps) {
                 ) : null}
 
                 <AnimatedCard index={1}>
+                    <HomeProgressAnalysisCard
+                        status={analysisStatus}
+                        isLoadingStatus={isLoadingAnalysisStatus}
+                        isGenerating={isGeneratingAnalysis}
+                        onGenerate={requestGenerateAnalysis}
+                        onOpenLatest={(analysis) =>
+                            navigation.navigate('ProgressAnalysisDetail', {
+                                analysisId: analysis.id,
+                                initialAnalysis: analysis,
+                            })
+                        }
+                        onOpenHistory={() =>
+                            navigation.navigate('ProgressAnalysisHistory')
+                        }
+                        onOpenCredits={() => navigation.navigate('Profile')}
+                    />
+                </AnimatedCard>
+
+                <AnimatedCard index={2}>
                     <View
                         style={{
                             backgroundColor: t.card,
@@ -558,6 +604,22 @@ export default function HomeScreen(props: HomeScreenProps) {
                 activeWorkoutSession={activeWorkoutSession}
                 onClose={handleCloseActiveWorkoutSession}
                 onConfirm={handleResumeActiveWorkoutSession}
+            />
+
+            <ConfirmModal
+                visible={isCreditConfirmVisible}
+                title={translate('progressAnalysis.creditConfirm.title')}
+                message={translate('progressAnalysis.creditConfirm.message', {
+                    days: analysisStatus?.daysUntilNextFree ?? 20,
+                    credits: analysisStatus?.userCredits ?? 0,
+                })}
+                confirmLabel={translate(
+                    'progressAnalysis.creditConfirm.confirm',
+                )}
+                cancelLabel={translate('common.actions.cancel')}
+                confirmVariant='accent'
+                onClose={closeCreditConfirm}
+                onConfirm={confirmGenerateWithCredit}
             />
         </>
     )

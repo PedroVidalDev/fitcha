@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "status_bands": [
+    {
+      "key": "peak",
+      "score_min": 85,
+      "score_max": 100,
+      "criteria": "Alta consistencia semanal nos ultimos 30 dias, progressao clara de volume e/ou cargas/e1RM na maioria dos exercicios acompanhados, multiplos recordes pessoais recentes e boa distribuicao entre grupos musculares."
+    },
+    {
+      "key": "progress",
+      "score_min": 68,
+      "score_max": 84,
+      "criteria": "Tendencia positiva clara na fase recente versus anterior: aumento de carga, repeticoes, volume ou frequencia com boa regularidade, mesmo com alguns pontos especificos a refinar."
+    },
+    {
+      "key": "steady",
+      "score_min": 50,
+      "score_max": 67,
+      "criteria": "Manutencao consistente sem grandes mudancas: o usuario continua treinando e preservando cargas/volume em patamar parecido (variacao aproximada entre -5% e +5%), sem salto expressivo de sobrecarga nem queda relevante."
+    },
+    {
+      "key": "plateau",
+      "score_min": 35,
+      "score_max": 49,
+      "criteria": "Estagnacao evidente ou perda moderada de ritmo: cargas/repeticoes travadas por varias sessoes, queda leve de frequencia/volume ou desequilibrio marcante impedindo evolucao."
+    },
+    {
+      "key": "regression",
+      "score_min": 0,
+      "score_max": 34,
+      "criteria": "Queda acentuada de frequencia, volume total ou desempenho nos exercicios recentes versus periodo anterior, pausas longas sem treinar ou sinais fortes de destreinamento/fadiga mal gerida."
+    }
+  ],
+  "scoring_weights": [
+    "Consistencia e frequencia (30%): dias treinados nos ultimos 30 dias, tendencia vs 30 dias anteriores e regularidade de intervalos.",
+    "Sobrecarga progressiva (35%): evolucao de volume total, carga maxima, e1RM estimado, repeticoes e recordes pessoais nos exercicios recorrentes.",
+    "Equilibrio e distribuicao de volume (20%): cobertura dos grupos musculares, series por grupo e ausencia de abandono de grandes grupamentos.",
+    "Qualidade da tendencia recente (15%): estabilidade das ultimas sessoes sem sinais claros de queda por fadiga excessiva ou abandono."
+  ],
+  "output_guidelines": [
+    "Baseie cada afirmacao nos dados reais fornecidos no resumo metrico; nunca invente exercicios, pesos ou datas que nao estejam nos dados.",
+    "Se houver poucos dias de treino na janela (ex: 2 a 4 dias), seja honesto sobre a amostra inicial, valorize o inicio da consistencia e evite conclusoes exageradas de longo prazo.",
+    "Se nao houver dados na janela anterior (30-60 dias atras) porque o usuario comecou recentemente, avalie a evolucao intra-periodo (primeiras vs ultimas sessoes) e consistencia.",
+    "Escreva de forma direta, motivadora, tecnica na medida certa e facil de aplicar no proximo treino."
+  ]
+}

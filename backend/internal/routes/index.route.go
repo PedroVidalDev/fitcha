@@ -50,9 +50,19 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB) {
 	workoutRepo := repositories.NewWorkoutRepository(db)
 	historyRepo := repositories.NewHistoryRepository(db)
 	friendRepo := repositories.NewFriendRepository(db)
+	progressAnalysisRepo := repositories.NewProgressAnalysisRepository(db)
 
 	aiWorkoutService := services.NewAIWorkoutService(db, authRepo, machineRepo)
 	aiWorkoutController := controllers.NewAIWorkoutController(aiWorkoutService)
+
+	progressAnalysisService := services.NewProgressAnalysisService(
+		db,
+		progressAnalysisRepo,
+		authRepo,
+		historyRepo,
+		userMachineRepo,
+	)
+	progressAnalysisController := controllers.NewProgressAnalysisController(progressAnalysisService)
 
 	mpClient, mpErr := mercadopago.NewClientFromEnv()
 
@@ -118,6 +128,7 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB) {
 	RegisterAppReleaseRoutes(r, appReleaseController)
 	RegisterCreditRoutes(r, creditController)
 	RegisterAIWorkoutRoutes(r, aiWorkoutController)
+	RegisterProgressAnalysisRoutes(r, progressAnalysisController)
 	RegisterMachineRoutes(r, machineController)
 	RegisterWorkoutRoutes(r, workoutController)
 	RegisterHistoryRoutes(r, historyController)

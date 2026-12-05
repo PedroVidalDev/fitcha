@@ -835,4 +835,63 @@ export const enUS: TranslationDictionary = {
     'party.errors.start': 'Unable to start the Party workout',
     'party.errors.finish': 'Unable to finish the Party workout',
     'party.errors.leave': 'Unable to leave the Party',
+    'profile.analysisHistory.title': 'Analysis history',
+    'profile.analysisHistory.subtitle':
+        'Review all AI progress analyses saved for your account',
+    'services.progressAnalysis.loadStatusError':
+        'Unable to load progress analysis status.',
+    'services.progressAnalysis.generateError':
+        'Unable to generate progress analysis right now.',
+    'services.progressAnalysis.loadHistoryError':
+        'Unable to load analysis history.',
+    'services.progressAnalysis.loadDetailError':
+        'Unable to load analysis details.',
+    'progressAnalysis.status.peak': 'PEAK',
+    'progressAnalysis.status.progress': 'PROGRESS',
+    'progressAnalysis.status.steady': 'STEADY',
+    'progressAnalysis.status.plateau': 'PLATEAU',
+    'progressAnalysis.status.regression': 'REGRESSION',
+    'progressAnalysis.quota.freeBadge': 'Free analysis',
+    'progressAnalysis.quota.creditBadge': '1 credit',
+    'progressAnalysis.home.title': 'AI Progress Analysis',
+    'progressAnalysis.home.subtitle':
+        'Volume, loads, reps, and consistency over the last 60 days',
+    'progressAnalysis.home.viewHistory': 'History',
+    'progressAnalysis.home.freeAvailable': '1 free analysis available',
+    'progressAnalysis.home.cooldownWithCredits':
+        'Next free in {days}d • 1 credit available',
+    'progressAnalysis.home.cooldownNoCredits': 'Next free analysis in {days}d',
+    'progressAnalysis.home.openLatest': 'View full analysis',
+    'progressAnalysis.home.emptyDescription':
+        'Get a 0–100 progress score, strengths, weaknesses, and actionable tips based on your workout data.',
+    'progressAnalysis.home.needMoreWorkouts':
+        'Log at least {min} workout days in the last 60 days to unlock ({current}/{min}).',
+    'progressAnalysis.home.generating': 'Analyzing your workouts...',
+    'progressAnalysis.home.analyzeFreeCta': 'Generate free analysis',
+    'progressAnalysis.home.analyzeWithCreditCta':
+        'Generate analysis (1 credit)',
+    'progressAnalysis.home.buyCreditsCta': 'Get credits in Profile',
+    'progressAnalysis.creditConfirm.title': 'Use 1 AI credit?',
+    'progressAnalysis.creditConfirm.message':
+        'Your next free analysis unlocks in {days} day(s). Generate a new analysis now using 1 credit? Current balance: {credits}.',
+    'progressAnalysis.creditConfirm.confirm': 'Use 1 credit',
+    'progressAnalysis.history.title': 'Analysis history',
+    'progressAnalysis.history.countLabel': '{count} saved report{pluralSuffix}',
+    'progressAnalysis.history.emptyTitle': 'No analyses yet',
+    'progressAnalysis.history.emptyDescription':
+        'Request your first AI progress analysis on the Home screen to track your training evolution.',
+    'progressAnalysis.history.goHomeCta': 'Go to Home',
+    'progressAnalysis.detail.navTitle': 'Progress analysis',
+    'progressAnalysis.detail.overviewTitle': 'Overview',
+    'progressAnalysis.detail.strengthsTitle': 'Strengths',
+    'progressAnalysis.detail.weaknessesTitle': 'Weaknesses',
+    'progressAnalysis.detail.tipsTitle': 'Tips to improve',
+    'progressAnalysis.metrics.workoutDays': 'Days (60d)',
+    'progressAnalysis.metrics.recentVsPrevious':
+        '{recent}d recent vs {previous}d prior',
+    'progressAnalysis.metrics.totalVolume': 'Volume (60d)',
+    'progressAnalysis.metrics.volumeDelta': '{delta} vs prior 30d',
+    'progressAnalysis.metrics.setsReps': '{sets} sets • {reps} reps',
+    'progressAnalysis.metrics.records': 'Records',
+    'progressAnalysis.metrics.exercisesTracked': '{count} exercises tracked',
 }
