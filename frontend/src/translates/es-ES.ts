@@ -854,4 +854,65 @@ export const esES: TranslationDictionary = {
     'party.errors.finish':
         'No fue posible finalizar el entrenamiento de la Party',
     'party.errors.leave': 'No fue posible salir de la Party',
+    'profile.analysisHistory.title': 'Historial de análisis',
+    'profile.analysisHistory.subtitle':
+        'Consulta todos los análisis de progreso hechos por la IA',
+    'services.progressAnalysis.loadStatusError':
+        'No fue posible cargar el estado del análisis de progreso.',
+    'services.progressAnalysis.generateError':
+        'No fue posible generar el análisis de progreso ahora.',
+    'services.progressAnalysis.loadHistoryError':
+        'No fue posible cargar el historial de análisis.',
+    'services.progressAnalysis.loadDetailError':
+        'No fue posible cargar los detalles del análisis.',
+    'progressAnalysis.status.peak': 'AUGE',
+    'progressAnalysis.status.progress': 'PROGRESO',
+    'progressAnalysis.status.steady': 'ESTABLE',
+    'progressAnalysis.status.plateau': 'ESTANCAMIENTO',
+    'progressAnalysis.status.regression': 'REGRESO',
+    'progressAnalysis.quota.freeBadge': 'Análisis gratis',
+    'progressAnalysis.quota.creditBadge': '1 crédito',
+    'progressAnalysis.home.title': 'Análisis de progreso IA',
+    'progressAnalysis.home.subtitle':
+        'Volumen, cargas, repeticiones y constancia de los últimos 60 días',
+    'progressAnalysis.home.viewHistory': 'Historial',
+    'progressAnalysis.home.freeAvailable': '1 análisis gratis disponible',
+    'progressAnalysis.home.cooldownWithCredits':
+        'Próximo gratis en {days}d • 1 crédito disponible',
+    'progressAnalysis.home.cooldownNoCredits':
+        'Próximo análisis gratis en {days}d',
+    'progressAnalysis.home.openLatest': 'Ver análisis completo',
+    'progressAnalysis.home.emptyDescription':
+        'Recibe una nota de 0 a 100, puntos fuertes, puntos débiles y consejos prácticos basados en tus entrenamientos.',
+    'progressAnalysis.home.needMoreWorkouts':
+        'Registra al menos {min} días de entrenamiento en los últimos 60 días para desbloquear ({current}/{min}).',
+    'progressAnalysis.home.generating': 'Analizando tus entrenamientos...',
+    'progressAnalysis.home.analyzeFreeCta': 'Generar análisis gratis',
+    'progressAnalysis.home.analyzeWithCreditCta':
+        'Generar análisis (1 crédito)',
+    'progressAnalysis.home.buyCreditsCta': 'Obtener créditos en el perfil',
+    'progressAnalysis.creditConfirm.title': '¿Usar 1 crédito de IA?',
+    'progressAnalysis.creditConfirm.message':
+        'Tu próximo análisis gratis se libera en {days} día(s). ¿Deseas generar un nuevo análisis ahora usando 1 crédito? Saldo actual: {credits}.',
+    'progressAnalysis.creditConfirm.confirm': 'Usar 1 crédito',
+    'progressAnalysis.history.title': 'Historial de análisis',
+    'progressAnalysis.history.countLabel':
+        '{count} análisis guardado{pluralSuffix}',
+    'progressAnalysis.history.emptyTitle': 'Aún no hay análisis',
+    'progressAnalysis.history.emptyDescription':
+        'Solicita tu primer análisis de progreso con IA en la pantalla de inicio para seguir tu evolución.',
+    'progressAnalysis.history.goHomeCta': 'Ir al inicio',
+    'progressAnalysis.detail.navTitle': 'Análisis de progreso',
+    'progressAnalysis.detail.overviewTitle': 'Resumen general',
+    'progressAnalysis.detail.strengthsTitle': 'Puntos fuertes',
+    'progressAnalysis.detail.weaknessesTitle': 'Puntos débiles',
+    'progressAnalysis.detail.tipsTitle': 'Consejos para mejorar',
+    'progressAnalysis.metrics.workoutDays': 'Días (60d)',
+    'progressAnalysis.metrics.recentVsPrevious':
+        '{recent}d recientes vs {previous}d antes',
+    'progressAnalysis.metrics.totalVolume': 'Volumen (60d)',
+    'progressAnalysis.metrics.volumeDelta': '{delta} vs 30d anteriores',
+    'progressAnalysis.metrics.setsReps': '{sets} series • {reps} reps',
+    'progressAnalysis.metrics.records': 'Récords',
+    'progressAnalysis.metrics.exercisesTracked': '{count} ejercicios evaluados',
 }
