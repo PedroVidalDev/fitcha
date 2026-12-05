@@ -108,11 +108,11 @@ class WorkoutRestAlarmService : Service() {
           // Ignore cancel errors.
         }
         postWearableRestAlert(payload, restEndsAtMs)
-        handler.postDelayed(this, 15_000L)
+        handler.postDelayed(this, 4_000L)
       }
     }
     wearableRepingRunnable = runnable
-    handler.postDelayed(runnable, 15_000L)
+    handler.postDelayed(runnable, 4_000L)
   }
 
   private fun acquireWakeLock() {
