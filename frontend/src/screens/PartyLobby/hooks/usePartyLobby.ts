@@ -29,6 +29,26 @@ export function usePartyLobby(props: PartyLobbyScreenProps) {
     const [isRefreshing, setIsRefreshing] = useState(false)
     const [errorMessage, setErrorMessage] = useState<string | null>(null)
     const navigatedToWorkoutRef = useRef(false)
+    const isMountedRef = useRef(true)
+
+    useEffect(() => {
+        isMountedRef.current = true
+        return () => {
+            isMountedRef.current = false
+        }
+    }, [])
+
+    const navigateToWorkout = useCallback(
+        (workoutId: number, partyId: string) => {
+            if (navigatedToWorkoutRef.current || !isMountedRef.current) return
+            navigatedToWorkoutRef.current = true
+            navigation.replace('Workout', {
+                workoutId,
+                partyId,
+            })
+        },
+        [navigation],
+    )
 
     useFocusEffect(
         useCallback(() => {
@@ -49,18 +69,10 @@ export function usePartyLobby(props: PartyLobbyScreenProps) {
 
     // Auto-enter WorkoutScreen when host starts the party
     useEffect(() => {
-        if (
-            activeParty &&
-            activeParty.status === 'active' &&
-            !navigatedToWorkoutRef.current
-        ) {
-            navigatedToWorkoutRef.current = true
-            navigation.replace('Workout', {
-                workoutId: activeParty.hostWorkoutId ?? 0,
-                partyId: activeParty.id,
-            })
+        if (activeParty && activeParty.status === 'active') {
+            navigateToWorkout(activeParty.hostWorkoutId ?? 0, activeParty.id)
         }
-    }, [activeParty, navigation])
+    }, [activeParty, navigateToWorkout])
 
     const isHost = Boolean(
         user && activeParty && activeParty.hostUserId === user.id,
@@ -72,17 +84,13 @@ export function usePartyLobby(props: PartyLobbyScreenProps) {
         setIsStarting(true)
         try {
             const started = await startParty()
-            navigatedToWorkoutRef.current = true
-            navigation.replace('Workout', {
-                workoutId: started.hostWorkoutId ?? 0,
-                partyId: started.id,
-            })
+            navigateToWorkout(started.hostWorkoutId ?? 0, started.id)
         } catch (error) {
             setErrorMessage(error instanceof Error ? error.message : '')
         } finally {
             setIsStarting(false)
         }
-    }, [isHost, isStarting, navigation, startParty])
+    }, [isHost, isStarting, navigateToWorkout, startParty])
 
     const handleSelectWorkout = useCallback(
         async (workoutId: number) => {
