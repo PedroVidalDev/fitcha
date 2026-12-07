@@ -1,35 +1,48 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#F7F8FA" />
+        <meta name="theme-color" content="#0E1014" />
         <meta
             name="description"
-            content="Fitcha é sua ficha de treino digital para organizar rotinas, registrar cargas em segundos e acompanhar sua evolução direto no celular."
+            content="Fitcha é sua ficha de treino digital com geração de treinos por IA, análise inteligente de progresso, Party de treino ao vivo com amigos, ranking Top 3 e cronômetro nativo para smartband."
         />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Fitcha | Sua ficha de treino digital" />
+        <meta
+            property="og:title"
+            content="Fitcha | Treinos com IA, Análise de Progresso e Party ao Vivo"
+        />
         <meta
             property="og:description"
-            content="Organize seus treinos, registre cargas e acompanhe sua evolução direto no celular."
+            content="Gere treinos sob medida com IA, receba análise inteligente da sua evolução, treine em Party ao vivo com amigos e acompanhe recordes em mais de 350 exercícios."
         />
         <meta property="og:image" content="./assets/images/fitcha-icon.png" />
         <meta name="twitter:card" content="summary" />
-        <meta name="twitter:title" content="Fitcha | Sua ficha de treino digital" />
+        <meta
+            name="twitter:title"
+            content="Fitcha | Treinos com IA, Análise de Progresso e Party ao Vivo"
+        />
         <meta
             name="twitter:description"
-            content="Organize seus treinos, registre cargas e acompanhe sua evolução direto no celular."
+            content="Gere treinos sob medida com IA, receba análise inteligente da sua evolução e treine em Party ao vivo com amigos."
         />
         <meta name="twitter:image" content="./assets/images/fitcha-icon.png" />
-        <title>Fitcha | Sua ficha de treino digital</title>
-        <link rel="icon" href="./assets/images/fitcha-icon.png" type="image/png" />
+        <title>Fitcha | Sua ficha de treino digital com IA e Party ao vivo</title>
+        <link
+            rel="icon"
+            href="./assets/images/fitcha-icon.png"
+            type="image/png"
+        />
         <script>
             (function () {
                 try {
                     var saved = localStorage.getItem('fitcha_landing_theme')
-                    if (saved === 'dark' || saved === 'light') {
-                        document.documentElement.setAttribute('data-theme', saved)
+                    if (saved === 'light' || saved === 'dark') {
+                        document.documentElement.setAttribute(
+                            'data-theme',
+                            saved,
+                        )
                     }
                 } catch (e) {}
             })()
@@ -49,28 +62,113 @@
                 </a>
 
                 <nav class="site-nav" aria-label="Navegação principal">
-                    <a href="#features">Recursos</a>
-                    <a href="#flow">Fluxo</a>
                     <a href="#ai">Fitcha AI</a>
+                    <a href="#party">Party &amp; Amigos</a>
+                    <a href="#features">Recursos</a>
+                    <a href="#flow">Como funciona</a>
                 </nav>
 
                 <div class="site-header__actions">
                     <button
                         type="button"
-                        class="theme-toggle"
+                        class="icon-button"
                         data-theme-toggle
                         aria-label="Alternar tema claro e escuro"
                         title="Alternar tema"
                     >
-                        <span class="theme-toggle__icon" data-theme-icon aria-hidden="true">🌙</span>
+                        <svg
+                            class="icon icon--sun"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2"></path>
+                            <path d="M12 20v2"></path>
+                            <path d="m4.93 4.93 1.41 1.41"></path>
+                            <path d="m17.66 17.66 1.41 1.41"></path>
+                            <path d="M2 12h2"></path>
+                            <path d="M20 12h2"></path>
+                            <path d="m6.34 17.66-1.41 1.41"></path>
+                            <path d="m19.07 4.93-1.41 1.41"></path>
+                        </svg>
+                        <svg
+                            class="icon icon--moon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"
+                            ></path>
+                        </svg>
                     </button>
                     <a
                         class="button button--primary button--sm js-download-link"
                         href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
                         >Baixar app</a
                     >
+                    <button
+                        type="button"
+                        class="icon-button menu-toggle"
+                        data-menu-toggle
+                        aria-label="Abrir menu"
+                        aria-expanded="false"
+                        aria-controls="mobile-nav"
+                    >
+                        <svg
+                            class="icon icon--menu"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M4 7h16"></path>
+                            <path d="M4 12h16"></path>
+                            <path d="M4 17h16"></path>
+                        </svg>
+                        <svg
+                            class="icon icon--close"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M18 6 6 18"></path>
+                            <path d="m6 6 12 12"></path>
+                        </svg>
+                    </button>
                 </div>
             </div>
+
+            <nav
+                class="mobile-nav"
+                id="mobile-nav"
+                aria-label="Navegação mobile"
+                hidden
+            >
+                <a href="#ai">Fitcha AI</a>
+                <a href="#party">Party &amp; Amigos</a>
+                <a href="#features">Recursos</a>
+                <a href="#flow">Como funciona</a>
+                <a
+                    class="button button--primary js-download-link"
+                    href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
+                    >Baixar para Android</a
+                >
+            </nav>
         </header>
 
         <main>
@@ -78,64 +176,95 @@
                 <div class="section__inner hero__grid">
                     <div class="hero__content">
                         <span class="eyebrow-pill">
-                            <span class="eyebrow-pill__dot" aria-hidden="true"></span>
-                            Sua ficha de treino digital
+                            <span
+                                class="eyebrow-pill__dot"
+                                aria-hidden="true"
+                            ></span>
+                            Fitcha AI • Análise de Progresso • Party ao vivo
                         </span>
+
                         <h1 id="hero-title">
-                            Organize seus treinos e evolua sem planilhas.
+                            Treine com inteligência, evolua com dados e chame
+                            seus amigos.
                         </h1>
+
                         <p class="hero__lead">
-                            Monte suas rotinas, registre cargas e repetições em
-                            uma tabela rápida e acompanhe gráficos e recordes por
-                            máquina — tudo pensado para usar com uma mão só na
-                            academia.
+                            O Fitcha evoluiu para ser seu parceiro completo na
+                            academia: gere divisões sob medida com IA, receba
+                            diagnósticos do seu progresso, treine em Party ao
+                            vivo com amigos e registre cada série sem atrito —
+                            até com alerta de descanso na smartband.
                         </p>
+
                         <div class="hero__actions">
                             <a
                                 class="button button--primary js-download-link"
                                 href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
-                                >Baixar para Android</a
                             >
-                            <a class="button button--secondary" href="#features"
-                                >Ver recursos</a
+                                <svg
+                                    class="button__icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M12 3v12m0 0-4-4m4 4 4-4"
+                                    ></path>
+                                    <path
+                                        d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                                    ></path>
+                                </svg>
+                                Baixar para Android
+                            </a>
+                            <a class="button button--secondary" href="#ai"
+                                >Conhecer o Fitcha AI</a
                             >
                         </div>
 
-                        <ul class="hero__stats" aria-label="Destaques do Fitcha">
-                            <li>
-                                <strong>1 toque</strong>
-                                <span>Para iniciar o treino</span>
-                            </li>
-                            <li>
-                                <strong>Tabela rápida</strong>
-                                <span>Séries, carga e recorde</span>
-                            </li>
+                        <ul
+                            class="hero__stats"
+                            aria-label="Destaques do Fitcha"
+                        >
                             <li>
                                 <strong>Fitcha AI</strong>
-                                <span>Divisão sob medida</span>
+                                <span>Treinos + Análise 0–100</span>
+                            </li>
+                            <li>
+                                <strong>Party ao vivo</strong>
+                                <span>Mesma ficha em tempo real</span>
+                            </li>
+                            <li>
+                                <strong>350+ exercícios</strong>
+                                <span>Gráficos, PRs e smartband</span>
                             </li>
                         </ul>
                     </div>
 
                     <div class="hero__media">
-                        <div class="phone-frame">
-                            <div class="phone-frame__screen">
-                                <div class="app-screenshots">
-                                    <img
-                                        class="app-screenshot is-active"
-                                        src="./assets/images/fitcha-home-screenshot.png"
-                                        alt="Tela inicial do Fitcha"
-                                    />
-                                    <img
-                                        class="app-screenshot"
-                                        src="./assets/images/fitcha-week-screenshot.png"
-                                        alt="Lista de rotinas do Fitcha"
-                                    />
-                                    <img
-                                        class="app-screenshot"
-                                        src="./assets/images/fitcha-workout-screenshot.png"
-                                        alt="Tela de treino ativo do Fitcha"
-                                    />
+                        <div class="phone-stage">
+                            <div class="phone-frame">
+                                <div class="phone-frame__screen">
+                                    <div class="app-screenshots">
+                                        <img
+                                            class="app-screenshot is-active"
+                                            src="./assets/images/fitcha-home-screenshot.png"
+                                            alt="Tela inicial do Fitcha com resumo da semana, treino em destaque e evolução"
+                                        />
+                                        <img
+                                            class="app-screenshot"
+                                            src="./assets/images/fitcha-week-screenshot.png"
+                                            alt="Tela de rotinas do Fitcha com botão Gerar com IA"
+                                        />
+                                        <img
+                                            class="app-screenshot"
+                                            src="./assets/images/fitcha-workout-screenshot.png"
+                                            alt="Detalhes da ficha de treino do Fitcha com exercícios e cargas máximas"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -161,7 +290,7 @@
                                 role="tab"
                                 aria-selected="false"
                             >
-                                Rotinas
+                                Rotinas &amp; IA
                             </button>
                             <button
                                 type="button"
@@ -170,169 +299,1420 @@
                                 role="tab"
                                 aria-selected="false"
                             >
-                                Treino ativo
+                                Ficha
                             </button>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section class="section intro" aria-label="Resumo">
-                <div class="section__inner intro__card">
-                    <div>
-                        <p class="eyebrow">Menos atrito</p>
-                        <h2>Clareza do aquecimento à última série.</h2>
+            <section class="section highlights-strip" aria-label="Novidades">
+                <div class="section__inner strip-grid">
+                    <div class="strip-item">
+                        <span class="strip-item__badge strip-item__badge--accent"
+                            >Novo</span
+                        >
+                        <div>
+                            <strong>Análise de Progresso IA</strong>
+                            <p>
+                                Nota 0–100, status e plano de ação sobre seus
+                                últimos 60 dias.
+                            </p>
+                        </div>
                     </div>
-                    <p>
-                        O Fitcha substitui a ficha de papel e a planilha manual
-                        por uma interface limpa e direta: escolha sua rotina,
-                        confira seu recorde anterior, marque cada série com um
-                        toque e acompanhe sua evolução ao longo das semanas.
-                    </p>
+                    <div class="strip-item">
+                        <span
+                            class="strip-item__badge strip-item__badge--success"
+                            >Ao vivo</span
+                        >
+                        <div>
+                            <strong>Party de Treino</strong>
+                            <p>
+                                Espelhe a ficha com amigos, acompanhe séries ao
+                                vivo e dispute o resumo.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="strip-item">
+                        <span class="strip-item__badge strip-item__badge--muted"
+                            >Android</span
+                        >
+                        <div>
+                            <strong>Alarme de descanso &amp; Smartband</strong>
+                            <p>
+                                Cronômetro em segundo plano com alerta espelhado
+                                no seu pulso.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            <section class="section" id="features" aria-labelledby="features-title">
+            <!-- SECTION: FITCHA AI -->
+            <section class="section ai-section" id="ai" aria-labelledby="ai-title">
+                <div class="section__inner">
+                    <div class="section__heading">
+                        <p class="eyebrow">Fitcha AI</p>
+                        <h2 id="ai-title">
+                            Inteligência artificial do planejamento à evolução.
+                        </h2>
+                        <p>
+                            Duas ferramentas de IA integradas direto ao seu
+                            histórico real: monte uma divisão do zero e avalie
+                            se o seu treino está realmente gerando resultado.
+                        </p>
+                    </div>
+
+                    <div class="ai-showcase">
+                        <!-- AI PILLAR 1: PROGRESS ANALYSIS -->
+                        <article class="showcase-card showcase-card--featured">
+                            <div class="showcase-card__copy">
+                                <div class="pill-row">
+                                    <span class="badge badge--accent">
+                                        <svg
+                                            class="badge__icon"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path
+                                                d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"
+                                            ></path>
+                                        </svg>
+                                        Nova Análise de Progresso IA
+                                    </span>
+                                    <span class="badge badge--success"
+                                        >1 grátis a cada 20 dias</span
+                                    >
+                                </div>
+
+                                <h3>
+                                    Descubra se você está no auge, evoluindo ou
+                                    estagnado.
+                                </h3>
+
+                                <p>
+                                    O Fitcha consolida volume, cargas,
+                                    repetições, recordes e constância dos seus
+                                    últimos 60 dias e cruza com princípios
+                                    consolidados de treinamento para entregar um
+                                    relatório objetivo direto na tela inicial.
+                                </p>
+
+                                <ul class="check-list">
+                                    <li>
+                                        <strong>Nota de 0 a 100 + status</strong>
+                                        entre Auge, Progresso, Estável,
+                                        Estagnação ou Regresso
+                                    </li>
+                                    <li>
+                                        <strong>Diagnóstico prático</strong> com
+                                        pontos fortes, pontos fracos e dicas
+                                        para melhorar
+                                    </li>
+                                    <li>
+                                        <strong>Comparativo 60 dias</strong>
+                                        (volume recente vs. 30d anteriores, dias
+                                        ativos e PRs)
+                                    </li>
+                                    <li>
+                                        <strong>Histórico completo</strong> de
+                                        todas as análises salvas no seu perfil
+                                    </li>
+                                </ul>
+
+                                <div
+                                    class="preview-switcher"
+                                    role="tablist"
+                                    aria-label="Simular cenários de análise de progresso"
+                                >
+                                    <span class="preview-switcher__label"
+                                        >Ver cenário:</span
+                                    >
+                                    <button
+                                        type="button"
+                                        class="pill-tab is-active"
+                                        data-analysis-preset="progress"
+                                        role="tab"
+                                        aria-selected="true"
+                                    >
+                                        Progresso
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="pill-tab"
+                                        data-analysis-preset="peak"
+                                        role="tab"
+                                        aria-selected="false"
+                                    >
+                                        Auge
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="pill-tab"
+                                        data-analysis-preset="plateau"
+                                        role="tab"
+                                        aria-selected="false"
+                                    >
+                                        Estagnação
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 1:1 ScoreOverviewCard + Metrics + AnalysisSectionCard mockup -->
+                            <div
+                                class="app-mock app-mock--analysis"
+                                aria-label="Prévia da tela de Análise de Progresso IA"
+                            >
+                                <div class="app-mock__topbar">
+                                    <div class="app-mock__title-group">
+                                        <div class="app-mock__icon-box">
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                aria-hidden="true"
+                                            >
+                                                <path
+                                                    d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"
+                                                ></path>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <strong>Análise de progresso</strong>
+                                            <span class="app-mock__subtitle"
+                                                >Volume, cargas, repetições e
+                                                consistência (60d)</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="score-card">
+                                    <div class="score-hero">
+                                        <div class="score-ring">
+                                            <svg
+                                                width="104"
+                                                height="104"
+                                                viewBox="0 0 104 104"
+                                                aria-hidden="true"
+                                            >
+                                                <circle
+                                                    class="score-ring__track"
+                                                    cx="52"
+                                                    cy="52"
+                                                    r="46"
+                                                    stroke-width="9"
+                                                    fill="none"
+                                                ></circle>
+                                                <circle
+                                                    class="score-ring__progress"
+                                                    data-analysis-ring
+                                                    cx="52"
+                                                    cy="52"
+                                                    r="46"
+                                                    stroke-width="9"
+                                                    stroke-linecap="round"
+                                                    stroke-dasharray="289.03 289.03"
+                                                    stroke-dashoffset="40.46"
+                                                    transform="rotate(-90 52 52)"
+                                                    fill="none"
+                                                ></circle>
+                                            </svg>
+                                            <div class="score-ring__value">
+                                                <strong data-analysis-score
+                                                    >86</strong
+                                                >
+                                                <span>/ 100</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="score-hero__meta">
+                                            <span
+                                                class="status-pill status-pill--accent"
+                                                data-analysis-status
+                                            >
+                                                PROGRESSO
+                                            </span>
+                                            <h4>Visão geral</h4>
+                                            <div class="score-hero__subrow">
+                                                <span>07 dez 2026</span>
+                                                <span class="quota-pill"
+                                                    >Análise grátis</span
+                                                >
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="score-card__divider"></div>
+
+                                    <p
+                                        class="score-card__overview"
+                                        data-analysis-overview
+                                    >
+                                        Progressão consistente de volume e
+                                        cargas nas últimas 4 semanas, com boa
+                                        regularidade de frequência.
+                                    </p>
+                                </div>
+
+                                <div class="metric-tiles">
+                                    <div class="metric-tile">
+                                        <span>Dias (60d)</span>
+                                        <strong data-analysis-days>32</strong>
+                                        <small data-analysis-days-sub
+                                            >18d recentes vs 14d antes</small
+                                        >
+                                    </div>
+                                    <div class="metric-tile">
+                                        <span>Volume (60d)</span>
+                                        <strong data-analysis-volume
+                                            >84.2 t</strong
+                                        >
+                                        <small data-analysis-volume-delta
+                                            >+18% vs 30d anteriores</small
+                                        >
+                                    </div>
+                                    <div class="metric-tile">
+                                        <span>Recordes</span>
+                                        <strong data-analysis-records>7</strong>
+                                        <small data-analysis-exercises
+                                            >14 exercícios avaliados</small
+                                        >
+                                    </div>
+                                </div>
+
+                                <div class="analysis-sections">
+                                    <div class="analysis-section-card">
+                                        <div class="analysis-section-card__head">
+                                            <span
+                                                class="analysis-section-card__icon analysis-section-card__icon--success"
+                                                aria-hidden="true"
+                                            >
+                                                <svg
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                >
+                                                    <circle
+                                                        cx="12"
+                                                        cy="12"
+                                                        r="9"
+                                                    ></circle>
+                                                    <path
+                                                        d="m9 12 2 2 4-4"
+                                                    ></path>
+                                                </svg>
+                                            </span>
+                                            <strong>Pontos fortes</strong>
+                                        </div>
+                                        <div class="analysis-bullet">
+                                            <span
+                                                class="analysis-bullet__dot analysis-bullet__dot--success"
+                                                aria-hidden="true"
+                                            ></span>
+                                            <p data-analysis-strength>
+                                                Sobrecarga progressiva bem
+                                                aplicada em peito e costas com
+                                                aumento real de volume útil.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="analysis-section-card">
+                                        <div class="analysis-section-card__head">
+                                            <span
+                                                class="analysis-section-card__icon analysis-section-card__icon--danger"
+                                                aria-hidden="true"
+                                            >
+                                                <svg
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                >
+                                                    <circle
+                                                        cx="12"
+                                                        cy="12"
+                                                        r="9"
+                                                    ></circle>
+                                                    <path d="M12 8v4"></path>
+                                                    <path d="M12 16h.01"></path>
+                                                </svg>
+                                            </span>
+                                            <strong>Pontos fracos</strong>
+                                        </div>
+                                        <div class="analysis-bullet">
+                                            <span
+                                                class="analysis-bullet__dot analysis-bullet__dot--danger"
+                                                aria-hidden="true"
+                                            ></span>
+                                            <p data-analysis-weakness>
+                                                Volume de posteriores de coxa
+                                                ficou abaixo da média semanal do
+                                                restante da ficha.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="analysis-section-card">
+                                        <div class="analysis-section-card__head">
+                                            <span
+                                                class="analysis-section-card__icon analysis-section-card__icon--accent"
+                                                aria-hidden="true"
+                                            >
+                                                <svg
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                >
+                                                    <path
+                                                        d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"
+                                                    ></path>
+                                                </svg>
+                                            </span>
+                                            <strong>Dicas para melhorar</strong>
+                                        </div>
+                                        <div class="analysis-bullet">
+                                            <span
+                                                class="analysis-bullet__dot analysis-bullet__dot--accent"
+                                                aria-hidden="true"
+                                            ></span>
+                                            <p data-analysis-tip>
+                                                Adicione 1 série de trabalho em
+                                                posteriores e mantenha descanso
+                                                mínimo de 90s nas cargas mais
+                                                altas.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- AI PILLAR 2: WORKOUT GENERATION -->
+                        <article class="showcase-card showcase-card--reverse">
+                            <div
+                                class="app-mock app-mock--wizard"
+                                aria-label="Prévia da geração de treino com IA"
+                            >
+                                <div class="wizard-header">
+                                    <div class="wizard-header__brand">
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path
+                                                d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"
+                                            ></path>
+                                        </svg>
+                                        <span>TREINO COM IA</span>
+                                    </div>
+                                    <span class="app-chip app-chip--accent"
+                                        >1 crédito</span
+                                    >
+                                </div>
+
+                                <div
+                                    class="wizard-steps"
+                                    aria-hidden="true"
+                                >
+                                    <span class="is-done"></span>
+                                    <span class="is-done"></span>
+                                    <span class="is-done"></span>
+                                    <span class="is-done"></span>
+                                    <span class="is-done"></span>
+                                    <span class="is-done"></span>
+                                    <span class="is-done"></span>
+                                </div>
+
+                                <div class="wizard-title-row">
+                                    <strong>Confirmar geração</strong>
+                                    <span>RESUMO DA GERAÇÃO</span>
+                                </div>
+
+                                <div
+                                    class="wizard-goals"
+                                    role="tablist"
+                                    aria-label="Objetivo do treino gerado"
+                                >
+                                    <button
+                                        type="button"
+                                        class="pill-tab is-active"
+                                        data-wizard-goal="hypertrophy"
+                                        role="tab"
+                                        aria-selected="true"
+                                    >
+                                        Hipertrofia
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="pill-tab"
+                                        data-wizard-goal="strength"
+                                        role="tab"
+                                        aria-selected="false"
+                                    >
+                                        Força
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="pill-tab"
+                                        data-wizard-goal="weightLoss"
+                                        role="tab"
+                                        aria-selected="false"
+                                    >
+                                        Emagrecimento
+                                    </button>
+                                </div>
+
+                                <div class="wizard-meta-grid">
+                                    <div class="wizard-meta-item">
+                                        <span>MODELO DE DIVISÃO</span>
+                                        <strong data-wizard-split
+                                            >ABCAB (5x)</strong
+                                        >
+                                    </div>
+                                    <div class="wizard-meta-item">
+                                        <span>INTENSIDADE</span>
+                                        <strong data-wizard-intensity
+                                            >Moderado • 60 min</strong
+                                        >
+                                    </div>
+                                    <div class="wizard-meta-item">
+                                        <span>DIAS ESCOLHIDOS</span>
+                                        <strong data-wizard-days
+                                            >Seg, Ter, Qua, Qui, Sex</strong
+                                        >
+                                    </div>
+                                    <div class="wizard-meta-item">
+                                        <span>INSTRUÇÕES</span>
+                                        <strong data-wizard-note
+                                            >Priorizar máquinas</strong
+                                        >
+                                    </div>
+                                </div>
+
+                                <div class="wizard-output">
+                                    <div class="wizard-output__header">
+                                        <span data-wizard-day-title
+                                            >Treino A — Peito &amp; Tríceps</span
+                                        >
+                                        <span
+                                            class="app-chip"
+                                            data-wizard-count
+                                            >6 máquinas</span
+                                        >
+                                    </div>
+                                    <ul
+                                        class="wizard-exercise-list"
+                                        data-wizard-exercises
+                                    >
+                                        <li>
+                                            <span>1. Chest press na máquina</span>
+                                            <em class="cat-badge cat-badge--peito"
+                                                >Peito</em
+                                            >
+                                        </li>
+                                        <li>
+                                            <span
+                                                >2. Supino inclinado com
+                                                halteres</span
+                                            >
+                                            <em class="cat-badge cat-badge--peito"
+                                                >Peito</em
+                                            >
+                                        </li>
+                                        <li>
+                                            <span>3. Crucifixo na máquina</span>
+                                            <em class="cat-badge cat-badge--peito"
+                                                >Peito</em
+                                            >
+                                        </li>
+                                        <li>
+                                            <span>4. Tríceps corda na polia</span>
+                                            <em
+                                                class="cat-badge cat-badge--triceps"
+                                                >Tríceps</em
+                                            >
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="showcase-card__copy">
+                                <div class="pill-row">
+                                    <span class="badge badge--accent"
+                                        >Geração de Treino com IA</span
+                                    >
+                                    <span class="badge badge--muted"
+                                        >Créditos avulsos via Pix</span
+                                    >
+                                </div>
+
+                                <h3>
+                                    Sua divisão inteira montada para o seu
+                                    corpo, tempo e rotina.
+                                </h3>
+
+                                <p>
+                                    Responda um passo a passo rápido com altura,
+                                    peso, dias disponíveis, tempo por sessão,
+                                    intensidade, objetivo e observações — como
+                                    lesões ou foco em um grupo muscular. A IA
+                                    seleciona exercícios direto do catálogo do
+                                    Fitcha e entrega tudo pronto para treinar.
+                                </p>
+
+                                <ul class="check-list">
+                                    <li>
+                                        <strong>Personalização real:</strong>
+                                        escolha divisão (ABC, ABCAB, Fullbody),
+                                        máquinas por dia e restrições
+                                    </li>
+                                    <li>
+                                        <strong>Integrado ao catálogo:</strong>
+                                        exercícios já vêm com imagem, instruções
+                                        e vídeo tutorial
+                                    </li>
+                                    <li>
+                                        <strong>Sem assinatura mensal:</strong>
+                                        compre créditos avulsos via Pix só
+                                        quando quiser gerar
+                                    </li>
+                                </ul>
+
+                                <a
+                                    class="button button--primary js-download-link"
+                                    href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
+                                    >Experimentar no app</a
+                                >
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: PARTY & FRIENDS -->
+            <section
+                class="section party-section"
+                id="party"
+                aria-labelledby="party-title"
+            >
+                <div class="section__inner">
+                    <div class="section__heading">
+                        <p class="eyebrow">Party &amp; Social</p>
+                        <h2 id="party-title">
+                            Treine em Party ao vivo com seus amigos na mesma
+                            ficha.
+                        </h2>
+                        <p>
+                            Crie uma sala, compartilhe o código ou QR Code e
+                            execute o treino sincronizado. Veja cada série em
+                            tempo real, comemore PRs juntos e compare o resumo
+                            no final.
+                        </p>
+                    </div>
+
+                    <div class="showcase-card party-main-card">
+                        <div class="showcase-card__copy">
+                            <div class="pill-row">
+                                <span class="badge badge--success">
+                                    <span
+                                        class="live-dot"
+                                        aria-hidden="true"
+                                    ></span>
+                                    Party ao vivo
+                                </span>
+                                <span class="badge badge--muted"
+                                    >Até 8 participantes</span
+                                >
+                            </div>
+
+                            <h3>
+                                Mesma ficha espelhada, ritmo sincronizado e
+                                competição saudável.
+                            </h3>
+
+                            <p>
+                                O host escolhe a ficha da Party e convida amigos
+                                direto pelo app ou por código de 6 dígitos / QR
+                                Code. Durante o treino, toque no avatar de
+                                qualquer amigo para espiar o exercício atual,
+                                carga e séries confirmadas ao vivo.
+                            </p>
+
+                            <ul class="check-list">
+                                <li>
+                                    <strong>Alternância em 1 toque:</strong>
+                                    alterne entre seu treino e o treino ao vivo
+                                    dos amigos
+                                </li>
+                                <li>
+                                    <strong>Avisos de PR na hora:</strong> todo
+                                    mundo na sala fica sabendo quando alguém
+                                    bate um recorde
+                                </li>
+                                <li>
+                                    <strong>Resumo da Party:</strong> ranking
+                                    final de volume total, séries confirmadas e
+                                    duração
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 1:1 PartyMemberSwitcher + PR Notice + Live Workout / FriendLiveWorkoutView mockup -->
+                        <div
+                            class="app-mock app-mock--party"
+                            aria-label="Prévia interativa da Party de treino ao vivo"
+                        >
+                            <div class="party-mock__header">
+                                <div class="party-mock__room">
+                                    <span class="app-chip app-chip--success">
+                                        <span
+                                            class="live-dot"
+                                            aria-hidden="true"
+                                        ></span>
+                                        Ao vivo
+                                    </span>
+                                    <strong>Peito &amp; Tríceps</strong>
+                                </div>
+                                <span class="party-code-pill">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        aria-hidden="true"
+                                    >
+                                        <rect
+                                            x="3"
+                                            y="3"
+                                            width="7"
+                                            height="7"
+                                            rx="1"
+                                        ></rect>
+                                        <rect
+                                            x="14"
+                                            y="3"
+                                            width="7"
+                                            height="7"
+                                            rx="1"
+                                        ></rect>
+                                        <rect
+                                            x="3"
+                                            y="14"
+                                            width="7"
+                                            height="7"
+                                            rx="1"
+                                        ></rect>
+                                        <path d="M14 14h3v3h-3z"></path>
+                                        <path d="M19 19h2v2h-2z"></path>
+                                    </svg>
+                                    F7X29K
+                                </span>
+                            </div>
+
+                            <div
+                                class="party-switcher"
+                                role="tablist"
+                                aria-label="Participantes da Party"
+                            >
+                                <button
+                                    type="button"
+                                    class="member-pill is-active"
+                                    data-party-member="you"
+                                    role="tab"
+                                    aria-selected="true"
+                                >
+                                    <span class="avatar-wrap" aria-hidden="true">
+                                        <span class="avatar avatar--accent"
+                                            >V</span
+                                        >
+                                        <span class="avatar-online"></span>
+                                    </span>
+                                    <span>Você</span>
+                                    <small>4/6</small>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="member-pill"
+                                    data-party-member="lucas"
+                                    role="tab"
+                                    aria-selected="false"
+                                >
+                                    <span class="avatar-wrap" aria-hidden="true">
+                                        <span class="avatar avatar--blue"
+                                            >L</span
+                                        >
+                                        <span class="avatar-online"></span>
+                                    </span>
+                                    <span>Lucas</span>
+                                    <small>5/6</small>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="member-pill"
+                                    data-party-member="marina"
+                                    role="tab"
+                                    aria-selected="false"
+                                >
+                                    <span class="avatar-wrap" aria-hidden="true">
+                                        <span class="avatar avatar--green"
+                                            >M</span
+                                        >
+                                        <span class="avatar-online"></span>
+                                    </span>
+                                    <span>Marina</span>
+                                    <small class="is-done-mark">✓</small>
+                                </button>
+                            </div>
+
+                            <div class="party-pr-banner">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M12.7 2.2c.3 2.5-.9 4.4-2.3 5.9C9 9.6 8 11.1 8 13a4 4 0 0 0 8 0c0-1.6-.8-3-1.8-4.2-.2 1.2-.8 2-1.7 2.4.7-2.6 1.5-5.6.2-9ZM12 22a7 7 0 0 1-7-7c0-3.2 2-5.6 3.8-7.6C10.2 5.9 11.2 4.4 11.4 2c3.8 1.8 7.6 5.9 7.6 13a7 7 0 0 1-7 7Z"
+                                    ></path>
+                                </svg>
+                                <span
+                                    >Lucas bateu PR em Supino inclinado!</span
+                                >
+                            </div>
+
+                            <div
+                                class="party-spectator-banner"
+                                data-party-spectator
+                                hidden
+                            >
+                                <div class="party-spectator-banner__info">
+                                    <span
+                                        class="avatar avatar--blue"
+                                        data-party-spectator-avatar
+                                        aria-hidden="true"
+                                        >L</span
+                                    >
+                                    <div>
+                                        <strong data-party-viewer-title
+                                            >Vendo treino de Lucas</strong
+                                        >
+                                        <span data-party-viewer-stats
+                                            >5.490 kg • 14 séries
+                                            confirmadas</span
+                                        >
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="spectator-back-btn"
+                                    data-party-back-me
+                                >
+                                    Meu treino
+                                </button>
+                            </div>
+
+                            <div class="party-live-exercise">
+                                <div class="party-live-exercise__head">
+                                    <div>
+                                        <span
+                                            class="exercise-pos"
+                                            data-party-position
+                                            >Exercício 4 de 6</span
+                                        >
+                                        <strong data-party-exercise
+                                            >Supino inclinado com barra</strong
+                                        >
+                                    </div>
+                                    <em
+                                        class="cat-badge cat-badge--peito"
+                                        data-party-category
+                                        >Peito</em
+                                    >
+                                </div>
+
+                                <div
+                                    class="sets-table"
+                                    data-party-sets
+                                    aria-label="Séries registradas"
+                                >
+                                    <div class="sets-row sets-row--head">
+                                        <span>SÉRIE</span>
+                                        <span>ANTERIOR</span>
+                                        <span>KG</span>
+                                        <span>REPS</span>
+                                        <span>✓</span>
+                                    </div>
+                                    <div class="sets-row is-done">
+                                        <span>1</span>
+                                        <span class="set-prev">55×10</span>
+                                        <span class="set-val">60</span>
+                                        <span class="set-val">10</span>
+                                        <span class="set-check-box is-done"
+                                            >✓</span
+                                        >
+                                    </div>
+                                    <div class="sets-row is-done">
+                                        <span>2</span>
+                                        <span class="set-prev">60×10</span>
+                                        <span class="set-val">65</span>
+                                        <span class="set-val">10</span>
+                                        <span class="set-check-box is-done"
+                                            >✓</span
+                                        >
+                                    </div>
+                                    <div class="sets-row">
+                                        <span>3</span>
+                                        <span class="set-prev">60×8</span>
+                                        <span class="set-input">65</span>
+                                        <span class="set-input">8</span>
+                                        <span class="set-check-box">✓</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="social-grid">
+                        <article class="social-card">
+                            <div class="social-card__head">
+                                <span class="feature-card__icon">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <rect
+                                            x="3"
+                                            y="3"
+                                            width="7"
+                                            height="7"
+                                            rx="1"
+                                        ></rect>
+                                        <rect
+                                            x="14"
+                                            y="3"
+                                            width="7"
+                                            height="7"
+                                            rx="1"
+                                        ></rect>
+                                        <rect
+                                            x="3"
+                                            y="14"
+                                            width="7"
+                                            height="7"
+                                            rx="1"
+                                        ></rect>
+                                        <path
+                                            d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM19 19h2v2h-2z"
+                                        ></path>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h3>Amizades via QR Code</h3>
+                                    <p>
+                                        Conecte perfis em segundos na academia
+                                        escaneando o QR Code do seu amigo — ou
+                                        colando o link de amizade. Consulte
+                                        sessões, constância e principais
+                                        recordes no perfil de cada amigo.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="mini-friends">
+                                <div class="friends-action-bar">
+                                    <span class="friends-action-btn">
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            aria-hidden="true"
+                                        >
+                                            <rect
+                                                x="3"
+                                                y="3"
+                                                width="7"
+                                                height="7"
+                                                rx="1"
+                                            ></rect>
+                                            <rect
+                                                x="14"
+                                                y="3"
+                                                width="7"
+                                                height="7"
+                                                rx="1"
+                                            ></rect>
+                                            <rect
+                                                x="3"
+                                                y="14"
+                                                width="7"
+                                                height="7"
+                                                rx="1"
+                                            ></rect>
+                                            <path d="M14 14h3v3h-3z"></path>
+                                        </svg>
+                                        Meu QR Code
+                                    </span>
+                                    <span
+                                        class="friends-action-btn friends-action-btn--primary"
+                                    >
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            aria-hidden="true"
+                                        >
+                                            <path
+                                                d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"
+                                            ></path>
+                                            <path d="M7 12h10"></path>
+                                        </svg>
+                                        Ler QR Code
+                                    </span>
+                                </div>
+                                <div class="mini-friend-row">
+                                    <span
+                                        class="avatar avatar--blue avatar--lg"
+                                        aria-hidden="true"
+                                        >L</span
+                                    >
+                                    <div>
+                                        <strong>Lucas Almeida</strong>
+                                        <span>Último treino: hoje</span>
+                                    </div>
+                                    <span
+                                        class="mini-friend-chevron"
+                                        aria-hidden="true"
+                                        >›</span
+                                    >
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="social-card social-card--leaderboard">
+                            <div class="social-card__head">
+                                <span
+                                    class="feature-card__icon feature-card__icon--gold"
+                                >
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"
+                                        ></path>
+                                        <path
+                                            d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"
+                                        ></path>
+                                        <path d="M4 22h16"></path>
+                                        <path
+                                            d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"
+                                        ></path>
+                                        <path
+                                            d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"
+                                        ></path>
+                                        <path
+                                            d="M18 2H6v7a6 6 0 0 0 12 0V2Z"
+                                        ></path>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h3>Top 3 Amigos por máquina</h3>
+                                    <p>
+                                        Maior volume, repetições ou duração em
+                                        uma única sessão — exibido no detalhe da
+                                        máquina e durante o treino.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="podium-grid">
+                                <div class="podium-card">
+                                    <span class="podium-rank podium-rank--1"
+                                        >#1</span
+                                    >
+                                    <span
+                                        class="avatar avatar--blue podium-avatar podium-avatar--1"
+                                        aria-hidden="true"
+                                        >L</span
+                                    >
+                                    <strong class="podium-metric"
+                                        >2.6k kg</strong
+                                    >
+                                </div>
+                                <div class="podium-card is-you">
+                                    <span class="podium-rank podium-rank--2"
+                                        >#2</span
+                                    >
+                                    <span
+                                        class="avatar avatar--accent podium-avatar podium-avatar--you"
+                                        aria-hidden="true"
+                                        >V</span
+                                    >
+                                    <strong class="podium-metric"
+                                        >2.5k kg</strong
+                                    >
+                                    <span class="podium-you-badge">Você</span>
+                                </div>
+                                <div class="podium-card">
+                                    <span class="podium-rank podium-rank--3"
+                                        >#3</span
+                                    >
+                                    <span
+                                        class="avatar avatar--green podium-avatar podium-avatar--3"
+                                        aria-hidden="true"
+                                        >M</span
+                                    >
+                                    <strong class="podium-metric"
+                                        >2.2k kg</strong
+                                    >
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: ALL FEATURES -->
+            <section
+                class="section"
+                id="features"
+                aria-labelledby="features-title"
+            >
                 <div class="section__inner">
                     <div class="section__heading">
                         <p class="eyebrow">Recursos</p>
-                        <h2 id="features-title">Feito para o ritmo real da academia.</h2>
+                        <h2 id="features-title">
+                            Construído para o ritmo real da academia.
+                        </h2>
+                        <p>
+                            Cada detalhe foi refinado para reduzir toques entre
+                            uma série e outra e transformar dados soltos em
+                            evolução visível.
+                        </p>
                     </div>
 
                     <div class="feature-grid">
                         <article class="feature-card">
-                            <span class="feature-card__icon">01</span>
-                            <h3>Home acionável</h3>
+                            <span class="feature-card__icon">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M9 11l3 3L22 4"></path>
+                                    <path
+                                        d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+                                    ></path>
+                                </svg>
+                            </span>
+                            <h3>Treino tabular &amp; celebração de PR</h3>
                             <p>
-                                Acompanhe sua constância dos últimos 7 dias,
-                                selecione a rotina do dia e comece o treino em
-                                um único toque.
+                                Foque em um exercício por vez com tabela limpa
+                                para carga + reps, só reps ou duração/cardio.
+                                Veja seu recorde anterior e celebre na hora ao
+                                superar sua marca.
                             </p>
                         </article>
+
                         <article class="feature-card">
-                            <span class="feature-card__icon">02</span>
-                            <h3>Treino guiado e tabular</h3>
+                            <span class="feature-card__icon">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="12" cy="13" r="8"></circle>
+                                    <path d="M12 9v4l2 2"></path>
+                                    <path d="M5 3 2 6"></path>
+                                    <path d="m22 6-3-3"></path>
+                                    <path d="M10 2h4"></path>
+                                </svg>
+                            </span>
+                            <h3>Alarme nativo &amp; Smartband</h3>
                             <p>
-                                Foque em uma máquina por vez com tabela limpa de
-                                séries, referência do recorde anterior e
-                                confirmação instantânea em verde.
+                                Notificação persistente com cronômetro ao vivo,
+                                alarme exato de fim de descanso em segundo
+                                plano, botão "Pronto" e alertas espelhados direto
+                                na sua smartband.
                             </p>
                         </article>
+
                         <article class="feature-card">
-                            <span class="feature-card__icon">03</span>
-                            <h3>Descanso sob medida</h3>
+                            <span class="feature-card__icon">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="m6.5 6.5 11 11"></path>
+                                    <path
+                                        d="m21 21-1-1m-17-17 1 1m14 14 2-2m-14-14-2 2"
+                                    ></path>
+                                    <path
+                                        d="m3 10 7-7 2 2-7 7-2-2Zm11 11 7-7-2-2-7 7 2 2Z"
+                                    ></path>
+                                </svg>
+                            </span>
+                            <h3>350+ exercícios &amp; máquinas próprias</h3>
                             <p>
-                                Cronômetro flutuante com ajuste rápido (-15s /
-                                +15s) e tempo padrão customizável nas
-                                preferências da sua conta.
+                                Catálogo completo com imagens, passo a passo e
+                                tutorial no YouTube. Crie máquinas
+                                personalizadas com foto, substitua ao vivo e
+                                transfira históricos sem perder dados.
                             </p>
                         </article>
+
                         <article class="feature-card">
-                            <span class="feature-card__icon">04</span>
-                            <h3>Gráficos e recordes</h3>
+                            <span class="feature-card__icon">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M3 3v18h18"></path>
+                                    <path d="m19 9-5 5-4-4-3 3"></path>
+                                </svg>
+                            </span>
+                            <h3>Gráficos e métricas completas</h3>
                             <p>
-                                Visualize evolução de carga, volume e repetições
-                                por período, além do histórico completo e
-                                recordes pessoais de cada exercício.
+                                Acompanhe evolução de volume, maior carga, total
+                                de repetições e duração por período (3M, 1A ou
+                                Tudo), além da constância semanal e mensal direto
+                                na Home.
                             </p>
                         </article>
+
                         <article class="feature-card">
-                            <span class="feature-card__icon">05</span>
-                            <h3>Catálogo e máquinas próprias</h3>
+                            <span class="feature-card__icon">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path
+                                        d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"
+                                    ></path>
+                                </svg>
+                            </span>
+                            <h3>3 idiomas, Google Login e temas</h3>
                             <p>
-                                Use o catálogo pronto, crie exercícios
-                                personalizados com foto, consulte tutoriais e
-                                substitua máquinas durante o treino.
+                                Disponível em Português, Inglês e Espanhol, com
+                                tema escuro e claro de alto contraste, login
+                                rápido com Google e retomada automática de treino
+                                em andamento.
                             </p>
                         </article>
+
                         <article class="feature-card">
-                            <span class="feature-card__icon">06</span>
-                            <h3>Tema claro e escuro</h3>
+                            <span class="feature-card__icon">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <rect
+                                        x="2"
+                                        y="5"
+                                        width="20"
+                                        height="14"
+                                        rx="2"
+                                    ></rect>
+                                    <path d="M2 10h20"></path>
+                                </svg>
+                            </span>
+                            <h3>Sem assinatura mensal forçada</h3>
                             <p>
-                                Visual plano de alto contraste que se adapta ao
-                                seu ambiente, com alternância rápida e
-                                preferência salva no aparelho.
+                                Organize fichas, treine em Party, veja gráficos e
+                                gere 1 análise de progresso IA grátis a cada 20
+                                dias. Créditos extras via Pix só quando você
+                                precisar.
                             </p>
                         </article>
                     </div>
                 </div>
             </section>
 
+            <!-- SECTION: FLOW -->
             <section class="section flow" id="flow" aria-labelledby="flow-title">
                 <div class="section__inner flow__grid">
                     <div class="section__heading">
-                        <p class="eyebrow">Fluxo</p>
-                        <h2 id="flow-title">Da rotina ao histórico em poucos toques.</h2>
+                        <p class="eyebrow">Como funciona</p>
+                        <h2 id="flow-title">
+                            Do planejamento à próxima evolução em um ciclo
+                            contínuo.
+                        </h2>
                         <p>
-                            Cada tela foi pensada para reduzir distrações entre
-                            uma série e outra: menos cliques, leitura imediata e
-                            dados sempre à mão.
+                            Tudo conectado no mesmo app: você cria ou gera sua
+                            ficha, treina no seu ritmo (ou em Party com amigos)
+                            e deixa os dados guiarem o próximo passo.
                         </p>
                     </div>
 
                     <ol class="flow-list">
                         <li>
-                            <span>Início e Rotinas</span>
-                            <strong>Veja sua semana e inicie o treino direto do card.</strong>
+                            <span>Monte ou gere com IA</span>
+                            <strong
+                                >Crie suas rotinas manualmente ou deixe o Fitcha
+                                AI montar sua divisão sob medida.</strong
+                            >
                         </li>
                         <li>
-                            <span>Treino ativo</span>
-                            <strong>Avance máquina por máquina com tabela rápida e timer flutuante.</strong>
+                            <span>Treine solo ou em Party ao vivo</span>
+                            <strong
+                                >Registre séries em segundos, espie seus amigos
+                                na mesma ficha e bata PRs.</strong
+                            >
                         </li>
                         <li>
-                            <span>Evolução por exercício</span>
-                            <strong>Acompanhe gráficos limpos por métrica, período e recordes.</strong>
+                            <span>Descanse no tempo exato</span>
+                            <strong
+                                >Cronômetro nativo em segundo plano com alerta no
+                                celular e na smartband.</strong
+                            >
                         </li>
                         <li>
-                            <span>Preferências</span>
-                            <strong>Personalize descanso padrão, idioma e tema claro ou escuro.</strong>
+                            <span>Avalie e evolua com IA</span>
+                            <strong
+                                >Acompanhe gráficos, Top 3 Amigos e peça sua
+                                Análise de Progresso IA na Home.</strong
+                            >
                         </li>
                     </ol>
                 </div>
             </section>
 
-            <section class="section ai" id="ai" aria-labelledby="ai-title">
-                <div class="section__inner ai__panel">
-                    <div>
-                        <p class="eyebrow">Fitcha AI</p>
-                        <h2 id="ai-title">Gere uma divisão de treino a partir do seu objetivo.</h2>
-                        <p>
-                            Informe altura, peso, dias disponíveis, intensidade
-                            e observações. O Fitcha monta uma rotina estruturada
-                            para você ajustar e começar a treinar hoje.
-                        </p>
-                    </div>
-                    <a
-                        class="button button--primary js-download-link"
-                        href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
-                        >Montar com IA</a
-                    >
-                </div>
-            </section>
-
+            <!-- SECTION: FINAL CTA -->
             <section class="section final-cta" aria-labelledby="final-title">
                 <div class="section__inner final-cta__inner">
-                    <p class="eyebrow">Pronto para treinar melhor?</p>
-                    <h2 id="final-title">Leve sua ficha para o celular.</h2>
+                    <span class="eyebrow-pill">
+                        <span
+                            class="eyebrow-pill__dot"
+                            aria-hidden="true"
+                        ></span>
+                        Grátis para começar no Android
+                    </span>
+                    <h2 id="final-title">
+                        Leve o novo Fitcha para o seu próximo treino.
+                    </h2>
                     <p>
-                        Organize suas rotinas, registre suas séries sem atrito e
-                        acompanhe a evolução que antes ficava espalhada.
+                        Treinos gerados por IA, análise inteligente de progresso,
+                        Party ao vivo com amigos e cronômetro na smartband em um
+                        app rápido, limpo e direto ao ponto.
                     </p>
-                    <a
-                        class="button button--primary js-download-link"
-                        href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
-                        >Baixar Fitcha</a
-                    >
+                    <div class="final-cta__actions">
+                        <a
+                            class="button button--primary js-download-link"
+                            href="https://github.com/PedroVidalDev/fitcha/releases/latest/download/fitcha.apk"
+                        >
+                            <svg
+                                class="button__icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M12 3v12m0 0-4-4m4 4 4-4"></path>
+                                <path
+                                    d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                                ></path>
+                            </svg>
+                            Baixar Fitcha (APK)
+                        </a>
+                        <a class="button button--secondary" href="#ai"
+                            >Ver recursos de IA</a
+                        >
+                    </div>
                 </div>
             </section>
         </main>
 
         <footer class="site-footer">
             <div class="section__inner site-footer__inner">
-                <span class="site-footer__brand">Fitcha</span>
-                <a href="mailto:yfitchaofficial@gmail.com?subject=Contato%20sobre%20o%20Fitcha">Contato</a>
+                <div class="site-footer__left">
+                    <img
+                        src="./assets/images/fitcha-icon.png"
+                        alt=""
+                        class="brand__icon brand__icon--sm"
+                    />
+                    <span class="site-footer__brand">Fitcha</span>
+                    <span class="site-footer__tagline"
+                        >Sua ficha de treino digital</span
+                    >
+                </div>
+                <div class="site-footer__links">
+                    <a href="#ai">Fitcha AI</a>
+                    <a href="#party">Party</a>
+                    <a href="#features">Recursos</a>
+                    <a
+                        href="mailto:yfitchaofficial@gmail.com?subject=Contato%20sobre%20o%20Fitcha"
+                        >Contato</a
+                    >
+                </div>
             </div>
         </footer>
+
         <script src="./assets/scripts/main.js"></script>
     </body>
 </html>
