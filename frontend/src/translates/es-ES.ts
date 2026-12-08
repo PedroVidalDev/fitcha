@@ -877,8 +877,14 @@ export const esES: TranslationDictionary = {
         'Volumen, cargas, repeticiones y constancia de los últimos 60 días',
     'progressAnalysis.home.viewHistory': 'Historial',
     'progressAnalysis.home.freeAvailable': '1 análisis gratis disponible',
-    'progressAnalysis.home.cooldownWithCredits':
+    'progressAnalysis.home.freeAvailableWithCredit':
+        '1 análisis gratis disponible • no consume tu 1 crédito',
+    'progressAnalysis.home.freeAvailableWithCredits':
+        '1 análisis gratis disponible • no consume tus {credits} créditos',
+    'progressAnalysis.home.cooldownWithCredit':
         'Próximo gratis en {days}d • 1 crédito disponible',
+    'progressAnalysis.home.cooldownWithCredits':
+        'Próximo gratis en {days}d • {credits} créditos disponibles',
     'progressAnalysis.home.cooldownNoCredits':
         'Próximo análisis gratis en {days}d',
     'progressAnalysis.home.openLatest': 'Ver análisis completo',

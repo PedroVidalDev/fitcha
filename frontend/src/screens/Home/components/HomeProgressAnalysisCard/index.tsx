@@ -6,6 +6,7 @@ import {
 } from '@/src/utils/progressAnalysisStatus'
 import { Ionicons } from '@expo/vector-icons'
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native'
+import { getQuotaBadgeConfig } from './helpers'
 import { HomeProgressAnalysisCardProps } from './types'
 
 export function HomeProgressAnalysisCard(props: HomeProgressAnalysisCardProps) {
@@ -31,29 +32,7 @@ export function HomeProgressAnalysisCard(props: HomeProgressAnalysisCardProps) {
         !status.freeAvailable &&
         status.userCredits <= 0
 
-    let quotaBadgeText = ''
-    let quotaBadgeColor = theme.accent
-    let quotaBadgeBg = theme.accentSoft
-
-    if (status) {
-        if (status.freeAvailable) {
-            quotaBadgeText = t('progressAnalysis.home.freeAvailable')
-            quotaBadgeColor = theme.success
-            quotaBadgeBg = theme.successBg
-        } else if (status.userCredits > 0) {
-            quotaBadgeText = t('progressAnalysis.home.cooldownWithCredits', {
-                days: status.daysUntilNextFree,
-            })
-            quotaBadgeColor = theme.accent
-            quotaBadgeBg = theme.accentSoft
-        } else {
-            quotaBadgeText = t('progressAnalysis.home.cooldownNoCredits', {
-                days: status.daysUntilNextFree,
-            })
-            quotaBadgeColor = theme.textMuted
-            quotaBadgeBg = theme.surface
-        }
-    }
+    const quotaBadge = getQuotaBadgeConfig(status, theme)
 
     const latestVisual = latest
         ? getProgressAnalysisStatusVisual(latest.statusKey, theme)
@@ -153,11 +132,11 @@ export function HomeProgressAnalysisCard(props: HomeProgressAnalysisCardProps) {
                 ) : null}
             </View>
 
-            {quotaBadgeText ? (
+            {quotaBadge ? (
                 <View
                     style={{
                         alignSelf: 'flex-start',
-                        backgroundColor: quotaBadgeBg,
+                        backgroundColor: quotaBadge.backgroundColor,
                         paddingHorizontal: 10,
                         paddingVertical: 5,
                         borderRadius: 8,
@@ -165,12 +144,12 @@ export function HomeProgressAnalysisCard(props: HomeProgressAnalysisCardProps) {
                 >
                     <Text
                         style={{
-                            color: quotaBadgeColor,
+                            color: quotaBadge.color,
                             fontSize: 12,
                             fontWeight: '700',
                         }}
                     >
-                        {quotaBadgeText}
+                        {t(quotaBadge.key, quotaBadge.params)}
                     </Text>
                 </View>
             ) : null}

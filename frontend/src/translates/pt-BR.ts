@@ -864,8 +864,14 @@ export const ptBR = {
         'Volume, cargas, repetições e consistência dos últimos 60 dias',
     'progressAnalysis.home.viewHistory': 'Histórico',
     'progressAnalysis.home.freeAvailable': '1 análise grátis disponível',
-    'progressAnalysis.home.cooldownWithCredits':
+    'progressAnalysis.home.freeAvailableWithCredit':
+        '1 análise grátis disponível • não consome seu 1 crédito',
+    'progressAnalysis.home.freeAvailableWithCredits':
+        '1 análise grátis disponível • não consome seus {credits} créditos',
+    'progressAnalysis.home.cooldownWithCredit':
         'Próxima grátis em {days}d • 1 crédito disponível',
+    'progressAnalysis.home.cooldownWithCredits':
+        'Próxima grátis em {days}d • {credits} créditos disponíveis',
     'progressAnalysis.home.cooldownNoCredits':
         'Próxima análise grátis em {days}d',
     'progressAnalysis.home.openLatest': 'Ver análise completa',
