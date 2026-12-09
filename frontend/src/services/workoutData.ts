@@ -2,6 +2,7 @@ import { AppData } from '../dtos/AppData'
 import { HistoryEntry, HistorySet } from '../dtos/HistoryEntry'
 import { HistorySummary, MachineHistorySummary } from '../dtos/HistorySummary'
 import { Machine, MachineTrackingType } from '../dtos/Machine'
+import { WorkoutFolder } from '../dtos/WorkoutFolder'
 import { WorkoutPlan } from '../dtos/WorkoutPlan'
 import { getRecordHistoryEntry } from '../utils/workoutRecords'
 import {
@@ -25,11 +26,15 @@ import {
 import {
     addMachineToWorkout as addMachineToWorkoutRequest,
     createWorkout as createWorkoutRequest,
+    createWorkoutFolder as createWorkoutFolderRequest,
     deleteWorkout as deleteWorkoutRequest,
+    deleteWorkoutFolder as deleteWorkoutFolderRequest,
+    getMyWorkoutFolders,
     getMyWorkouts,
     removeMachineFromWorkout as removeMachineFromWorkoutRequest,
     reorderWorkoutMachines as reorderWorkoutMachinesRequest,
     updateWorkout as updateWorkoutRequest,
+    updateWorkoutFolder as updateWorkoutFolderRequest,
     WorkoutMachineInput,
 } from './workouts'
 
@@ -139,6 +144,7 @@ function toHistorySummary(
 function buildAppData(
     machines: Machine[],
     workouts: WorkoutPlan[],
+    workoutFolders: WorkoutFolder[],
     historySummary: HistorySummaryApiResponse | null,
     fallbackSummary: HistorySummary,
 ): AppData {
@@ -153,6 +159,8 @@ function buildAppData(
         data.workouts[String(workout.id)] = workout
         data.workoutOrder.push(workout.id)
     })
+
+    data.workoutFolders = workoutFolders
 
     data.historySummary = historySummary
         ? toHistorySummary(historySummary)
@@ -388,14 +396,49 @@ function normalizeWorkoutPlan(value: unknown): WorkoutPlan | null {
           )
         : []
 
+    const folderId =
+        typeof candidate.folderId === 'number' &&
+        Number.isFinite(candidate.folderId) &&
+        candidate.folderId > 0
+            ? candidate.folderId
+            : null
+
     return {
         id: candidate.id,
+        ...(folderId !== null ? { folderId } : {}),
         title: candidate.title,
         description:
             typeof candidate.description === 'string'
                 ? candidate.description
                 : undefined,
         machineIds,
+    }
+}
+
+function normalizeWorkoutFolder(value: unknown): WorkoutFolder | null {
+    if (!value || typeof value !== 'object') {
+        return null
+    }
+
+    const candidate = value as Partial<WorkoutFolder>
+    if (
+        typeof candidate.id !== 'number' ||
+        !Number.isFinite(candidate.id) ||
+        candidate.id <= 0 ||
+        typeof candidate.name !== 'string' ||
+        !candidate.name.trim()
+    ) {
+        return null
+    }
+
+    return {
+        id: candidate.id,
+        name: candidate.name.trim(),
+        position:
+            typeof candidate.position === 'number' &&
+            Number.isFinite(candidate.position)
+                ? Math.trunc(candidate.position)
+                : 0,
     }
 }
 
@@ -609,6 +652,12 @@ function normalizeAppData(rawData: LegacyAppData): {
         changed = true
     }
 
+    if (Array.isArray(rawData?.workoutFolders)) {
+        nextData.workoutFolders = rawData.workoutFolders
+            .map(normalizeWorkoutFolder)
+            .filter((folder): folder is WorkoutFolder => folder !== null)
+    }
+
     if (rawData?.historySummary) {
         const normalized = normalizeHistorySummary(rawData.historySummary)
         nextData.historySummary = normalized.summary
@@ -701,15 +750,18 @@ async function syncWorkoutData() {
     syncPromise = (async () => {
         const syncRevision = workoutDataRevision
         const cachedData = await getNormalizedData()
-        const [machines, workouts, historySummary] = await Promise.all([
-            getMyMachines(),
-            getMyWorkouts(),
-            getMyHistorySummary().catch(() => null),
-        ])
+        const [machines, workouts, workoutFolders, historySummary] =
+            await Promise.all([
+                getMyMachines(),
+                getMyWorkouts(),
+                getMyWorkoutFolders().catch(() => cachedData.workoutFolders),
+                getMyHistorySummary().catch(() => null),
+            ])
 
         const nextData = buildAppData(
             machines,
             workouts,
+            workoutFolders,
             historySummary,
             cachedData.historySummary,
         )
@@ -738,8 +790,16 @@ async function syncWorkoutData() {
     }
 }
 
-export async function createWorkoutPlan(title: string, description?: string) {
-    const workout = await createWorkoutRequest({ title, description })
+export async function createWorkoutPlan(
+    title: string,
+    description?: string,
+    folderId?: number | null,
+) {
+    const workout = await createWorkoutRequest({
+        title,
+        description,
+        ...(folderId !== undefined ? { folderId } : {}),
+    })
     const data = await getNormalizedData()
 
     upsertWorkout(data, workout)
@@ -760,10 +820,12 @@ export async function updateWorkoutPlan(
     workoutId: number,
     title?: string,
     description?: string,
+    folderId?: number | null,
 ) {
     const workout = await updateWorkoutRequest(workoutId, {
         ...(title !== undefined ? { title } : {}),
         ...(description !== undefined ? { description } : {}),
+        ...(folderId !== undefined ? { folderId } : {}),
     })
     const data = await getNormalizedData()
 
@@ -773,6 +835,43 @@ export async function updateWorkoutPlan(
     isWorkoutDataStale = true
 
     return workout
+}
+
+export async function createWorkoutFolderPlan(name: string) {
+    const folder = await createWorkoutFolderRequest(name)
+    const data = await getNormalizedData()
+
+    data.workoutFolders = [...data.workoutFolders, folder]
+    await saveWorkouts(data.workouts, data.workoutOrder, data.workoutFolders)
+
+    return folder
+}
+
+export async function updateWorkoutFolderPlan(folderId: number, name: string) {
+    const folder = await updateWorkoutFolderRequest(folderId, name)
+    const data = await getNormalizedData()
+
+    data.workoutFolders = data.workoutFolders.map((item) =>
+        item.id === folder.id ? folder : item,
+    )
+    await saveWorkouts(data.workouts, data.workoutOrder, data.workoutFolders)
+
+    return folder
+}
+
+export async function deleteWorkoutFolderPlan(folderId: number) {
+    await deleteWorkoutFolderRequest(folderId)
+    const data = await getNormalizedData()
+
+    data.workoutFolders = data.workoutFolders.filter(
+        (item) => item.id !== folderId,
+    )
+    Object.values(data.workouts).forEach((workout) => {
+        if (workout.folderId === folderId) {
+            delete workout.folderId
+        }
+    })
+    await saveWorkouts(data.workouts, data.workoutOrder, data.workoutFolders)
 }
 
 export async function deleteWorkoutPlan(workoutId: number) {

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { AppData } from '../dtos/AppData'
 import { HistorySummary } from '../dtos/HistorySummary'
 import { Machine } from '../dtos/Machine'
+import { WorkoutFolder } from '../dtos/WorkoutFolder'
 import { WorkoutPlan } from '../dtos/WorkoutPlan'
 
 const AUTH_SESSION_KEY = 'auth_session'
@@ -18,6 +19,7 @@ const MACHINE_ENTITIES_CACHE_KEY = 'fitcha_machine_entities_v1'
 type WorkoutsPart = {
     workouts: Record<string, WorkoutPlan>
     workoutOrder: number[]
+    workoutFolders?: WorkoutFolder[]
 }
 
 type MachinesPart = {
@@ -42,6 +44,7 @@ export function createEmptyAppData(): AppData {
         machines: {},
         workouts: {},
         workoutOrder: [],
+        workoutFolders: [],
         historySummary: {
             workoutDates: [],
             byMachine: {},
@@ -165,6 +168,9 @@ async function loadState(): Promise<{
         const data = createEmptyAppData()
         data.workouts = workoutsPart?.workouts ?? {}
         data.workoutOrder = workoutsPart?.workoutOrder ?? []
+        data.workoutFolders = Array.isArray(workoutsPart?.workoutFolders)
+            ? workoutsPart.workoutFolders
+            : []
         data.machines = machinesPart?.machines ?? {}
         data.historySummary = historySummaryPart?.historySummary ?? {
             workoutDates: [],
@@ -212,6 +218,7 @@ export async function saveData(data: AppData) {
     await writePart(WORKOUTS_KEY, {
         workouts: data.workouts,
         workoutOrder: data.workoutOrder,
+        workoutFolders: data.workoutFolders,
     })
     await writePart(MACHINES_KEY, { machines: data.machines })
     await writePart(HISTORY_SUMMARY_KEY, {
@@ -225,13 +232,21 @@ export async function saveData(data: AppData) {
 export async function saveWorkouts(
     workouts: Record<string, WorkoutPlan>,
     workoutOrder: number[],
+    workoutFolders?: WorkoutFolder[],
 ) {
     const data = await ensureCache()
     data.workouts = workouts
     data.workoutOrder = workoutOrder
+    if (workoutFolders !== undefined) {
+        data.workoutFolders = workoutFolders
+    }
     hasPersistedValue = true
 
-    await writePart(WORKOUTS_KEY, { workouts, workoutOrder })
+    await writePart(WORKOUTS_KEY, {
+        workouts,
+        workoutOrder,
+        workoutFolders: data.workoutFolders,
+    })
 }
 
 export async function saveMachines(machines: Record<string, Machine>) {

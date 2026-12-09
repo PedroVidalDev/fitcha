@@ -27,6 +27,7 @@ export default function DayScreen(props: DayScreenProps) {
     const {
         workout,
         machines,
+        folders,
         isLoading,
         deleteTarget,
         isAddModalVisible,
@@ -88,6 +89,8 @@ export default function DayScreen(props: DayScreenProps) {
                 title={translate('workoutForm.editTitle')}
                 initialName={workout.title}
                 initialDescription={workout.description}
+                initialFolderId={workout.folderId ?? null}
+                folders={folders}
                 submitLabel={translate('workoutForm.saveAction')}
                 onClose={handleCloseEditModal}
                 onSubmit={handleEditWorkout}

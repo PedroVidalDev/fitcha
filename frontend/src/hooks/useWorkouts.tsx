@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Machine } from '../dtos/Machine'
+import { WorkoutFolder } from '../dtos/WorkoutFolder'
 import { WorkoutPlan } from '../dtos/WorkoutPlan'
 import {
     addMachineToWorkout as addMachineToWorkoutRequest,
+    createWorkoutFolderPlan,
     createWorkoutPlan,
+    deleteWorkoutFolderPlan,
     deleteWorkoutPlan,
     getCachedWorkoutData,
     loadWorkoutData,
     removeMachineFromWorkout as removeMachineFromWorkoutRequest,
     reorderWorkoutMachines as reorderWorkoutMachinesRequest,
+    updateWorkoutFolderPlan,
     updateWorkoutPlan,
 } from '../services/workoutData'
 import { WorkoutMachineInput } from '../services/workouts'
@@ -19,10 +23,12 @@ export type WorkoutWithMachines = WorkoutPlan & {
 
 export function useWorkouts() {
     const [workouts, setWorkouts] = useState<WorkoutWithMachines[]>([])
+    const [folders, setFolders] = useState<WorkoutFolder[]>([])
 
     const setWorkoutsFromData = useCallback(
         (data: {
             workoutOrder: number[]
+            workoutFolders: WorkoutFolder[]
             workouts: Record<string, WorkoutPlan>
             machines: Record<string, Machine>
         }) => {
@@ -37,6 +43,7 @@ export function useWorkouts() {
                 }))
 
             setWorkouts(nextWorkouts)
+            setFolders(data.workoutFolders ?? [])
         },
         [],
     )
@@ -53,8 +60,12 @@ export function useWorkouts() {
     )
 
     const create = useCallback(
-        async (title: string, description?: string) => {
-            await createWorkoutPlan(title, description)
+        async (
+            title: string,
+            description?: string,
+            folderId?: number | null,
+        ) => {
+            await createWorkoutPlan(title, description, folderId)
             const data = await getCachedWorkoutData()
             setWorkoutsFromData(data)
         },
@@ -62,8 +73,13 @@ export function useWorkouts() {
     )
 
     const update = useCallback(
-        async (workoutId: number, title?: string, description?: string) => {
-            await updateWorkoutPlan(workoutId, title, description)
+        async (
+            workoutId: number,
+            title?: string,
+            description?: string,
+            folderId?: number | null,
+        ) => {
+            await updateWorkoutPlan(workoutId, title, description, folderId)
             const data = await getCachedWorkoutData()
             setWorkoutsFromData(data)
         },
@@ -73,6 +89,35 @@ export function useWorkouts() {
     const remove = useCallback(
         async (workoutId: number) => {
             const data = await deleteWorkoutPlan(workoutId)
+            setWorkoutsFromData(data)
+        },
+        [setWorkoutsFromData],
+    )
+
+    const createFolder = useCallback(
+        async (name: string) => {
+            const folder = await createWorkoutFolderPlan(name)
+            const data = await getCachedWorkoutData()
+            setWorkoutsFromData(data)
+            return folder
+        },
+        [setWorkoutsFromData],
+    )
+
+    const updateFolder = useCallback(
+        async (folderId: number, name: string) => {
+            const folder = await updateWorkoutFolderPlan(folderId, name)
+            const data = await getCachedWorkoutData()
+            setWorkoutsFromData(data)
+            return folder
+        },
+        [setWorkoutsFromData],
+    )
+
+    const deleteFolder = useCallback(
+        async (folderId: number) => {
+            await deleteWorkoutFolderPlan(folderId)
+            const data = await getCachedWorkoutData()
             setWorkoutsFromData(data)
         },
         [setWorkoutsFromData],
@@ -111,9 +156,13 @@ export function useWorkouts() {
 
     return {
         workouts,
+        folders,
         createWorkout: create,
         updateWorkout: update,
         deleteWorkout: remove,
+        createFolder,
+        updateFolder,
+        deleteFolder,
         addMachineToWorkout,
         removeMachineFromWorkout,
         reorderWorkoutMachines,

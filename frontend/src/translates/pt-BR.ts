@@ -206,6 +206,37 @@ export const ptBR = {
     'friendProfile.topMachines.sessionSingular': 'sessão',
     'friendProfile.topMachines.sessionPlural': 'sessões',
     'friendProfile.topMachines.bestRecord': 'Recorde',
+    'friendProfile.viewWorkouts.cta': 'Ver treinos',
+    'friendProfile.viewWorkouts.subtitleSingular': '1 treino disponível',
+    'friendProfile.viewWorkouts.subtitlePlural': '{count} treinos disponíveis',
+    'friendProfile.viewWorkouts.emptySubtitle':
+        'Nenhum treino cadastrado ainda',
+    'friendWorkouts.title': 'Treinos de {name}',
+    'friendWorkouts.navTitle': 'Treinos do amigo',
+    'friendWorkouts.copyHint':
+        'Os treinos copiados serão salvos na pasta "{name}".',
+    'friendWorkouts.copyAll': 'Copiar todos ({count})',
+    'friendWorkouts.copyOne': 'Copiar treino',
+    'friendWorkouts.copying': 'Copiando...',
+    'friendWorkouts.viewRecords': 'Ver recordes',
+    'friendWorkouts.emptyTitle': 'Nenhum treino cadastrado',
+    'friendWorkouts.emptyDescription':
+        '{name} ainda não criou treinos no aplicativo.',
+    'friendWorkouts.copiedTitle': 'Treinos copiados!',
+    'friendWorkouts.copiedMessageSingle':
+        'O treino foi adicionado à pasta "{folderName}".',
+    'friendWorkouts.copiedMessageMultiple':
+        '{count} treinos foram adicionados à pasta "{folderName}".',
+    'friendWorkouts.goToWorkouts': 'Ir para meus treinos',
+    'friendWorkouts.errors.load':
+        'Não foi possível carregar os treinos deste amigo.',
+    'friendWorkouts.errors.copy':
+        'Não foi possível copiar os treinos deste amigo.',
+    'friendWorkoutDetail.navTitle': 'Recordes do treino',
+    'friendWorkoutDetail.recordsHeading': 'Recordes de {name} por máquina',
+    'friendWorkoutDetail.noRecord': 'Sem recorde ainda',
+    'friendWorkoutDetail.maxWeight': 'Máx. {weight}',
+    'friendWorkoutDetail.emptyMachines': 'Este treino não possui máquinas.',
     'friendProfile.errors.loadSummary':
         'Não foi possível carregar o resumo deste perfil.',
     'leaderboard.title': 'Top 3 Amigos',
@@ -332,6 +363,22 @@ export const ptBR = {
         'Responda algumas perguntas e receba uma divisao pronta.',
     'week.routinesHeading': 'Rotinas',
     'week.myRoutines': 'Meus treinos ({count})',
+    'week.newFolder': 'Nova pasta',
+    'week.ungrouped': 'Sem pasta',
+    'week.folder.empty': 'Nenhum treino nesta pasta ainda.',
+    'week.folder.addWorkout': 'Adicionar treino',
+    'week.folder.createTitle': 'Nova pasta',
+    'week.folder.editTitle': 'Renomear pasta',
+    'week.folder.nameLabel': 'nome da pasta',
+    'week.folder.namePlaceholder': 'Ex.: Hipertrofia, Treinos do João',
+    'week.folder.nameRequired': 'Informe o nome da pasta',
+    'week.folder.saveError': 'Não foi possível salvar a pasta',
+    'week.folder.createAction': 'Criar pasta',
+    'week.folder.saveAction': 'Salvar',
+    'week.folder.deleteTitle': 'Remover pasta',
+    'week.folder.deleteMessage':
+        'Remover a pasta "{name}"? Os treinos dentro dela não serão apagados, apenas movidos para "Sem pasta".',
+    'week.folder.workoutCount': '{count} treino{pluralSuffix}',
     'week.newRoutineShort': 'Novo treino',
     'week.aiShort': 'Gerar com IA',
     'week.generated.title': 'Treino gerado',
@@ -412,6 +459,8 @@ export const ptBR = {
     'workoutForm.nameLabel': 'título',
     'workoutForm.namePlaceholder': 'Ex.: costas, peito, inferior A',
     'workoutForm.descriptionLabel': 'descrição (opcional)',
+    'workoutForm.folderLabel': 'pasta (opcional)',
+    'workoutForm.noFolder': 'Sem pasta',
     'workoutForm.descriptionPlaceholder':
         'Descreva foco, observações ou estratégia desse treino.',
     'workoutForm.createAction': 'Criar treino',
@@ -741,6 +790,14 @@ export const ptBR = {
         'Não foi possível remover a máquina do treino',
     'services.workouts.reorderMachinesError':
         'Não foi possível reordenar as máquinas do treino',
+    'services.workouts.folderLoadError':
+        'Não foi possível carregar as pastas de treino',
+    'services.workouts.folderCreateError':
+        'Não foi possível criar a pasta de treino',
+    'services.workouts.folderUpdateError':
+        'Não foi possível atualizar a pasta de treino',
+    'services.workouts.folderDeleteError':
+        'Não foi possível remover a pasta de treino',
     'services.machines.loadError': 'Não foi possível carregar as máquinas',
     'services.machines.updateError': 'Não foi possível atualizar a máquina',
     'services.history.loadError': 'Não foi possível carregar o histórico',

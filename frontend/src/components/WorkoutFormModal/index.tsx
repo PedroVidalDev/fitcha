@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect, useState } from 'react'
 import {
@@ -18,6 +19,8 @@ export function WorkoutFormModal(props: WorkoutFormModalProps) {
         title,
         initialName = '',
         initialDescription = '',
+        initialFolderId = null,
+        folders = [],
         submitLabel,
         onClose,
         onSubmit,
@@ -28,6 +31,9 @@ export function WorkoutFormModal(props: WorkoutFormModalProps) {
 
     const [name, setName] = useState(initialName)
     const [description, setDescription] = useState(initialDescription)
+    const [selectedFolderId, setSelectedFolderId] = useState<number | null>(
+        initialFolderId,
+    )
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [errorMessage, setErrorMessage] = useState('')
     const btnColor = t.btnColor
@@ -37,9 +43,10 @@ export function WorkoutFormModal(props: WorkoutFormModalProps) {
 
         setName(initialName)
         setDescription(initialDescription)
+        setSelectedFolderId(initialFolderId)
         setIsSubmitting(false)
         setErrorMessage('')
-    }, [initialDescription, initialName, visible])
+    }, [initialDescription, initialFolderId, initialName, visible])
 
     const handleSubmit = async () => {
         const trimmedName = name.trim()
@@ -51,7 +58,7 @@ export function WorkoutFormModal(props: WorkoutFormModalProps) {
         try {
             setIsSubmitting(true)
             setErrorMessage('')
-            await onSubmit(trimmedName, description.trim())
+            await onSubmit(trimmedName, description.trim(), selectedFolderId)
             onClose()
         } catch (error) {
             if (error instanceof Error && error.message.trim()) {
@@ -149,6 +156,114 @@ export function WorkoutFormModal(props: WorkoutFormModalProps) {
                     onChangeText={setDescription}
                     multiline
                 />
+
+                {folders.length > 0 ? (
+                    <View style={{ marginTop: 16 }}>
+                        <Text
+                            style={{
+                                color: t.textDim,
+                                fontSize: 11,
+                                fontWeight: '700',
+                                textTransform: 'uppercase',
+                                letterSpacing: 1,
+                                marginBottom: 8,
+                            }}
+                        >
+                            {translate('workoutForm.folderLabel')}
+                        </Text>
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={{ gap: 8 }}
+                        >
+                            <TouchableOpacity
+                                activeOpacity={0.78}
+                                onPress={() => setSelectedFolderId(null)}
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    paddingHorizontal: 12,
+                                    paddingVertical: 8,
+                                    borderRadius: 10,
+                                    backgroundColor:
+                                        selectedFolderId === null
+                                            ? t.accentSoft
+                                            : t.inputBg,
+                                    borderWidth: 1,
+                                    borderColor:
+                                        selectedFolderId === null
+                                            ? t.accent
+                                            : t.border,
+                                }}
+                            >
+                                <Text
+                                    style={{
+                                        color:
+                                            selectedFolderId === null
+                                                ? t.accent
+                                                : t.textMuted,
+                                        fontSize: 13,
+                                        fontWeight: '700',
+                                    }}
+                                >
+                                    {translate('workoutForm.noFolder')}
+                                </Text>
+                            </TouchableOpacity>
+
+                            {folders.map((folder) => {
+                                const isActive = selectedFolderId === folder.id
+                                return (
+                                    <TouchableOpacity
+                                        key={folder.id}
+                                        activeOpacity={0.78}
+                                        onPress={() =>
+                                            setSelectedFolderId(folder.id)
+                                        }
+                                        style={{
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            gap: 6,
+                                            paddingHorizontal: 12,
+                                            paddingVertical: 8,
+                                            borderRadius: 10,
+                                            backgroundColor: isActive
+                                                ? t.accentSoft
+                                                : t.inputBg,
+                                            borderWidth: 1,
+                                            borderColor: isActive
+                                                ? t.accent
+                                                : t.border,
+                                            maxWidth: 180,
+                                        }}
+                                    >
+                                        <Ionicons
+                                            name='folder-outline'
+                                            size={14}
+                                            color={
+                                                isActive
+                                                    ? t.accent
+                                                    : t.textMuted
+                                            }
+                                        />
+                                        <Text
+                                            numberOfLines={1}
+                                            style={{
+                                                color: isActive
+                                                    ? t.accent
+                                                    : t.textPrimary,
+                                                fontSize: 13,
+                                                fontWeight: '700',
+                                            }}
+                                        >
+                                            {folder.name}
+                                        </Text>
+                                    </TouchableOpacity>
+                                )
+                            })}
+                        </ScrollView>
+                    </View>
+                ) : null}
 
                 {errorMessage ? (
                     <Text

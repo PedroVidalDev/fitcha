@@ -2,6 +2,7 @@ import { PartyInviteBanner } from '@/src/components/PartyInviteBanner'
 import { SelectPartyWorkoutModal } from '@/src/components/SelectPartyWorkoutModal'
 import { useParty } from '@/src/contexts/PartyContext'
 import { PartyInvite, PartySnapshot } from '@/src/dtos/Party'
+import { WorkoutFolder } from '@/src/dtos/WorkoutFolder'
 import { useWorkouts } from '@/src/hooks/useWorkouts'
 import { MainTabParamList, RootStackParamList } from '@/src/router/types'
 import { Ionicons } from '@expo/vector-icons'
@@ -12,8 +13,8 @@ import {
     useNavigation,
 } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { useCallback, useState } from 'react'
-import { Alert, FlatList, Text, TouchableOpacity, View } from 'react-native'
+import { useCallback, useMemo, useState } from 'react'
+import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import { AIWizard } from '../../components/AIWizard'
 import { WizardData } from '../../components/AIWizard/types'
 import { ConfirmModal } from '../../components/ConfirmModal'
@@ -28,6 +29,8 @@ import { EmptyWorkout } from './components/EmptyWorkout'
 import { JoinPartyCodeModal } from './components/JoinPartyCodeModal'
 import { PartyEntryCard } from './components/PartyEntryCard'
 import { Workout } from './components/Workout'
+import { WorkoutFolderFormModal } from './components/WorkoutFolderFormModal'
+import { WorkoutFolderSection } from './components/WorkoutFolderSection'
 
 type WeekNavigation = CompositeNavigationProp<
     BottomTabNavigationProp<MainTabParamList, 'Week'>,
@@ -39,7 +42,15 @@ export default function WeekScreen() {
     const { t: translate } = useI18n()
     const { user, setCredits } = useAuth()
     const navigation = useNavigation<WeekNavigation>()
-    const { workouts, createWorkout, refresh } = useWorkouts()
+    const {
+        workouts,
+        folders,
+        createWorkout,
+        createFolder,
+        updateFolder,
+        deleteFolder,
+        refresh,
+    } = useWorkouts()
     const {
         activeParty,
         pendingInvites,
@@ -73,6 +84,18 @@ export default function WeekScreen() {
     const [wizardVisible, setWizardVisible] = useState(false)
     const [successVisible, setSuccessVisible] = useState(false)
     const [isCreateModalVisible, setIsCreateModalVisible] = useState(false)
+    const [createTargetFolderId, setCreateTargetFolderId] = useState<
+        number | null
+    >(null)
+    const [folderModalTarget, setFolderModalTarget] = useState<
+        WorkoutFolder | null | undefined
+    >(undefined)
+    const [deleteFolderTarget, setDeleteFolderTarget] =
+        useState<WorkoutFolder | null>(null)
+    const [isDeletingFolder, setIsDeletingFolder] = useState(false)
+    const [collapsedFolderIds, setCollapsedFolderIds] = useState<
+        Record<number, boolean>
+    >({})
     const [isPartyWorkoutModalVisible, setIsPartyWorkoutModalVisible] =
         useState(false)
     const [isCreatingParty, setIsCreatingParty] = useState(false)
@@ -93,6 +116,56 @@ export default function WeekScreen() {
             }
         }, [refresh, refreshActiveParty, refreshPendingInvites, user]),
     )
+
+    const { workoutsByFolder, ungroupedWorkouts } = useMemo(() => {
+        const folderIdSet = new Set(folders.map((folder) => folder.id))
+        const grouped: Record<number, typeof workouts> = {}
+        const ungrouped: typeof workouts = []
+
+        for (const workout of workouts) {
+            if (workout.folderId && folderIdSet.has(workout.folderId)) {
+                if (!grouped[workout.folderId]) {
+                    grouped[workout.folderId] = []
+                }
+                grouped[workout.folderId].push(workout)
+            } else {
+                ungrouped.push(workout)
+            }
+        }
+
+        return { workoutsByFolder: grouped, ungroupedWorkouts: ungrouped }
+    }, [folders, workouts])
+
+    const toggleFolderExpanded = useCallback((folderId: number) => {
+        setCollapsedFolderIds((previous) => ({
+            ...previous,
+            [folderId]: !previous[folderId],
+        }))
+    }, [])
+
+    const handleOpenCreateWorkout = useCallback((folderId: number | null) => {
+        setCreateTargetFolderId(folderId)
+        setIsCreateModalVisible(true)
+    }, [])
+
+    const handleConfirmDeleteFolder = useCallback(async () => {
+        if (!deleteFolderTarget || isDeletingFolder) return
+        setIsDeletingFolder(true)
+        try {
+            await deleteFolder(deleteFolderTarget.id)
+            setDeleteFolderTarget(null)
+        } catch (error) {
+            setDeleteFolderTarget(null)
+            Alert.alert(
+                translate('week.folder.deleteTitle'),
+                error instanceof Error
+                    ? error.message
+                    : translate('services.workouts.folderDeleteError'),
+            )
+        } finally {
+            setIsDeletingFolder(false)
+        }
+    }, [deleteFolder, deleteFolderTarget, isDeletingFolder, translate])
 
     const navigateToParty = useCallback(
         (party: PartySnapshot) => {
@@ -196,148 +269,11 @@ export default function WeekScreen() {
         [refresh, setCredits],
     )
 
-    const listHeader = (
-        <View style={{ marginBottom: 14 }}>
-            <Text
-                style={{
-                    color: t.textPrimary,
-                    fontSize: 18,
-                    fontWeight: '700',
-                    marginBottom: 12,
-                }}
-            >
-                {translate('week.routinesHeading')}
-            </Text>
-
-            {user ? (
-                <PartyEntryCard
-                    activeParty={activeParty}
-                    pendingInvitesCount={pendingInvites.length}
-                    onCreateParty={() => {
-                        setPartyCreateError(null)
-                        setIsPartyWorkoutModalVisible(true)
-                    }}
-                    onJoinByCode={() => {
-                        setJoinCodeError(null)
-                        setIsJoinCodeModalVisible(true)
-                    }}
-                    onOpenActiveParty={navigateToParty}
-                />
-            ) : null}
-
-            {user && pendingInvites.length > 0 && !activeParty ? (
-                <View style={{ marginBottom: 12 }}>
-                    <PartyInviteBanner
-                        activeParty={null}
-                        pendingInvites={pendingInvites}
-                        busyInviteId={busyInviteId}
-                        onOpenActiveParty={navigateToParty}
-                        onAcceptInvite={(invite) =>
-                            void handleAcceptInvite(invite)
-                        }
-                        onDeclineInvite={(invite) =>
-                            void handleDeclineInvite(invite)
-                        }
-                    />
-                </View>
-            ) : null}
-
-            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 18 }}>
-                <TouchableOpacity
-                    activeOpacity={0.78}
-                    onPress={() => setIsCreateModalVisible(true)}
-                    style={{
-                        flex: 1,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 8,
-                        backgroundColor: t.surface,
-                        borderRadius: 10,
-                        paddingVertical: 12,
-                        paddingHorizontal: 14,
-                        borderWidth: 1,
-                        borderColor: t.border,
-                    }}
-                >
-                    <Ionicons
-                        name='clipboard-outline'
-                        size={18}
-                        color={t.textPrimary}
-                    />
-                    <Text
-                        style={{
-                            color: t.textPrimary,
-                            fontSize: 14,
-                            fontWeight: '600',
-                        }}
-                    >
-                        {translate('week.newRoutineShort')}
-                    </Text>
-                </TouchableOpacity>
-
-                {user ? (
-                    <TouchableOpacity
-                        activeOpacity={0.78}
-                        onPress={() => setWizardVisible(true)}
-                        style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 8,
-                            backgroundColor: t.accentSoft,
-                            borderRadius: 10,
-                            paddingVertical: 12,
-                            paddingHorizontal: 14,
-                            borderWidth: 1,
-                            borderColor: t.accent + '35',
-                        }}
-                    >
-                        <Ionicons
-                            name='sparkles-outline'
-                            size={18}
-                            color={t.accent}
-                        />
-                        <Text
-                            style={{
-                                color: t.accent,
-                                fontSize: 14,
-                                fontWeight: '600',
-                            }}
-                        >
-                            {translate('week.aiShort')}
-                        </Text>
-                    </TouchableOpacity>
-                ) : null}
-            </View>
-
-            <View
-                style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                }}
-            >
-                <Text
-                    style={{
-                        color: t.textMuted,
-                        fontSize: 13,
-                        fontWeight: '600',
-                    }}
-                >
-                    {translate('week.myRoutines', { count: workouts.length })}
-                </Text>
-            </View>
-        </View>
-    )
+    const hasFolders = folders.length > 0
 
     return (
         <View style={{ flex: 1, backgroundColor: t.bg }}>
-            <FlatList
-                data={workouts}
-                keyExtractor={(item) => String(item.id)}
-                ListHeaderComponent={listHeader}
+            <ScrollView
                 contentContainerStyle={{
                     paddingHorizontal: 16,
                     paddingTop: 16,
@@ -345,20 +281,278 @@ export default function WeekScreen() {
                     gap: 12,
                 }}
                 showsVerticalScrollIndicator={false}
-                ListEmptyComponent={<EmptyWorkout />}
-                renderItem={({ item: workout, index }) => {
-                    return <Workout index={index} workout={workout} />
-                }}
-            />
+            >
+                <View style={{ marginBottom: 4 }}>
+                    <Text
+                        style={{
+                            color: t.textPrimary,
+                            fontSize: 18,
+                            fontWeight: '700',
+                            marginBottom: 12,
+                        }}
+                    >
+                        {translate('week.routinesHeading')}
+                    </Text>
+
+                    {user ? (
+                        <PartyEntryCard
+                            activeParty={activeParty}
+                            pendingInvitesCount={pendingInvites.length}
+                            onCreateParty={() => {
+                                setPartyCreateError(null)
+                                setIsPartyWorkoutModalVisible(true)
+                            }}
+                            onJoinByCode={() => {
+                                setJoinCodeError(null)
+                                setIsJoinCodeModalVisible(true)
+                            }}
+                            onOpenActiveParty={navigateToParty}
+                        />
+                    ) : null}
+
+                    {user && pendingInvites.length > 0 && !activeParty ? (
+                        <View style={{ marginBottom: 12 }}>
+                            <PartyInviteBanner
+                                activeParty={null}
+                                pendingInvites={pendingInvites}
+                                busyInviteId={busyInviteId}
+                                onOpenActiveParty={navigateToParty}
+                                onAcceptInvite={(invite) =>
+                                    void handleAcceptInvite(invite)
+                                }
+                                onDeclineInvite={(invite) =>
+                                    void handleDeclineInvite(invite)
+                                }
+                            />
+                        </View>
+                    ) : null}
+
+                    <View
+                        style={{
+                            flexDirection: 'row',
+                            gap: 10,
+                            marginBottom: 18,
+                        }}
+                    >
+                        <TouchableOpacity
+                            activeOpacity={0.78}
+                            onPress={() => handleOpenCreateWorkout(null)}
+                            style={{
+                                flex: 1,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 8,
+                                backgroundColor: t.surface,
+                                borderRadius: 10,
+                                paddingVertical: 12,
+                                paddingHorizontal: 14,
+                                borderWidth: 1,
+                                borderColor: t.border,
+                            }}
+                        >
+                            <Ionicons
+                                name='clipboard-outline'
+                                size={18}
+                                color={t.textPrimary}
+                            />
+                            <Text
+                                style={{
+                                    color: t.textPrimary,
+                                    fontSize: 14,
+                                    fontWeight: '600',
+                                }}
+                            >
+                                {translate('week.newRoutineShort')}
+                            </Text>
+                        </TouchableOpacity>
+
+                        {user ? (
+                            <TouchableOpacity
+                                activeOpacity={0.78}
+                                onPress={() => setWizardVisible(true)}
+                                style={{
+                                    flex: 1,
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: 8,
+                                    backgroundColor: t.accentSoft,
+                                    borderRadius: 10,
+                                    paddingVertical: 12,
+                                    paddingHorizontal: 14,
+                                    borderWidth: 1,
+                                    borderColor: t.accent + '35',
+                                }}
+                            >
+                                <Ionicons
+                                    name='sparkles-outline'
+                                    size={18}
+                                    color={t.accent}
+                                />
+                                <Text
+                                    style={{
+                                        color: t.accent,
+                                        fontSize: 14,
+                                        fontWeight: '600',
+                                    }}
+                                >
+                                    {translate('week.aiShort')}
+                                </Text>
+                            </TouchableOpacity>
+                        ) : null}
+                    </View>
+
+                    <View
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 10,
+                        }}
+                    >
+                        <Text
+                            style={{
+                                color: t.textMuted,
+                                fontSize: 13,
+                                fontWeight: '600',
+                            }}
+                        >
+                            {translate('week.myRoutines', {
+                                count: workouts.length,
+                            })}
+                        </Text>
+
+                        <TouchableOpacity
+                            activeOpacity={0.78}
+                            onPress={() => setFolderModalTarget(null)}
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                gap: 5,
+                                paddingHorizontal: 10,
+                                paddingVertical: 6,
+                                borderRadius: 8,
+                                backgroundColor: t.surface,
+                                borderWidth: 1,
+                                borderColor: t.border,
+                            }}
+                        >
+                            <Ionicons
+                                name='folder-outline'
+                                size={14}
+                                color={t.accent}
+                            />
+                            <Text
+                                style={{
+                                    color: t.textPrimary,
+                                    fontSize: 12,
+                                    fontWeight: '700',
+                                }}
+                            >
+                                {translate('week.newFolder')}
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+
+                {workouts.length === 0 && !hasFolders ? (
+                    <EmptyWorkout />
+                ) : (
+                    <>
+                        {folders.map((folder) => (
+                            <WorkoutFolderSection
+                                key={folder.id}
+                                folder={folder}
+                                workouts={workoutsByFolder[folder.id] ?? []}
+                                isExpanded={!collapsedFolderIds[folder.id]}
+                                onToggle={() => toggleFolderExpanded(folder.id)}
+                                onAddWorkout={() =>
+                                    handleOpenCreateWorkout(folder.id)
+                                }
+                                onRename={() => setFolderModalTarget(folder)}
+                                onDelete={() => setDeleteFolderTarget(folder)}
+                            />
+                        ))}
+
+                        {ungroupedWorkouts.length > 0 ? (
+                            <View style={{ gap: 12 }}>
+                                {hasFolders ? (
+                                    <Text
+                                        style={{
+                                            color: t.textMuted,
+                                            fontSize: 12,
+                                            fontWeight: '700',
+                                            textTransform: 'uppercase',
+                                            letterSpacing: 0.6,
+                                            marginTop: 4,
+                                            paddingHorizontal: 2,
+                                        }}
+                                    >
+                                        {translate('week.ungrouped')}
+                                    </Text>
+                                ) : null}
+                                {ungroupedWorkouts.map((workout, index) => (
+                                    <Workout
+                                        key={workout.id}
+                                        index={index}
+                                        workout={workout}
+                                    />
+                                ))}
+                            </View>
+                        ) : null}
+                    </>
+                )}
+            </ScrollView>
 
             <WorkoutFormModal
                 visible={isCreateModalVisible}
                 title={translate('workoutForm.createTitle')}
                 submitLabel={translate('workoutForm.createAction')}
-                onClose={() => setIsCreateModalVisible(false)}
-                onSubmit={async (name, description) => {
-                    await createWorkout(name, description)
+                initialFolderId={createTargetFolderId}
+                folders={folders}
+                onClose={() => {
+                    setIsCreateModalVisible(false)
+                    setCreateTargetFolderId(null)
                 }}
+                onSubmit={async (name, description, folderId) => {
+                    await createWorkout(name, description, folderId)
+                }}
+            />
+
+            <WorkoutFolderFormModal
+                visible={folderModalTarget !== undefined}
+                title={translate(
+                    folderModalTarget
+                        ? 'week.folder.editTitle'
+                        : 'week.folder.createTitle',
+                )}
+                initialName={folderModalTarget?.name ?? ''}
+                submitLabel={translate(
+                    folderModalTarget
+                        ? 'week.folder.saveAction'
+                        : 'week.folder.createAction',
+                )}
+                onClose={() => setFolderModalTarget(undefined)}
+                onSubmit={async (name) => {
+                    if (folderModalTarget) {
+                        await updateFolder(folderModalTarget.id, name)
+                        return
+                    }
+                    await createFolder(name)
+                }}
+            />
+
+            <ConfirmModal
+                visible={!!deleteFolderTarget}
+                title={translate('week.folder.deleteTitle')}
+                message={translate('week.folder.deleteMessage', {
+                    name: deleteFolderTarget?.name ?? '',
+                })}
+                confirmLabel={translate('common.actions.delete')}
+                isBusy={isDeletingFolder}
+                onClose={() => setDeleteFolderTarget(null)}
+                onConfirm={() => void handleConfirmDeleteFolder()}
             />
 
             <AIWizard

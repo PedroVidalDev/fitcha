@@ -12,6 +12,7 @@ export function useDayScreen(params: UseDayScreenParams) {
     const { navigation, workoutId } = params
     const { t: translate } = useI18n()
     const {
+        folders,
         addMachineToWorkout,
         removeMachineFromWorkout,
         reorderWorkoutMachines,
@@ -121,8 +122,12 @@ export function useDayScreen(params: UseDayScreenParams) {
     }, [navigation, workoutId])
 
     const handleEditWorkout = useCallback(
-        async (name: string, description?: string) => {
-            await updateWorkout(workoutId, name, description)
+        async (
+            name: string,
+            description?: string,
+            folderId?: number | null,
+        ) => {
+            await updateWorkout(workoutId, name, description, folderId)
             await refresh()
         },
         [refresh, updateWorkout, workoutId],
@@ -159,6 +164,7 @@ export function useDayScreen(params: UseDayScreenParams) {
     return {
         workout,
         machines,
+        folders,
         isLoading,
         deleteTarget,
         isAddModalVisible,

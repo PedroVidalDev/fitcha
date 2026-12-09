@@ -209,6 +209,38 @@ export const esES: TranslationDictionary = {
     'friendProfile.topMachines.sessionSingular': 'sesión',
     'friendProfile.topMachines.sessionPlural': 'sesiones',
     'friendProfile.topMachines.bestRecord': 'Récord',
+    'friendProfile.viewWorkouts.cta': 'Ver entrenamientos',
+    'friendProfile.viewWorkouts.subtitleSingular': '1 entrenamiento disponible',
+    'friendProfile.viewWorkouts.subtitlePlural':
+        '{count} entrenamientos disponibles',
+    'friendProfile.viewWorkouts.emptySubtitle': 'Aún no hay entrenamientos',
+    'friendWorkouts.title': 'Entrenamientos de {name}',
+    'friendWorkouts.navTitle': 'Entrenamientos del amigo',
+    'friendWorkouts.copyHint':
+        'Los entrenamientos copiados se guardarán en la carpeta "{name}".',
+    'friendWorkouts.copyAll': 'Copiar todos ({count})',
+    'friendWorkouts.copyOne': 'Copiar entrenamiento',
+    'friendWorkouts.copying': 'Copiando...',
+    'friendWorkouts.viewRecords': 'Ver récords',
+    'friendWorkouts.emptyTitle': 'Sin entrenamientos',
+    'friendWorkouts.emptyDescription':
+        '{name} aún no ha creado entrenamientos en la aplicación.',
+    'friendWorkouts.copiedTitle': '¡Entrenamientos copiados!',
+    'friendWorkouts.copiedMessageSingle':
+        'El entrenamiento se agregó a la carpeta "{folderName}".',
+    'friendWorkouts.copiedMessageMultiple':
+        'Se agregaron {count} entrenamientos a la carpeta "{folderName}".',
+    'friendWorkouts.goToWorkouts': 'Ir a mis entrenamientos',
+    'friendWorkouts.errors.load':
+        'No fue posible cargar los entrenamientos de este amigo.',
+    'friendWorkouts.errors.copy':
+        'No fue posible copiar los entrenamientos de este amigo.',
+    'friendWorkoutDetail.navTitle': 'Récords del entrenamiento',
+    'friendWorkoutDetail.recordsHeading': 'Récords de {name} por máquina',
+    'friendWorkoutDetail.noRecord': 'Sin récord aún',
+    'friendWorkoutDetail.maxWeight': 'Máx. {weight}',
+    'friendWorkoutDetail.emptyMachines':
+        'Este entrenamiento no tiene máquinas.',
     'friendProfile.errors.loadSummary':
         'No se pudo cargar el resumen de este perfil.',
     'leaderboard.title': 'Top 3 Amigos',
@@ -335,6 +367,22 @@ export const esES: TranslationDictionary = {
         'Responde algunas preguntas y recibe una division lista.',
     'week.routinesHeading': 'Rutinas',
     'week.myRoutines': 'Mis rutinas ({count})',
+    'week.newFolder': 'Nueva carpeta',
+    'week.ungrouped': 'Sin carpeta',
+    'week.folder.empty': 'Aún no hay entrenamientos en esta carpeta.',
+    'week.folder.addWorkout': 'Agregar entrenamiento',
+    'week.folder.createTitle': 'Nueva carpeta',
+    'week.folder.editTitle': 'Renombrar carpeta',
+    'week.folder.nameLabel': 'nombre de la carpeta',
+    'week.folder.namePlaceholder': 'Ej.: Hipertrofia, Entrenamientos de Juan',
+    'week.folder.nameRequired': 'Ingresa el nombre de la carpeta',
+    'week.folder.saveError': 'No fue posible guardar la carpeta',
+    'week.folder.createAction': 'Crear carpeta',
+    'week.folder.saveAction': 'Guardar',
+    'week.folder.deleteTitle': 'Eliminar carpeta',
+    'week.folder.deleteMessage':
+        '¿Eliminar la carpeta "{name}"? Los entrenamientos dentro no se borrarán, solo pasarán a "Sin carpeta".',
+    'week.folder.workoutCount': '{count} entrenamiento{pluralSuffix}',
     'week.newRoutineShort': 'Nueva rutina',
     'week.aiShort': 'Crear con IA',
     'week.generated.title': 'Entrenamiento generado',
@@ -414,6 +462,8 @@ export const esES: TranslationDictionary = {
     'workoutForm.nameLabel': 'titulo',
     'workoutForm.namePlaceholder': 'Ej.: espalda, pecho, inferior A',
     'workoutForm.descriptionLabel': 'descripcion (opcional)',
+    'workoutForm.folderLabel': 'carpeta (opcional)',
+    'workoutForm.noFolder': 'Sin carpeta',
     'workoutForm.descriptionPlaceholder':
         'Describe el foco, notas o estrategia de este entrenamiento.',
     'workoutForm.createAction': 'Crear entrenamiento',
@@ -750,6 +800,14 @@ export const esES: TranslationDictionary = {
         'No fue posible eliminar la maquina del entrenamiento',
     'services.workouts.reorderMachinesError':
         'No fue posible reordenar las máquinas del entrenamiento',
+    'services.workouts.folderLoadError':
+        'No fue posible cargar las carpetas de entrenamiento',
+    'services.workouts.folderCreateError':
+        'No fue posible crear la carpeta de entrenamiento',
+    'services.workouts.folderUpdateError':
+        'No fue posible actualizar la carpeta de entrenamiento',
+    'services.workouts.folderDeleteError':
+        'No fue posible eliminar la carpeta de entrenamiento',
     'services.machines.loadError': 'No fue posible cargar las maquinas',
     'services.machines.updateError': 'No fue posible actualizar la maquina',
     'services.history.loadError': 'No fue posible cargar el historial',
