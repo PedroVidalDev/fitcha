@@ -1,3 +1,4 @@
+import { useKeyboardHeight } from '@/src/hooks/useKeyboardHeight'
 import { useEffect, useRef } from 'react'
 import {
     Animated,
@@ -6,6 +7,7 @@ import {
     View,
     useWindowDimensions,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../../contexts/ThemeContext'
 import { AppModalProps } from './types'
 
@@ -23,12 +25,31 @@ export function AppModal(props: AppModalProps) {
     const fade = useRef(new Animated.Value(0)).current
     const { t } = useTheme()
     const { height: viewportHeight } = useWindowDimensions()
-    const maxModalHeight = Math.max(viewportHeight - overlayPadding * 2, 240)
+    const insets = useSafeAreaInsets()
+    const keyboardHeight = useKeyboardHeight()
+    const isKeyboardOpen = keyboardHeight > 0
+
+    const topPadding = isKeyboardOpen
+        ? Math.max(overlayPadding, insets.top + 8)
+        : overlayPadding
+    const bottomPadding = isKeyboardOpen
+        ? overlayPadding + keyboardHeight
+        : overlayPadding
+    const maxModalHeight = Math.max(
+        viewportHeight - topPadding - bottomPadding,
+        200,
+    )
     const defaultMaxHeight = compact
         ? maxModalHeight
-        : Math.min(Math.round(viewportHeight * 0.86), maxModalHeight)
+        : Math.min(
+              Math.round(
+                  (viewportHeight - keyboardHeight) *
+                      (isKeyboardOpen ? 0.94 : 0.86),
+              ),
+              maxModalHeight,
+          )
     const modalMinHeight = Math.min(
-        Math.round(viewportHeight * 0.45),
+        Math.round((viewportHeight - keyboardHeight) * 0.45),
         defaultMaxHeight,
     )
 
@@ -67,7 +88,9 @@ export function AppModal(props: AppModalProps) {
                     backgroundColor: t.overlay,
                     justifyContent: 'center',
                     alignItems: 'center',
-                    padding: overlayPadding,
+                    paddingHorizontal: overlayPadding,
+                    paddingTop: topPadding,
+                    paddingBottom: bottomPadding,
                     opacity: fade,
                 }}
             >
@@ -108,6 +131,7 @@ export function AppModal(props: AppModalProps) {
                                 }),
                             },
                             contentStyle,
+                            { maxHeight: maxModalHeight },
                         ]}
                     >
                         {children}

@@ -62,9 +62,8 @@ export function AddMachineModal(props: AddMachineModalProps) {
     const [debouncedQuery, setDebouncedQuery] = useState('')
     const [categoryFilter, setCategoryFilter] =
         useState<AddMachineCategoryFilter>('all')
-    const [sourceFilter, setSourceFilter] = useState<AddMachineSourceFilter>(
-        substitutionGroup ? 'catalog' : 'custom',
-    )
+    const [sourceFilter, setSourceFilter] =
+        useState<AddMachineSourceFilter>('catalog')
     const [selectedMachineKey, setSelectedMachineKey] = useState<string | null>(
         null,
     )
@@ -90,7 +89,7 @@ export function AddMachineModal(props: AddMachineModalProps) {
 
     useEffect(() => {
         if (!visible) return
-        setSourceFilter(substitutionGroup ? 'catalog' : 'custom')
+        setSourceFilter('catalog')
         setPage(1)
     }, [substitutionGroup, visible])
 
@@ -181,7 +180,7 @@ export function AddMachineModal(props: AddMachineModalProps) {
     const resetAndClose = () => {
         setQuery('')
         setCategoryFilter('all')
-        setSourceFilter(substitutionGroup ? 'catalog' : 'custom')
+        setSourceFilter('catalog')
         setSelectedMachineKey(null)
         setOptions([])
         setPage(1)

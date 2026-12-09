@@ -2,6 +2,7 @@ import { ConfirmModal } from '@/src/components/ConfirmModal'
 import { PaginationControls } from '@/src/components/PaginationControls'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { useKeyboardHeight } from '@/src/hooks/useKeyboardHeight'
 import { RootStackParamList } from '@/src/router/types'
 import { Ionicons } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
@@ -26,6 +27,7 @@ type Navigation = NativeStackNavigationProp<RootStackParamList, 'Friends'>
 export default function FriendsScreen() {
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const keyboardHeight = useKeyboardHeight()
     const navigation = useNavigation<Navigation>()
 
     const {
@@ -69,7 +71,13 @@ export default function FriendsScreen() {
     const isSearching = debouncedQuery.length > 0
 
     return (
-        <View style={{ flex: 1, backgroundColor: t.bg }}>
+        <View
+            style={{
+                flex: 1,
+                backgroundColor: t.bg,
+                paddingBottom: keyboardHeight,
+            }}
+        >
             <ScrollView
                 contentContainerStyle={{
                     padding: 16,

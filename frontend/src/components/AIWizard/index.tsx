@@ -282,10 +282,11 @@ export function AIWizard(props: AIWizardProps) {
             </Text>
 
             <ScrollView
-                style={{ maxHeight: 320 }}
+                style={{ flexShrink: 1, maxHeight: 320 }}
                 contentContainerStyle={{ paddingBottom: 4 }}
                 showsVerticalScrollIndicator={false}
                 bounces={false}
+                keyboardShouldPersistTaps='handled'
             >
                 <Animated.View
                     style={{ transform: [{ translateX: slideAnim }] }}

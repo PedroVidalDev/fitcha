@@ -11,6 +11,7 @@ export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
         restStartedAt,
         targetSeconds,
         remainingSeconds,
+        keyboardHeight = 0,
         onAdjust,
         onConfirmReady,
     } = props
@@ -32,7 +33,10 @@ export function WorkoutRestTimerCard(props: WorkoutRestTimerCardProps) {
                 position: 'absolute',
                 left: 16,
                 right: 16,
-                bottom: Math.max(insets.bottom, 14) + 72,
+                bottom:
+                    keyboardHeight > 0
+                        ? keyboardHeight + 12
+                        : Math.max(insets.bottom, 14) + 72,
                 backgroundColor: t.card,
                 borderRadius: 14,
                 borderWidth: isFinished ? 1.5 : 1,

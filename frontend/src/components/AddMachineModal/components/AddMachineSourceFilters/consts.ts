@@ -5,11 +5,11 @@ export const FILTERS: Array<{
     labelKey: 'customMachines.pickerMyMachines' | 'customMachines.pickerCatalog'
 }> = [
     {
-        key: 'custom',
-        labelKey: 'customMachines.pickerMyMachines',
-    },
-    {
         key: 'catalog',
         labelKey: 'customMachines.pickerCatalog',
+    },
+    {
+        key: 'custom',
+        labelKey: 'customMachines.pickerMyMachines',
     },
 ]

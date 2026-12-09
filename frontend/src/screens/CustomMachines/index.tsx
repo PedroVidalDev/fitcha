@@ -12,6 +12,7 @@ import { MachineImage } from '@/src/components/MachineImage'
 import { PaginationControls } from '@/src/components/PaginationControls'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { useKeyboardHeight } from '@/src/hooks/useKeyboardHeight'
 import { CatalogMachine } from '@/src/dtos/CatalogMachine'
 import { Machine } from '@/src/dtos/Machine'
 import { MainTabParamList, RootStackParamList } from '@/src/router/types'
@@ -52,9 +53,10 @@ const PAGE_LIMIT = 20
 export default function CustomMachinesScreen() {
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const keyboardHeight = useKeyboardHeight()
     const navigation = useNavigation<Navigation>()
     const [machines, setMachines] = useState<MachineListItem[]>([])
-    const [source, setSource] = useState<AddMachineSourceFilter>('custom')
+    const [source, setSource] = useState<AddMachineSourceFilter>('catalog')
     const [query, setQuery] = useState('')
     const [debouncedQuery, setDebouncedQuery] = useState('')
     const [category, setCategory] = useState<AddMachineCategoryFilter>('all')
@@ -156,7 +158,13 @@ export default function CustomMachinesScreen() {
     )
 
     return (
-        <View style={{ flex: 1, backgroundColor: t.bg }}>
+        <View
+            style={{
+                flex: 1,
+                backgroundColor: t.bg,
+                paddingBottom: keyboardHeight,
+            }}
+        >
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps='handled'
