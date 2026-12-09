@@ -2,9 +2,9 @@ import { CategoryBadge } from '@/src/components/CategoryBadge'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import {
+    buildAxisLayouts,
     computeDragTargetIndex,
     computeSiblingShift,
-    type DragAxisLayout,
 } from '@/src/utils/reorderList'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
@@ -30,7 +30,7 @@ export function DayMachineList(props: DayMachineListProps) {
 
     const [dragState, setDragState] = useState<DragState | null>(null)
     const dragStateRef = useRef<DragState | null>(null)
-    const layoutsByIdRef = useRef<Record<string, DragAxisLayout>>({})
+    const heightsByIdRef = useRef<Record<string, number>>({})
 
     const categories = useMemo(
         () => [...new Set(machines.map((machine) => machine.categoryKey))],
@@ -40,8 +40,11 @@ export function DayMachineList(props: DayMachineListProps) {
 
     const handleCardLayout = useCallback(
         (machineId: string, event: LayoutChangeEvent) => {
-            const { y, height } = event.nativeEvent.layout
-            layoutsByIdRef.current[machineId] = { start: y, size: height }
+            if (dragStateRef.current !== null) return
+            const { height } = event.nativeEvent.layout
+            if (height > 0) {
+                heightsByIdRef.current[machineId] = height
+            }
         },
         [],
     )
@@ -50,11 +53,10 @@ export function DayMachineList(props: DayMachineListProps) {
         (fromIndex: number) => {
             const target = machines[fromIndex]
             if (!target) return
-            const layout = layoutsByIdRef.current[target.id]
             const nextState: DragState = {
                 fromIndex,
                 hoverIndex: fromIndex,
-                draggedHeight: layout?.size ?? 78,
+                draggedHeight: heightsByIdRef.current[target.id] ?? 78,
             }
             dragStateRef.current = nextState
             setDragState(nextState)
@@ -67,8 +69,11 @@ export function DayMachineList(props: DayMachineListProps) {
             const currentDrag = dragStateRef.current
             if (!currentDrag || currentDrag.fromIndex !== fromIndex) return
 
-            const orderedLayouts = machines.map(
-                (item) => layoutsByIdRef.current[item.id],
+            const orderedLayouts = buildAxisLayouts(
+                machines.map((item) => item.id),
+                heightsByIdRef.current,
+                78,
+                CARD_GAP,
             )
             const origin = orderedLayouts[fromIndex]
             if (!origin) return

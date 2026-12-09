@@ -3,6 +3,25 @@ export type DragAxisLayout = {
     size: number
 }
 
+export function buildAxisLayouts(
+    ids: string[],
+    sizesById: Record<string, number>,
+    fallbackSize: number,
+    gap: number,
+): DragAxisLayout[] {
+    let cursor = 0
+    return ids.map((id) => {
+        const measured = sizesById[id]
+        const size =
+            typeof measured === 'number' && measured > 0
+                ? measured
+                : fallbackSize
+        const layout = { start: cursor, size }
+        cursor += size + gap
+        return layout
+    })
+}
+
 export function reorderList<T>(
     items: T[],
     fromIndex: number,

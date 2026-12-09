@@ -1,9 +1,9 @@
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import {
+    buildAxisLayouts,
     computeDragTargetIndex,
     computeSiblingShift,
-    type DragAxisLayout,
 } from '@/src/utils/reorderList'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
@@ -40,14 +40,17 @@ export function WorkoutMachineStrip(props: WorkoutMachineStripProps) {
 
     const [dragState, setDragState] = useState<DragState | null>(null)
     const dragStateRef = useRef<DragState | null>(null)
-    const layoutsByIdRef = useRef<Record<string, DragAxisLayout>>({})
+    const widthsByIdRef = useRef<Record<string, number>>({})
 
     const canDrag = !isPartyMode && exercises.length > 1
 
     const handlePillLayout = useCallback(
         (machineId: string, event: LayoutChangeEvent) => {
-            const { x, width } = event.nativeEvent.layout
-            layoutsByIdRef.current[machineId] = { start: x, size: width }
+            if (dragStateRef.current !== null) return
+            const { width } = event.nativeEvent.layout
+            if (width > 0) {
+                widthsByIdRef.current[machineId] = width
+            }
         },
         [],
     )
@@ -56,11 +59,10 @@ export function WorkoutMachineStrip(props: WorkoutMachineStripProps) {
         (fromIndex: number) => {
             const target = exercises[fromIndex]
             if (!target) return
-            const layout = layoutsByIdRef.current[target.machine.id]
             const nextState: DragState = {
                 fromIndex,
                 hoverIndex: fromIndex,
-                draggedWidth: layout?.size ?? 120,
+                draggedWidth: widthsByIdRef.current[target.machine.id] ?? 120,
             }
             dragStateRef.current = nextState
             setDragState(nextState)
@@ -73,8 +75,11 @@ export function WorkoutMachineStrip(props: WorkoutMachineStripProps) {
             const currentDrag = dragStateRef.current
             if (!currentDrag || currentDrag.fromIndex !== fromIndex) return
 
-            const orderedLayouts = exercises.map(
-                (item) => layoutsByIdRef.current[item.machine.id],
+            const orderedLayouts = buildAxisLayouts(
+                exercises.map((item) => item.machine.id),
+                widthsByIdRef.current,
+                120,
+                PILL_GAP,
             )
             const origin = orderedLayouts[fromIndex]
             if (!origin) return
