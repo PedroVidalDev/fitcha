@@ -1,5 +1,9 @@
 import { WeeklyActivityDay } from '@/src/components/WeeklyActivityCard/types'
-import { FriendMachineHighlight, FriendSummary } from '@/src/dtos/Friend'
+import {
+    FriendMachineHighlight,
+    FriendMachineSet,
+    FriendSummary,
+} from '@/src/dtos/Friend'
 import { TranslationKey } from '@/src/translates'
 import { formatDurationSeconds } from '@/src/utils/workoutRecords'
 
@@ -161,7 +165,7 @@ export function buildFriendDashboardStats(
 }
 
 export function formatMachineHighlightMetric(
-    machine: FriendMachineHighlight,
+    machine: Pick<FriendMachineHighlight, 'metricKind' | 'bestMetricValue'>,
     kgUnit: string,
 ) {
     if (machine.metricKind === 'duration') {
@@ -173,4 +177,35 @@ export function formatMachineHighlightMetric(
     }
 
     return `${Math.round(machine.bestMetricValue).toLocaleString()} ${kgUnit}`
+}
+
+function formatCompactWeight(weight: number) {
+    if (Number.isInteger(weight)) return String(weight)
+    return weight.toFixed(1).replace(/\.0$/, '')
+}
+
+export function formatMachineSetItem(
+    set: FriendMachineSet,
+    metricKind: 'weight' | 'reps' | 'duration',
+    kgUnit: string,
+) {
+    if (metricKind === 'duration') {
+        return formatDurationSeconds(set.durationSeconds)
+    }
+    if (metricKind === 'reps') {
+        return `${set.reps} reps`
+    }
+    const weightLabel = `${formatCompactWeight(set.weight)}${kgUnit}`
+    return set.reps > 0 ? `${weightLabel}×${set.reps}` : weightLabel
+}
+
+export function formatMachineSetsSummary(
+    sets: FriendMachineSet[] | undefined,
+    metricKind: 'weight' | 'reps' | 'duration',
+    kgUnit: string,
+) {
+    if (!sets || sets.length === 0) return ''
+    return sets
+        .map((set) => formatMachineSetItem(set, metricKind, kgUnit))
+        .join(' · ')
 }

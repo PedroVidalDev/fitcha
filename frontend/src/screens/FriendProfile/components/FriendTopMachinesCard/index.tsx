@@ -2,7 +2,10 @@ import { getCategoryByKey } from '@/src/constants/categories'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Text, View } from 'react-native'
-import { formatMachineHighlightMetric } from '../../helpers'
+import {
+    formatMachineHighlightMetric,
+    formatMachineSetsSummary,
+} from '../../helpers'
 import { type FriendTopMachinesCardProps } from './types'
 
 export function FriendTopMachinesCard(props: FriendTopMachinesCardProps) {
@@ -62,75 +65,122 @@ export function FriendTopMachinesCard(props: FriendTopMachinesCardProps) {
                                 : 'friendProfile.topMachines.sessionPlural',
                         )
 
+                        const setsSummary = formatMachineSetsSummary(
+                            machine.bestSets,
+                            machine.metricKind,
+                            kgUnit,
+                        )
+
                         return (
                             <View
                                 key={machine.machineId}
                                 style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    gap: 12,
                                     paddingHorizontal: 14,
                                     paddingVertical: 13,
                                     borderTopWidth: index === 0 ? 0 : 1,
                                     borderTopColor: t.border,
+                                    gap: 6,
                                 }}
                             >
-                                <View style={{ flex: 1, minWidth: 0 }}>
-                                    <Text
-                                        numberOfLines={1}
-                                        style={{
-                                            color: t.textPrimary,
-                                            fontSize: 14,
-                                            fontWeight: '700',
-                                        }}
-                                    >
-                                        {machine.name}
-                                    </Text>
-                                    <Text
-                                        numberOfLines={1}
-                                        style={{
-                                            color: t.textMuted,
-                                            fontSize: 12,
-                                            marginTop: 2,
-                                        }}
-                                    >
-                                        {translate(category.labelKey)} ·{' '}
-                                        {translate(
-                                            'friendProfile.topMachines.sessions',
-                                            {
-                                                count: machine.sessionCount,
-                                                unit,
-                                            },
-                                        )}
-                                    </Text>
+                                <View
+                                    style={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        gap: 12,
+                                    }}
+                                >
+                                    <View style={{ flex: 1, minWidth: 0 }}>
+                                        <Text
+                                            numberOfLines={1}
+                                            style={{
+                                                color: t.textPrimary,
+                                                fontSize: 14,
+                                                fontWeight: '700',
+                                            }}
+                                        >
+                                            {machine.name}
+                                        </Text>
+                                        <Text
+                                            numberOfLines={1}
+                                            style={{
+                                                color: t.textMuted,
+                                                fontSize: 12,
+                                                marginTop: 2,
+                                            }}
+                                        >
+                                            {translate(category.labelKey)} ·{' '}
+                                            {translate(
+                                                'friendProfile.topMachines.sessions',
+                                                {
+                                                    count: machine.sessionCount,
+                                                    unit,
+                                                },
+                                            )}
+                                        </Text>
+                                    </View>
+
+                                    <View style={{ alignItems: 'flex-end' }}>
+                                        <Text
+                                            style={{
+                                                color: t.accent,
+                                                fontSize: 14,
+                                                fontWeight: '700',
+                                                fontVariant: ['tabular-nums'],
+                                            }}
+                                        >
+                                            {formatMachineHighlightMetric(
+                                                machine,
+                                                kgUnit,
+                                            )}
+                                        </Text>
+                                        <Text
+                                            style={{
+                                                color: t.textDim,
+                                                fontSize: 11,
+                                            }}
+                                        >
+                                            {translate(
+                                                'friendProfile.topMachines.bestRecord',
+                                            )}
+                                        </Text>
+                                    </View>
                                 </View>
 
-                                <View style={{ alignItems: 'flex-end' }}>
-                                    <Text
+                                {setsSummary ? (
+                                    <View
                                         style={{
-                                            color: t.accent,
-                                            fontSize: 14,
-                                            fontWeight: '700',
-                                            fontVariant: ['tabular-nums'],
+                                            flexDirection: 'row',
+                                            flexWrap: 'wrap',
+                                            alignItems: 'center',
+                                            gap: 6,
                                         }}
                                     >
-                                        {formatMachineHighlightMetric(
-                                            machine,
-                                            kgUnit,
-                                        )}
-                                    </Text>
-                                    <Text
-                                        style={{
-                                            color: t.textDim,
-                                            fontSize: 11,
-                                        }}
-                                    >
-                                        {translate(
-                                            'friendProfile.topMachines.bestRecord',
-                                        )}
-                                    </Text>
-                                </View>
+                                        <View
+                                            style={{
+                                                backgroundColor: t.surface,
+                                                borderRadius: 8,
+                                                paddingHorizontal: 8,
+                                                paddingVertical: 4,
+                                                borderWidth: 1,
+                                                borderColor: t.border,
+                                            }}
+                                        >
+                                            <Text
+                                                style={{
+                                                    color: t.textMuted,
+                                                    fontSize: 12,
+                                                    fontWeight: '600',
+                                                    fontVariant: [
+                                                        'tabular-nums',
+                                                    ],
+                                                }}
+                                            >
+                                                {setsSummary}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                ) : null}
                             </View>
                         )
                     })}

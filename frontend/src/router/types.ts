@@ -1,4 +1,5 @@
 import { type CatalogMachine } from '@/src/dtos/CatalogMachine'
+import { type FriendWorkout } from '@/src/dtos/Friend'
 import { type ProgressAnalysis } from '@/src/dtos/ProgressAnalysis'
 import { type NavigatorScreenParams } from '@react-navigation/native'
 
@@ -24,6 +25,12 @@ export type RootStackParamList = {
     ProfileSecurity: undefined
     Friends: undefined
     FriendProfile: { friendId: number }
+    FriendWorkouts: { friendId: number; friendName?: string }
+    FriendWorkoutDetail: {
+        friendId: number
+        friendName: string
+        workout: FriendWorkout
+    }
     ProgressAnalysisHistory: undefined
     ProgressAnalysisDetail: {
         analysisId: string

@@ -1,11 +1,13 @@
 import { isAxiosError } from 'axios'
 import {
     BatchMachineLeaderboardsResponse,
+    CopyFriendWorkoutsResponse,
     Friend,
     FriendCountResponse,
     FriendQR,
     FriendQRPreview,
     FriendSummary,
+    FriendWorkoutsResponse,
     MachineLeaderboardResponse,
 } from '../dtos/Friend'
 import { PageResponse } from '../dtos/Page'
@@ -174,4 +176,44 @@ export async function getBatchMachineLeaderboards(catalogMachineIds: string[]) {
         },
     )
     return response.data
+}
+
+export async function getFriendWorkouts(friendId: number) {
+    ensureApiUrlConfigured()
+
+    try {
+        const response = await axiosApp.get<FriendWorkoutsResponse>(
+            `/me/friends/${friendId}/workouts`,
+        )
+        return response.data
+    } catch (error) {
+        throw new Error(
+            getFriendErrorMessage(
+                error,
+                translateRuntime('friendWorkouts.errors.load'),
+            ),
+        )
+    }
+}
+
+export async function copyFriendWorkouts(
+    friendId: number,
+    workoutIds?: number[],
+) {
+    ensureApiUrlConfigured()
+
+    try {
+        const response = await axiosApp.post<CopyFriendWorkoutsResponse>(
+            `/me/friends/${friendId}/workouts/copy`,
+            workoutIds && workoutIds.length > 0 ? { workoutIds } : {},
+        )
+        return response.data
+    } catch (error) {
+        throw new Error(
+            getFriendErrorMessage(
+                error,
+                translateRuntime('friendWorkouts.errors.copy'),
+            ),
+        )
+    }
 }

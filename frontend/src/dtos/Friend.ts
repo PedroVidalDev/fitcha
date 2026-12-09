@@ -1,5 +1,7 @@
 import { MachineCategoryKey } from '../constants/categories'
 import { MachineTrackingType } from './Machine'
+import { WorkoutFolder } from './WorkoutFolder'
+import { WorkoutPlan } from './WorkoutPlan'
 
 export type Friend = {
     id: number
@@ -36,6 +38,12 @@ export type FriendProfileInfo = {
     friendsSince: string
 }
 
+export type FriendMachineSet = {
+    weight: number
+    reps: number
+    durationSeconds: number
+}
+
 export type FriendMachineHighlight = {
     machineId: string
     name: string
@@ -46,6 +54,7 @@ export type FriendMachineHighlight = {
     metricKind: 'weight' | 'reps' | 'duration'
     bestMetricValue: number
     bestMaxWeight: number
+    bestSets?: FriendMachineSet[]
     lastPerformedAt: string
 }
 
@@ -76,4 +85,40 @@ export type MachineLeaderboardResponse = {
 
 export type BatchMachineLeaderboardsResponse = {
     byCatalogMachine: Record<string, MachineLeaderboardEntry[]>
+}
+
+export type FriendWorkoutMachine = {
+    machineId: string
+    catalogMachineId?: string
+    name: string
+    description?: string
+    photo?: string
+    categoryKey: MachineCategoryKey
+    trackingType: MachineTrackingType
+    requiresWeight: boolean
+    sessionCount: number
+    metricKind: 'weight' | 'reps' | 'duration'
+    bestMetricValue: number
+    bestMaxWeight: number
+    bestSets?: FriendMachineSet[]
+    lastPerformedAt?: string | null
+}
+
+export type FriendWorkout = {
+    id: number
+    title: string
+    description?: string
+    machineCount: number
+    machines: FriendWorkoutMachine[]
+}
+
+export type FriendWorkoutsResponse = {
+    friend: FriendProfileInfo
+    workouts: FriendWorkout[]
+}
+
+export type CopyFriendWorkoutsResponse = {
+    folder: WorkoutFolder
+    workouts: WorkoutPlan[]
+    copiedCount: number
 }

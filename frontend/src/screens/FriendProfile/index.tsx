@@ -126,6 +126,92 @@ export default function FriendProfileScreen() {
                     streak={stats.streak}
                 />
 
+                <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() =>
+                        navigation.navigate('FriendWorkouts', {
+                            friendId,
+                            friendName: summary.friend.name,
+                        })
+                    }
+                    style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                        backgroundColor: t.card,
+                        borderRadius: 14,
+                        borderWidth: 1,
+                        borderColor: t.accent + '45',
+                        paddingHorizontal: 14,
+                        paddingVertical: 14,
+                    }}
+                >
+                    <View
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 12,
+                            flex: 1,
+                        }}
+                    >
+                        <View
+                            style={{
+                                width: 40,
+                                height: 40,
+                                borderRadius: 12,
+                                backgroundColor: t.accentSoft,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <Ionicons
+                                name='barbell-outline'
+                                size={20}
+                                color={t.accent}
+                            />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                            <Text
+                                style={{
+                                    color: t.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '700',
+                                }}
+                            >
+                                {translate('friendProfile.viewWorkouts.cta')}
+                            </Text>
+                            <Text
+                                style={{
+                                    color: t.textMuted,
+                                    fontSize: 12,
+                                    marginTop: 2,
+                                }}
+                            >
+                                {summary.totalWorkouts > 0
+                                    ? summary.totalWorkouts === 1
+                                        ? translate(
+                                              'friendProfile.viewWorkouts.subtitleSingular',
+                                          )
+                                        : translate(
+                                              'friendProfile.viewWorkouts.subtitlePlural',
+                                              {
+                                                  count: summary.totalWorkouts,
+                                              },
+                                          )
+                                    : translate(
+                                          'friendProfile.viewWorkouts.emptySubtitle',
+                                      )}
+                            </Text>
+                        </View>
+                    </View>
+                    <Ionicons
+                        name='chevron-forward'
+                        size={18}
+                        color={t.accent}
+                    />
+                </TouchableOpacity>
+
                 <WeeklyActivityCard
                     days={stats.weekActivity}
                     stats={[
