@@ -93,6 +93,7 @@ export function DayMachineCard(props: DayMachineCardProps) {
                 <View style={{ flex: 1 }}>
                     <Text
                         numberOfLines={1}
+                        selectable={false}
                         style={{
                             color: t.textPrimary,
                             fontSize: 15,

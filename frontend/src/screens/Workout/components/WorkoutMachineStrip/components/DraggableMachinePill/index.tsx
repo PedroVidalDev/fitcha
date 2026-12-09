@@ -6,6 +6,8 @@ import { Animated, Platform, Pressable, Text } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { type DraggableMachinePillProps } from './types'
 
+const LONG_PRESS_DRAG_MS = 550
+
 export function DraggableMachinePill(props: DraggableMachinePillProps) {
     const {
         item,
@@ -68,8 +70,8 @@ export function DraggableMachinePill(props: DraggableMachinePillProps) {
         () =>
             Gesture.Pan()
                 .enabled(canDrag)
-                .activateAfterLongPress(240)
-                .minDistance(0)
+                .activateAfterLongPress(LONG_PRESS_DRAG_MS)
+                .minDistance(99999)
                 .runOnJS(true)
                 .onStart(() => {
                     isDraggingRef.current = true
@@ -157,6 +159,7 @@ export function DraggableMachinePill(props: DraggableMachinePillProps) {
                 >
                     <Text
                         numberOfLines={1}
+                        selectable={false}
                         style={{
                             color: isCurrent
                                 ? t.btnColor

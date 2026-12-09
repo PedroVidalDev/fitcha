@@ -5,6 +5,8 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { DayMachineCard } from '../../../DayMachineCard'
 import { type DraggableDayMachineItemProps } from './types'
 
+const LONG_PRESS_DRAG_MS = 550
+
 export function DraggableDayMachineItem(props: DraggableDayMachineItemProps) {
     const {
         item,
@@ -66,8 +68,8 @@ export function DraggableDayMachineItem(props: DraggableDayMachineItemProps) {
         () =>
             Gesture.Pan()
                 .enabled(canDrag)
-                .activateAfterLongPress(240)
-                .minDistance(0)
+                .activateAfterLongPress(LONG_PRESS_DRAG_MS)
+                .minDistance(99999)
                 .runOnJS(true)
                 .onStart(() => {
                     isDraggingRef.current = true
