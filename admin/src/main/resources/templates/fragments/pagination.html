@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div class="pagination-bar"
+     th:fragment="pagination(pageInfo)"
+     th:if="${pageInfo != null and pageInfo.showPagination()}">
+    <div class="pagination-summary">
+        Mostrando
+        <strong th:text="${pageInfo.startItem}">1</strong>–<strong th:text="${pageInfo.endItem}">20</strong>
+        de
+        <strong th:text="${pageInfo.totalElements}">20</strong>
+        <span th:text="${pageInfo.totalElements == 1 ? 'registro' : 'registros'}">registros</span>
+    </div>
+
+    <div class="pagination-controls">
+        <form class="pagination-size-form" method="get" th:action="${pageInfo.basePath}">
+            <input type="hidden"
+                   th:each="entry : ${pageInfo.queryParams}"
+                   th:name="${entry.key}"
+                   th:value="${entry.value}">
+            <input type="hidden" name="page" value="1">
+            <label class="pagination-size-label">
+                <span>Por página</span>
+                <select name="size" onchange="this.form.submit()">
+                    <option value="10" th:selected="${pageInfo.pageSize == 10}">10</option>
+                    <option value="20" th:selected="${pageInfo.pageSize == 20}">20</option>
+                    <option value="50" th:selected="${pageInfo.pageSize == 50}">50</option>
+                    <option value="100" th:selected="${pageInfo.pageSize == 100}">100</option>
+                </select>
+            </label>
+        </form>
+
+        <nav class="pagination-nav" aria-label="Paginação" th:if="${pageInfo.totalPages > 1}">
+            <a class="pagination-btn"
+               th:if="${pageInfo.hasPrevious}"
+               th:href="${pageInfo.urlForPage(pageInfo.currentPage - 1)}">
+                ← Anterior
+            </a>
+            <span class="pagination-btn is-disabled" th:unless="${pageInfo.hasPrevious}" aria-disabled="true">← Anterior</span>
+
+            <th:block th:each="pageNum : ${pageInfo.pageNumbers}">
+                <span class="pagination-ellipsis" th:if="${pageNum == -1}" aria-hidden="true">…</span>
+                <span class="pagination-btn is-active"
+                      th:if="${pageNum != -1 and pageNum == pageInfo.currentPage}"
+                      aria-current="page"
+                      th:text="${pageNum}">1</span>
+                <a class="pagination-btn"
+                   th:if="${pageNum != -1 and pageNum != pageInfo.currentPage}"
+                   th:href="${pageInfo.urlForPage(pageNum)}"
+                   th:text="${pageNum}">2</a>
+            </th:block>
+
+            <a class="pagination-btn"
+               th:if="${pageInfo.hasNext}"
+               th:href="${pageInfo.urlForPage(pageInfo.currentPage + 1)}">
+                Próxima →
+            </a>
+            <span class="pagination-btn is-disabled" th:unless="${pageInfo.hasNext}" aria-disabled="true">Próxima →</span>
+        </nav>
+    </div>
+</div>
+</body>
+</html>

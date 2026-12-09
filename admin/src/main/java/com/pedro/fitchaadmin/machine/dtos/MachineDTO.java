@@ -11,6 +11,7 @@ public record MachineDTO(
         String name,
         String description,
         String photo,
+        List<String> images,
         String categoryKey,
         String substitutionGroup,
         String trackingType,
@@ -19,13 +20,14 @@ public record MachineDTO(
         Instant createdAt,
         Instant updatedAt
 ) {
-    public MachineDTO(Machine machine) {
+    public MachineDTO(Machine machine, String primaryPhoto, List<String> resolvedImages) {
         this(
                 machine.getId(),
                 machine.getSlug(),
                 machine.getName(),
                 machine.getDescription(),
-                machine.getPhoto(),
+                primaryPhoto == null ? "" : primaryPhoto,
+                resolvedImages == null ? List.of() : List.copyOf(resolvedImages),
                 machine.getCategoryKey(),
                 machine.getSubstitutionGroup(),
                 machine.getTrackingType(),
@@ -36,13 +38,36 @@ public record MachineDTO(
         );
     }
 
+    public MachineDTO(Machine machine) {
+        this(
+                machine,
+                machine.getPhoto(),
+                machine.getPhoto() == null || machine.getPhoto().isBlank() ? List.of() : List.of(machine.getPhoto())
+        );
+    }
+
     public static MachineDTO empty() {
         return new MachineDTO(
-                null, "", "", "", "", "peito", "", "sets", true, List.of(), null, null
+                null, "", "", "", "", List.of(), "peito", "", "sets", true, List.of(), null, null
         );
     }
 
     public String aliasesText() {
         return String.join(", ", aliases);
+    }
+
+    public String primaryPhoto() {
+        if (photo != null && !photo.isBlank()) {
+            return photo;
+        }
+        return images.isEmpty() ? "" : images.get(0);
+    }
+
+    public boolean hasImages() {
+        return !images.isEmpty();
+    }
+
+    public int imageCount() {
+        return images.size();
     }
 }

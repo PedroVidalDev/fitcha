@@ -8,7 +8,7 @@
             <a class="back-link" th:href="@{/machines}">← Voltar para máquinas</a>
             <span class="eyebrow">Catálogo de exercícios</span>
             <h2 th:text="${editing ? 'Editar máquina' : 'Nova máquina'}">Nova máquina</h2>
-            <p th:text="${editing ? 'Atualize as informações e a imagem deste equipamento.' : 'Adicione um equipamento completo ao catálogo do Fitcha.'}">
+            <p th:text="${editing ? 'Atualize as informações e as imagens deste equipamento.' : 'Adicione um equipamento completo ao catálogo do Fitcha.'}">
                 Adicione um equipamento completo ao catálogo do Fitcha.
             </p>
         </div>
@@ -78,25 +78,53 @@
                 </label>
 
                 <div class="field field-full">
-                    <span>Imagem da máquina</span>
-                    <div class="machine-photo-field">
-                        <img th:if="${!#strings.isEmpty(machine.photo)}"
-                             class="machine-photo-preview"
-                             th:src="${machine.photo}"
-                             alt="Imagem atual da máquina"
-                             data-machine-photo-preview>
-                        <div th:if="${#strings.isEmpty(machine.photo)}"
-                             class="machine-photo-placeholder"
-                             data-machine-photo-placeholder>
-                            Nenhuma imagem selecionada
+                    <div class="field-label-row">
+                        <span>Imagens da máquina</span>
+                        <small th:if="${machine.hasImages()}"
+                               th:text="${machine.imageCount() + (machine.imageCount() == 1 ? ' imagem cadastrada' : ' imagens cadastradas')}">
+                            2 imagens cadastradas
+                        </small>
+                    </div>
+                    <div class="machine-images-box">
+                        <div class="machine-images-gallery" th:if="${machine.hasImages()}">
+                            <div class="machine-image-card" th:each="imageUrl, iter : ${machine.images}">
+                                <button type="button"
+                                        class="machine-image-zoom"
+                                        th:attr="data-lightbox-src=${imageUrl}, data-lightbox-title=${machine.name + ' · Imagem ' + (iter.index + 1)}"
+                                        title="Ampliar imagem">
+                                    <img class="machine-photo-preview"
+                                         th:src="${imageUrl}"
+                                         th:alt="${'Imagem ' + (iter.index + 1) + ' da máquina ' + machine.name}">
+                                </button>
+                                <div class="machine-image-card-footer">
+                                    <span class="badge"
+                                          th:classappend="${iter.index == 0} ? ' badge-purple' : ' badge-neutral'"
+                                          th:text="${iter.index == 0 ? 'Principal' : 'Imagem #' + (iter.index + 1)}">
+                                        Principal
+                                    </span>
+                                    <label class="image-remove-toggle" th:if="${editing}">
+                                        <input type="checkbox" name="removeImageIndexes" th:value="${iter.index}">
+                                        <span>Remover</span>
+                                    </label>
+                                </div>
+                            </div>
                         </div>
+
+                        <div class="machine-photo-placeholder"
+                             th:unless="${machine.hasImages()}"
+                             data-machine-photo-placeholder>
+                            Nenhuma imagem cadastrada para esta máquina
+                        </div>
+
+                        <div class="machine-images-new-preview is-hidden" data-machine-new-previews></div>
+
                         <div class="machine-photo-controls">
-                            <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" data-machine-photo-input>
-                            <small>PNG, JPEG ou GIF de até 5 MB. A imagem será exibida no aplicativo.</small>
-                            <label class="check-field" th:if="${editing and !#strings.isEmpty(machine.photo)}">
-                                <input type="checkbox" name="removePhoto" value="true">
-                                <span>Remover a imagem atual</span>
-                            </label>
+                            <input type="file"
+                                   name="photos"
+                                   multiple
+                                   accept="image/jpeg,image/png,image/gif"
+                                   data-machine-photo-input>
+                            <small>PNG, JPEG ou GIF de até 5 MB por arquivo. Você pode selecionar uma ou várias imagens para adicionar à galeria.</small>
                         </div>
                     </div>
                 </div>

@@ -1,5 +1,11 @@
 package com.pedro.fitchaadmin.machine.controllers;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.pedro.fitchaadmin.common.pagination.PageInfo;
 import com.pedro.fitchaadmin.machine.dtos.CreateMachineDTO;
 import com.pedro.fitchaadmin.machine.dtos.MachineDTO;
 import com.pedro.fitchaadmin.machine.dtos.UpdateMachineDTO;
@@ -25,8 +32,31 @@ public class MachineController {
     }
 
     @GetMapping
-    public String getMachines(Model model) {
-        model.addAttribute("machines", service.getMachines());
+    public String getMachines(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String category,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            Model model
+    ) {
+        String normalizedQuery = q == null ? "" : q.trim();
+        String normalizedCategory = service.normalizeCategoryFilter(category);
+
+        Page<MachineDTO> machinesPage = service.getMachines(normalizedQuery, normalizedCategory, page, size);
+
+        Map<String, String> queryParams = new LinkedHashMap<>();
+        if (!normalizedQuery.isEmpty()) {
+            queryParams.put("q", normalizedQuery);
+        }
+        if (!normalizedCategory.isEmpty()) {
+            queryParams.put("category", normalizedCategory);
+        }
+        PageInfo pageInfo = PageInfo.from(machinesPage, "/machines", queryParams);
+
+        model.addAttribute("machines", machinesPage.getContent());
+        model.addAttribute("pageInfo", pageInfo);
+        model.addAttribute("query", normalizedQuery);
+        model.addAttribute("category", normalizedCategory);
         return "machines/index";
     }
 
@@ -48,13 +78,14 @@ public class MachineController {
             @RequestParam(defaultValue = "false") boolean requiresWeight,
             @RequestParam(required = false) String aliases,
             @RequestParam(required = false) MultipartFile photo,
+            @RequestParam(required = false) List<MultipartFile> photos,
             RedirectAttributes redirectAttributes
     ) {
         try {
             service.createMachine(new CreateMachineDTO(
                     slug, name, description, null, categoryKey, substitutionGroup, trackingType,
                     requiresWeight, service.parseAliases(aliases)
-            ), photo);
+            ), mergePhotos(photo, photos));
             redirectAttributes.addFlashAttribute("successMessage", "Máquina criada com sucesso.");
             return "redirect:/machines";
         } catch (IllegalArgumentException exception) {
@@ -82,14 +113,16 @@ public class MachineController {
             @RequestParam(defaultValue = "false") boolean requiresWeight,
             @RequestParam(required = false) String aliases,
             @RequestParam(required = false) MultipartFile photo,
+            @RequestParam(required = false) List<MultipartFile> photos,
             @RequestParam(defaultValue = "false") boolean removePhoto,
+            @RequestParam(required = false) List<Integer> removeImageIndexes,
             RedirectAttributes redirectAttributes
     ) {
         try {
             service.updateMachine(id, new UpdateMachineDTO(
                     slug, name, description, null, removePhoto, categoryKey, substitutionGroup, trackingType,
                     requiresWeight, service.parseAliases(aliases)
-            ), photo);
+            ), mergePhotos(photo, photos), removeImageIndexes);
             redirectAttributes.addFlashAttribute("successMessage", "Máquina atualizada com sucesso.");
             return "redirect:/machines";
         } catch (IllegalArgumentException exception) {
@@ -103,5 +136,20 @@ public class MachineController {
         service.deleteMachine(id);
         redirectAttributes.addFlashAttribute("successMessage", "Máquina removida com sucesso.");
         return "redirect:/machines";
+    }
+
+    private List<MultipartFile> mergePhotos(MultipartFile singlePhoto, List<MultipartFile> multiplePhotos) {
+        List<MultipartFile> merged = new ArrayList<>();
+        if (singlePhoto != null && !singlePhoto.isEmpty()) {
+            merged.add(singlePhoto);
+        }
+        if (multiplePhotos != null) {
+            for (MultipartFile file : multiplePhotos) {
+                if (file != null && !file.isEmpty()) {
+                    merged.add(file);
+                }
+            }
+        }
+        return merged;
     }
 }

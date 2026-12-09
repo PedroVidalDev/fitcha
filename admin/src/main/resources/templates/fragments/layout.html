@@ -128,6 +128,17 @@
         </div>
     </div>
 
+    <div class="lightbox" id="image-lightbox" role="dialog" aria-modal="true" aria-label="Visualização de imagem" hidden>
+        <div class="lightbox-backdrop" data-lightbox-close></div>
+        <div class="lightbox-dialog">
+            <div class="lightbox-header">
+                <strong data-lightbox-caption>Imagem</strong>
+                <button class="button button-ghost button-small" type="button" data-lightbox-close>Fechar</button>
+            </div>
+            <img class="lightbox-img" data-lightbox-img src="" alt="">
+        </div>
+    </div>
+
     <script th:src="@{/js/admin.js}"></script>
 </body>
 </html>

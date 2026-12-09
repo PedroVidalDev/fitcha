@@ -14,13 +14,35 @@
 
     <article class="panel">
         <div class="panel-toolbar">
-            <label class="search-field">
-                <span aria-hidden="true">⌕</span>
-                <input type="search" placeholder="Buscar por nome, slug ou alias" data-table-search="machines-table">
-            </label>
+            <form class="search-form" method="get" th:action="@{/machines}">
+                <input type="hidden" name="size" th:value="${pageInfo.pageSize}">
+                <label class="search-field">
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search"
+                           name="q"
+                           th:value="${query}"
+                           placeholder="Buscar por nome, slug, descrição ou alias">
+                </label>
+                <select class="toolbar-select" name="category" aria-label="Filtrar por categoria" onchange="this.form.submit()">
+                    <option value="" th:selected="${#strings.isEmpty(category)}">Todas categorias</option>
+                    <option value="peito" th:selected="${category == 'peito'}">Peito</option>
+                    <option value="costas" th:selected="${category == 'costas'}">Costas</option>
+                    <option value="pernas" th:selected="${category == 'pernas'}">Pernas</option>
+                    <option value="ombros" th:selected="${category == 'ombros'}">Ombros</option>
+                    <option value="biceps" th:selected="${category == 'biceps'}">Bíceps</option>
+                    <option value="triceps" th:selected="${category == 'triceps'}">Tríceps</option>
+                    <option value="antebraco" th:selected="${category == 'antebraco'}">Antebraço</option>
+                    <option value="core" th:selected="${category == 'core'}">Core</option>
+                    <option value="cardio" th:selected="${category == 'cardio'}">Cardio</option>
+                </select>
+                <button class="button button-secondary button-compact" type="submit">Buscar</button>
+                <a class="button button-ghost button-compact"
+                   th:if="${!#strings.isEmpty(query) or !#strings.isEmpty(category)}"
+                   th:href="@{/machines(size=${pageInfo.pageSize})}">Limpar</a>
+            </form>
             <span class="result-count">
-                <strong th:text="${machines.size()}">0</strong>
-                <span th:text="${machines.size() == 1 ? 'máquina' : 'máquinas'}">máquinas</span>
+                <strong th:text="${pageInfo.totalElements}">0</strong>
+                <span th:text="${pageInfo.totalElements == 1 ? 'máquina' : 'máquinas'}">máquinas</span>
             </span>
         </div>
 
@@ -29,27 +51,42 @@
                 <thead>
                     <tr>
                         <th>Máquina</th>
+                        <th>Imagens</th>
                         <th>Categoria e registro</th>
                         <th>Descrição</th>
                         <th class="actions-column">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="machine : ${machines}"
-                        data-search-row
-                        th:attr="data-search-value=${machine.name + ' ' + machine.slug + ' ' + machine.categoryKey + ' ' + machine.aliasesText()}">
+                    <tr th:each="machine : ${machines}">
                         <td>
                             <div class="identity-cell">
-                                <img th:if="${!#strings.isEmpty(machine.photo)}"
+                                <img th:if="${!#strings.isEmpty(machine.primaryPhoto())}"
                                      class="list-machine-photo"
-                                     th:src="${machine.photo}"
-                                     alt="">
-                                <span th:if="${#strings.isEmpty(machine.photo)}" class="list-avatar purple" aria-hidden="true">M</span>
+                                     th:src="${machine.primaryPhoto()}"
+                                     th:alt="${machine.name}"
+                                     loading="lazy">
+                                <span th:if="${#strings.isEmpty(machine.primaryPhoto())}" class="list-avatar purple" aria-hidden="true">M</span>
                                 <span>
                                     <strong th:text="${machine.name}">Nome</strong>
                                     <small th:text="${machine.slug}">slug-da-maquina</small>
                                 </span>
                             </div>
+                        </td>
+                        <td>
+                            <div class="table-image-strip" th:if="${machine.hasImages()}">
+                                <button type="button"
+                                        class="table-thumb-btn"
+                                        th:each="imageUrl, iter : ${machine.images}"
+                                        th:attr="data-lightbox-src=${imageUrl}, data-lightbox-title=${machine.name + ' (' + (iter.index + 1) + '/' + machine.imageCount() + ')'}"
+                                        title="Ampliar imagem">
+                                    <img class="table-thumb-img"
+                                         th:src="${imageUrl}"
+                                         th:alt="${machine.name}"
+                                         loading="lazy">
+                                </button>
+                            </div>
+                            <span class="table-subtle" th:unless="${machine.hasImages()}">Sem imagens</span>
                         </td>
                         <td>
                             <div class="machine-meta">
@@ -81,7 +118,16 @@
             </table>
         </div>
 
-        <div class="empty-state" th:if="${machines.isEmpty()}">
+        <div th:replace="~{fragments/pagination :: pagination(${pageInfo})}"></div>
+
+        <div class="empty-state" th:if="${machines.isEmpty() and (!#strings.isEmpty(query) or !#strings.isEmpty(category))}">
+            <span class="empty-icon purple" aria-hidden="true">⌕</span>
+            <h3>Nenhuma máquina encontrada</h3>
+            <p>Ajuste os filtros ou limpe a busca para visualizar todo o catálogo.</p>
+            <a class="button button-secondary" th:href="@{/machines(size=${pageInfo.pageSize})}">Limpar filtros</a>
+        </div>
+
+        <div class="empty-state" th:if="${machines.isEmpty() and #strings.isEmpty(query) and #strings.isEmpty(category)}">
             <span class="empty-icon purple" aria-hidden="true">M</span>
             <h3>Nenhuma máquina cadastrada</h3>
             <p>Adicione o primeiro equipamento ao catálogo.</p>

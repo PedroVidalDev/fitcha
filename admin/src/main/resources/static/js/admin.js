@@ -36,6 +36,20 @@ document.addEventListener("DOMContentLoaded", () => {
         body.classList.remove("sidebar-open");
     });
 
+    document.querySelectorAll("[data-avatar-img]").forEach((img) => {
+        const showFallback = () => {
+            const slot = img.closest(".avatar-slot");
+            const fallback = slot?.querySelector("[data-avatar-fallback]");
+            img.classList.add("is-hidden");
+            fallback?.classList.remove("is-hidden");
+        };
+
+        img.addEventListener("error", showFallback);
+        if (img.complete && img.naturalWidth === 0) {
+            showFallback();
+        }
+    });
+
     document.querySelectorAll("[data-table-search]").forEach((input) => {
         const table = document.getElementById(input.dataset.tableSearch);
         if (!table) {
@@ -76,29 +90,99 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll("[data-machine-photo-input]").forEach((input) => {
         input.addEventListener("change", () => {
-            const image = input.files?.[0];
-            const field = input.closest(".machine-photo-field");
-            if (!image || !field) {
+            const files = Array.from(input.files || []);
+            const box = input.closest(".machine-images-box");
+            const previewContainer = box?.querySelector("[data-machine-new-previews]");
+            const placeholder = box?.querySelector("[data-machine-photo-placeholder]");
+
+            if (!previewContainer) {
                 return;
             }
 
-            const reader = new FileReader();
-            reader.addEventListener("load", () => {
-                let preview = field.querySelector("[data-machine-photo-preview]");
-                const placeholder = field.querySelector("[data-machine-photo-placeholder]");
+            previewContainer.innerHTML = "";
+            if (files.length === 0) {
+                previewContainer.classList.add("is-hidden");
+                placeholder?.classList.remove("is-hidden");
+                return;
+            }
 
-                if (!preview) {
-                    preview = document.createElement("img");
-                    preview.className = "machine-photo-preview";
-                    preview.alt = "Prévia da imagem selecionada";
-                    preview.dataset.machinePhotoPreview = "";
-                    field.insertBefore(preview, field.firstChild);
-                }
+            placeholder?.classList.add("is-hidden");
+            previewContainer.classList.remove("is-hidden");
 
-                preview.src = reader.result;
-                placeholder?.remove();
+            const title = document.createElement("span");
+            title.className = "eyebrow";
+            title.textContent = files.length === 1
+                ? "Nova imagem selecionada"
+                : `${files.length} novas imagens selecionadas`;
+            previewContainer.appendChild(title);
+
+            const grid = document.createElement("div");
+            grid.className = "machine-images-gallery";
+            previewContainer.appendChild(grid);
+
+            files.forEach((file) => {
+                const reader = new FileReader();
+                reader.addEventListener("load", () => {
+                    const card = document.createElement("div");
+                    card.className = "machine-image-card";
+
+                    const img = document.createElement("img");
+                    img.className = "machine-photo-preview";
+                    img.alt = file.name;
+                    img.src = reader.result;
+
+                    const footer = document.createElement("div");
+                    footer.className = "machine-image-card-footer";
+
+                    const badge = document.createElement("span");
+                    badge.className = "badge badge-purple";
+                    badge.textContent = "Nova";
+
+                    footer.appendChild(badge);
+                    card.appendChild(img);
+                    card.appendChild(footer);
+                    grid.appendChild(card);
+                });
+                reader.readAsDataURL(file);
             });
-            reader.readAsDataURL(image);
         });
+    });
+
+    const lightbox = document.getElementById("image-lightbox");
+    const lightboxImg = lightbox?.querySelector("[data-lightbox-img]");
+    const lightboxCaption = lightbox?.querySelector("[data-lightbox-caption]");
+
+    const closeLightbox = () => {
+        if (!lightbox || lightbox.hidden) {
+            return;
+        }
+        lightbox.hidden = true;
+        if (lightboxImg) {
+            lightboxImg.src = "";
+        }
+    };
+
+    document.addEventListener("click", (event) => {
+        const trigger = event.target.closest("[data-lightbox-src]");
+        if (trigger && lightbox && lightboxImg) {
+            event.preventDefault();
+            lightboxImg.src = trigger.dataset.lightboxSrc || "";
+            lightboxImg.alt = trigger.dataset.lightboxTitle || "Imagem";
+            if (lightboxCaption) {
+                lightboxCaption.textContent = trigger.dataset.lightboxTitle || "Imagem";
+            }
+            lightbox.hidden = false;
+            return;
+        }
+
+        if (event.target.closest("[data-lightbox-close]")) {
+            closeLightbox();
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            closeLightbox();
+        }
     });
 });

@@ -14,13 +14,23 @@
 
     <article class="panel">
         <div class="panel-toolbar">
-            <label class="search-field">
-                <span aria-hidden="true">⌕</span>
-                <input type="search" placeholder="Buscar por nome ou e-mail" data-table-search="users-table">
-            </label>
+            <form class="search-form" method="get" th:action="@{/users}">
+                <input type="hidden" name="size" th:value="${pageInfo.pageSize}">
+                <label class="search-field">
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search"
+                           name="q"
+                           th:value="${query}"
+                           placeholder="Buscar por nome, e-mail ou perfil">
+                </label>
+                <button class="button button-secondary button-compact" type="submit">Buscar</button>
+                <a class="button button-ghost button-compact"
+                   th:if="${!#strings.isEmpty(query)}"
+                   th:href="@{/users(size=${pageInfo.pageSize})}">Limpar</a>
+            </form>
             <span class="result-count">
-                <strong th:text="${users.size()}">0</strong>
-                <span th:text="${users.size() == 1 ? 'usuário' : 'usuários'}">usuários</span>
+                <strong th:text="${pageInfo.totalElements}">0</strong>
+                <span th:text="${pageInfo.totalElements == 1 ? 'usuário' : 'usuários'}">usuários</span>
             </span>
         </div>
 
@@ -35,9 +45,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="user : ${users}"
-                        data-search-row
-                        th:attr="data-search-value=${user.name + ' ' + user.email + ' ' + user.role}">
+                    <tr th:each="user : ${users}">
                         <td>
                             <div class="identity-cell">
                                 <span class="list-avatar"
@@ -74,7 +82,16 @@
             </table>
         </div>
 
-        <div class="empty-state" th:if="${users.isEmpty()}">
+        <div th:replace="~{fragments/pagination :: pagination(${pageInfo})}"></div>
+
+        <div class="empty-state" th:if="${users.isEmpty() and !#strings.isEmpty(query)}">
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <h3>Nenhum usuário encontrado</h3>
+            <p th:text="${'Nenhum resultado para &quot;' + query + '&quot;.'}">Nenhum resultado para a busca.</p>
+            <a class="button button-secondary" th:href="@{/users(size=${pageInfo.pageSize})}">Limpar busca</a>
+        </div>
+
+        <div class="empty-state" th:if="${users.isEmpty() and #strings.isEmpty(query)}">
             <span class="empty-icon" aria-hidden="true">U</span>
             <h3>Nenhum usuário cadastrado</h3>
             <p>Crie o primeiro acesso administrativo do painel.</p>

@@ -1,14 +1,18 @@
 package com.pedro.fitchaadmin.user.controllers;
 
+import java.util.Map;
+
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.pedro.fitchaadmin.common.pagination.PageInfo;
 import com.pedro.fitchaadmin.user.dtos.CreateUserDTO;
 import com.pedro.fitchaadmin.user.dtos.UpdateUserDTO;
 import com.pedro.fitchaadmin.user.dtos.UserDTO;
@@ -25,8 +29,19 @@ public class UserController {
     }
 
     @GetMapping
-    public String getUsers(Model model) {
-        model.addAttribute("users", service.getUsers());
+    public String getUsers(
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            Model model
+    ) {
+        String normalizedQuery = q == null ? "" : q.trim();
+        Page<UserDTO> usersPage = service.getUsers(normalizedQuery, page, size);
+        PageInfo pageInfo = PageInfo.from(usersPage, "/users", normalizedQuery.isEmpty() ? Map.of() : Map.of("q", normalizedQuery));
+
+        model.addAttribute("users", usersPage.getContent());
+        model.addAttribute("pageInfo", pageInfo);
+        model.addAttribute("query", normalizedQuery);
         return "users/index";
     }
 
