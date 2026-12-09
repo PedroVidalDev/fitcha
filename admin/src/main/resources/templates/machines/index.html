@@ -50,7 +50,7 @@
             <table class="data-table" id="machines-table">
                 <thead>
                     <tr>
-                        <th>Máquina</th>
+                        <th class="col-name">Máquina</th>
                         <th>Imagens</th>
                         <th>Categoria e registro</th>
                         <th>Descrição</th>
@@ -61,15 +61,9 @@
                     <tr th:each="machine : ${machines}">
                         <td>
                             <div class="identity-cell">
-                                <img th:if="${!#strings.isEmpty(machine.primaryPhoto())}"
-                                     class="list-machine-photo"
-                                     th:src="${machine.primaryPhoto()}"
-                                     th:alt="${machine.name}"
-                                     loading="lazy">
-                                <span th:if="${#strings.isEmpty(machine.primaryPhoto())}" class="list-avatar purple" aria-hidden="true">M</span>
                                 <span>
-                                    <strong th:text="${machine.name}">Nome</strong>
-                                    <small th:text="${machine.slug}">slug-da-maquina</small>
+                                    <strong th:text="${machine.name}" th:title="${machine.name}">Nome</strong>
+                                    <small th:text="${machine.slug}" th:title="${machine.slug}">slug-da-maquina</small>
                                 </span>
                             </div>
                         </td>
@@ -98,6 +92,7 @@
                         </td>
                         <td>
                             <span class="description-cell"
+                                  th:title="${machine.description}"
                                   th:text="${#strings.isEmpty(machine.description) ? 'Sem descrição' : machine.description}">
                                 Sem descrição
                             </span>

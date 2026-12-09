@@ -47,12 +47,12 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Exercício</th>
+                        <th class="col-name-compact">Exercício</th>
                         <th>Categoria</th>
                         <th>Sessões</th>
                         <th>Recorde pessoal (PR)</th>
                         <th>Última sessão</th>
-                        <th class="actions-column">Ações</th>
+                        <th class="actions-column actions-column-workout">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -80,7 +80,9 @@
                         <td>
                             <div th:if="${machine.hasRecord()}">
                                 <strong class="credit-value" th:text="${machine.recordEntry.formattedMetric()}">1.200 kg</strong>
-                                <small class="table-subtle" th:text="${machine.recordEntry.setsSummaryText()}">80 kg × 10</small>
+                                <small class="table-subtle"
+                                       th:title="${machine.recordEntry.setsSummaryText()}"
+                                       th:text="${machine.recordEntry.setsSummaryText()}">80 kg × 10</small>
                                 <small class="table-subtle" th:text="${'Em ' + machine.recordEntry.performedAtDateText()}">Em 01/01/2026</small>
                             </div>
                             <span class="table-subtle" th:unless="${machine.hasRecord()}">Sem recorde</span>
@@ -88,7 +90,9 @@
                         <td>
                             <div th:if="${machine.hasLatest()}">
                                 <strong th:text="${machine.latestEntry.formattedMetric()}">1.100 kg</strong>
-                                <small class="table-subtle" th:text="${machine.latestEntry.setsSummaryText()}">75 kg × 10</small>
+                                <small class="table-subtle"
+                                       th:title="${machine.latestEntry.setsSummaryText()}"
+                                       th:text="${machine.latestEntry.setsSummaryText()}">75 kg × 10</small>
                                 <small class="table-subtle" th:text="${machine.latestEntry.performedAtDateText()}">02/01/2026</small>
                             </div>
                             <span class="table-subtle" th:unless="${machine.hasLatest()}">Nunca realizado</span>

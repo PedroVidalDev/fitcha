@@ -876,17 +876,18 @@ button {
 }
 
 .table-wrap {
-    overflow-x: auto;
+    width: 100%;
+    overflow-x: hidden;
 }
 
 .data-table {
     width: 100%;
     border-collapse: collapse;
-    table-layout: auto;
+    table-layout: fixed;
 }
 
 .data-table th {
-    padding: 11px 20px;
+    padding: 11px 16px;
     border-bottom: 1px solid var(--border);
     color: var(--text-dim);
     background: var(--surface-soft);
@@ -898,10 +899,11 @@ button {
 }
 
 .data-table td {
-    padding: 14px 20px;
+    padding: 13px 16px;
     border-bottom: 1px solid var(--border);
     color: var(--text-muted);
     vertical-align: middle;
+    overflow-wrap: break-word;
 }
 
 .data-table tbody tr {
@@ -921,21 +923,55 @@ button {
 }
 
 .actions-column {
-    width: 1%;
-    min-width: 156px;
+    width: 168px;
     white-space: nowrap;
+    text-align: right;
+}
+
+.actions-column-wide {
+    width: 256px;
+}
+
+.actions-column-medium {
+    width: 184px;
+}
+
+.actions-column-workout {
+    width: 148px;
+}
+
+.actions-column-compact {
+    width: 96px;
+}
+
+.col-name {
+    width: 30%;
+}
+
+.col-name-wide {
+    width: 36%;
+}
+
+.col-name-compact {
+    width: 26%;
+}
+
+.col-series {
+    width: 40%;
 }
 
 .identity-cell {
     display: flex;
-    min-width: 210px;
+    width: 100%;
+    min-width: 0;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
 }
 
 .identity-cell > span:last-child {
     display: flex;
     min-width: 0;
+    flex: 1;
     flex-direction: column;
 }
 
@@ -988,15 +1024,18 @@ button {
 .machine-meta {
     display: grid;
     gap: 4px;
-    min-width: 130px;
+    min-width: 0;
 }
 
 .machine-meta small,
 .table-subtle {
     display: block;
     margin-top: 3px;
+    overflow: hidden;
     color: var(--text-dim);
     font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .credit-value {
@@ -1066,7 +1105,14 @@ button {
 
 .description-cell {
     display: block;
-    max-width: 520px;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.table-truncate {
+    display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1749,10 +1795,11 @@ a.pagination-btn:hover {
 
 .table-image-strip {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 6px;
-    max-width: 200px;
+    gap: 5px;
+    max-width: 100%;
+    overflow: hidden;
 }
 
 .table-thumb-btn {
@@ -1764,8 +1811,8 @@ a.pagination-btn:hover {
 }
 
 .table-thumb-img {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border: 1px solid var(--border);
     border-radius: 8px;
     object-fit: cover;
@@ -2262,6 +2309,16 @@ a.pagination-btn:hover {
 
     .login-brand-content {
         margin: 36px 0 24px;
+    }
+}
+
+@media (max-width: 760px) {
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .data-table {
+        min-width: 680px;
     }
 }
 

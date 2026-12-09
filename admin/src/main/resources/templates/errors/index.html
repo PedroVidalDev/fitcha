@@ -41,10 +41,10 @@
                 <thead>
                     <tr>
                         <th>Ocorrido em</th>
-                        <th>Requisição</th>
+                        <th class="col-name">Requisição</th>
                         <th>Mensagem</th>
                         <th>Situação</th>
-                        <th class="actions-column">Ações</th>
+                        <th class="actions-column actions-column-compact">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -67,6 +67,7 @@
                         </td>
                         <td>
                             <span class="description-cell"
+                                  th:title="${error.message}"
                                   th:text="${error.truncatedMessage()}">mensagem</span>
                         </td>
                         <td>
