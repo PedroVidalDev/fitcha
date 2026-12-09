@@ -138,9 +138,12 @@
                     </span>
                     <span class="record-highlight">
                         <strong th:text="${machine.bestMetricText()}">1.200 kg</strong>
-                        <small th:if="${machine.isWeightMetric() and machine.bestMaxWeight > 0}"
+                        <small th:if="${machine.hasBestSets()}"
+                               th:title="${machine.bestSetsSummaryText()}"
+                               th:text="${machine.bestSetsSummaryText()}">80 kg × 10 · 80 kg × 10</small>
+                        <small th:if="${!machine.hasBestSets() and machine.isWeightMetric() and machine.bestMaxWeight > 0}"
                                th:text="${'Máx ' + machine.bestMaxWeightText()}">Máx 80 kg</small>
-                        <small th:unless="${machine.isWeightMetric() and machine.bestMaxWeight > 0}">Melhor recorde</small>
+                        <small th:if="${!machine.hasBestSets() and !(machine.isWeightMetric() and machine.bestMaxWeight > 0)}">Melhor recorde</small>
                     </span>
                 </a>
             </div>
@@ -195,7 +198,8 @@
                         </span>
                         <span class="record-highlight" th:if="${machine.hasRecord()}">
                             <strong th:text="${machine.recordEntry.formattedMetric()}">900 kg</strong>
-                            <small>Recorde</small>
+                            <small th:title="${machine.recordEntry.setsSummaryText()}"
+                                   th:text="${machine.recordEntry.setsSummaryText()}">80 kg × 10</small>
                         </span>
                         <span class="table-subtle" th:unless="${machine.hasRecord()}">Sem histórico</span>
                         <span class="list-arrow" aria-hidden="true">→</span>
@@ -262,7 +266,12 @@
                         </td>
                         <td th:text="${machine.sessionCount}">0</td>
                         <td>
-                            <strong class="credit-value" th:if="${machine.hasRecord()}" th:text="${machine.recordEntry.formattedMetric()}">0 kg</strong>
+                            <div th:if="${machine.hasRecord()}">
+                                <strong class="credit-value" th:text="${machine.recordEntry.formattedMetric()}">0 kg</strong>
+                                <small class="table-subtle"
+                                       th:title="${machine.recordEntry.setsSummaryText()}"
+                                       th:text="${machine.recordEntry.setsSummaryText()}">80 kg × 10</small>
+                            </div>
                             <span th:unless="${machine.hasRecord()}">—</span>
                         </td>
                         <td th:text="${machine.lastPerformedText()}">—</td>

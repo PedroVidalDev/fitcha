@@ -1,6 +1,8 @@
 package com.pedro.fitchaadmin.client.dtos;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public record ClientTopMachineDTO(
         String userMachineId,
@@ -13,6 +15,7 @@ public record ClientTopMachineDTO(
         String metricKind,
         double bestMetricValue,
         double bestMaxWeight,
+        List<HistorySetDTO> bestSets,
         Instant lastPerformedAt
 ) {
     public String categoryLabel() {
@@ -29,6 +32,19 @@ public record ClientTopMachineDTO(
 
     public boolean isWeightMetric() {
         return "weight".equalsIgnoreCase(metricKind);
+    }
+
+    public boolean hasBestSets() {
+        return bestSets != null && !bestSets.isEmpty();
+    }
+
+    public String bestSetsSummaryText() {
+        if (!hasBestSets()) {
+            return "";
+        }
+        return bestSets.stream()
+                .map(set -> set.formatted(metricKind))
+                .collect(Collectors.joining(" · "));
     }
 
     public String lastPerformedText() {

@@ -2108,6 +2108,8 @@ a.pagination-btn:hover {
 .record-highlight small {
     color: var(--text-dim);
     font-size: 11px;
+    white-space: normal;
+    max-width: 240px;
 }
 
 .section-heading {

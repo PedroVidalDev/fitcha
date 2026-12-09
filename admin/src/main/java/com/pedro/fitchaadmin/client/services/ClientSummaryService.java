@@ -87,6 +87,9 @@ public class ClientSummaryService {
                     String photo = machineSummary != null && machineSummary.hasPhoto()
                             ? machineSummary.photo()
                             : mediaUrlResolver.resolve(row.photo());
+                    List<HistorySetDTO> bestSets = machineSummary != null && machineSummary.recordEntry() != null
+                            ? machineSummary.recordEntry().sets()
+                            : List.of();
                     return new ClientTopMachineDTO(
                             row.userMachineId(),
                             row.name(),
@@ -98,6 +101,7 @@ public class ClientSummaryService {
                             row.metricKind(),
                             row.bestMetricValue(),
                             row.bestMaxWeight(),
+                            bestSets,
                             row.lastPerformedAt()
                     );
                 })
