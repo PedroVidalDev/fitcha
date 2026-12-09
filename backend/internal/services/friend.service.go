@@ -44,26 +44,32 @@ type MachineLeaderboardResult struct {
 }
 
 type FriendService struct {
-	friends      repositories.IFriendRepository
-	users        repositories.IUserRepository
-	userMachines repositories.IUserMachineRepository
-	history      repositories.IHistoryRepository
-	workouts     repositories.IWorkoutRepository
+	db             *gorm.DB
+	friends        repositories.IFriendRepository
+	users          repositories.IUserRepository
+	userMachines   repositories.IUserMachineRepository
+	history        repositories.IHistoryRepository
+	workouts       repositories.IWorkoutRepository
+	workoutFolders repositories.IWorkoutFolderRepository
 }
 
 func NewFriendService(
+	db *gorm.DB,
 	friends repositories.IFriendRepository,
 	users repositories.IUserRepository,
 	userMachines repositories.IUserMachineRepository,
 	history repositories.IHistoryRepository,
 	workouts repositories.IWorkoutRepository,
+	workoutFolders repositories.IWorkoutFolderRepository,
 ) *FriendService {
 	return &FriendService{
-		friends:      friends,
-		users:        users,
-		userMachines: userMachines,
-		history:      history,
-		workouts:     workouts,
+		db:             db,
+		friends:        friends,
+		users:          users,
+		userMachines:   userMachines,
+		history:        history,
+		workouts:       workouts,
+		workoutFolders: workoutFolders,
 	}
 }
 

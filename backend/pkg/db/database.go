@@ -58,6 +58,7 @@ func InitDB() (*gorm.DB, error) {
 		&models.Machine{},
 		&models.MachineImage{},
 		&models.UserMachine{},
+		&models.WorkoutFolder{},
 		&models.Workout{},
 		&models.WorkoutMachine{},
 		&models.HistoryEntry{},

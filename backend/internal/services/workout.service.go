@@ -12,11 +12,14 @@ import (
 type CreateWorkoutInput struct {
 	Title       string
 	Description string
+	FolderID    *uint
 }
 
 type UpdateWorkoutInput struct {
 	Title       *string
 	Description *string
+	FolderIDSet bool
+	FolderID    *uint
 }
 
 type ReplaceWorkoutInput struct {
@@ -51,6 +54,19 @@ func (s *WorkoutService) Create(userID uint, input CreateWorkoutInput) (models.W
 
 	err = s.db.Transaction(func(tx *gorm.DB) error {
 		workoutRepo := repositories.NewWorkoutRepository(tx)
+		folderRepo := repositories.NewWorkoutFolderRepository(tx)
+
+		var resolvedFolderID *uint
+		if input.FolderID != nil && *input.FolderID > 0 {
+			folder, err := folderRepo.FindByIDAndUserID(*input.FolderID, userID)
+			if err != nil {
+				if errors.Is(err, gorm.ErrRecordNotFound) {
+					return errors.New("pasta nao encontrada")
+				}
+				return err
+			}
+			resolvedFolderID = &folder.ID
+		}
 
 		count, err := workoutRepo.CountByUserID(userID)
 		if err != nil {
@@ -59,6 +75,7 @@ func (s *WorkoutService) Create(userID uint, input CreateWorkoutInput) (models.W
 
 		createdWorkout, err := workoutRepo.Create(models.Workout{
 			UserID:      userID,
+			FolderID:    resolvedFolderID,
 			Title:       normalizedInput.Title,
 			Description: normalizedInput.Description,
 			Position:    int(count),
@@ -103,6 +120,23 @@ func (s *WorkoutService) Update(userID uint, workoutID uint, input UpdateWorkout
 
 		if input.Description != nil {
 			currentWorkout.Description = strings.TrimSpace(*input.Description)
+		}
+
+		if input.FolderIDSet {
+			if input.FolderID == nil || *input.FolderID == 0 {
+				currentWorkout.FolderID = nil
+			} else {
+				folderRepo := repositories.NewWorkoutFolderRepository(tx)
+				folder, err := folderRepo.FindByIDAndUserID(*input.FolderID, userID)
+				if err != nil {
+					if errors.Is(err, gorm.ErrRecordNotFound) {
+						return errors.New("pasta nao encontrada")
+					}
+					return err
+				}
+				folderID := folder.ID
+				currentWorkout.FolderID = &folderID
+			}
 		}
 
 		updatedWorkout, err := workoutRepo.Update(currentWorkout)

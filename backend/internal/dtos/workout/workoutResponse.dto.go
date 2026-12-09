@@ -4,6 +4,7 @@ import "fitcha/internal/models"
 
 type WorkoutResponseType struct {
 	ID          uint     `json:"id"`
+	FolderID    *uint    `json:"folderId,omitempty"`
 	Title       string   `json:"title"`
 	Description string   `json:"description,omitempty"`
 	MachineIDs  []string `json:"machineIds"`
@@ -18,6 +19,7 @@ func FromWorkoutModel(workout models.Workout) WorkoutResponseType {
 
 	return WorkoutResponseType{
 		ID:          workout.ID,
+		FolderID:    workout.FolderID,
 		Title:       workout.Title,
 		Description: workout.Description,
 		MachineIDs:  machineIDs,

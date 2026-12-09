@@ -52,6 +52,7 @@ func (c *WorkoutController) Create(ctx *gin.Context) {
 	workout, err := c.service.Create(userID, services.CreateWorkoutInput{
 		Title:       input.Title,
 		Description: input.Description,
+		FolderID:    input.FolderID,
 	})
 	if err != nil {
 		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
@@ -84,6 +85,8 @@ func (c *WorkoutController) Update(ctx *gin.Context) {
 	workout, err := c.service.Update(userID, workoutID, services.UpdateWorkoutInput{
 		Title:       input.Title,
 		Description: input.Description,
+		FolderIDSet: input.FolderID.Set,
+		FolderID:    input.FolderID.Value,
 	})
 	if err != nil {
 		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)

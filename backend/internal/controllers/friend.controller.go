@@ -3,8 +3,10 @@ package controllers
 import (
 	dtos "fitcha/internal/dtos/friend"
 	paginationDtos "fitcha/internal/dtos/pagination"
+	workoutDtos "fitcha/internal/dtos/workout"
 	"fitcha/internal/middlewares"
 	"fitcha/internal/services"
+	"io"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -261,5 +263,100 @@ func (c *FriendController) GetBatchLeaderboards(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, dtos.BatchMachineLeaderboardsResponseType{
 		ByCatalogMachine: byCatalogMachine,
+	})
+}
+
+func (c *FriendController) GetFriendWorkouts(ctx *gin.Context) {
+	userID, err := getAuthenticatedUserID(ctx)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusUnauthorized, err)
+		return
+	}
+
+	friendID, err := getUintParam(ctx, "friendId")
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
+	result, err := c.service.GetFriendWorkouts(userID, friendID)
+	if err != nil {
+		status, payload := friendErrorResponse(err)
+		middlewares.AbortWithErrorPayload(ctx, status, err, payload)
+		return
+	}
+
+	workouts := make([]dtos.FriendWorkoutResponseType, 0, len(result.Workouts))
+	for _, workout := range result.Workouts {
+		machines := make([]dtos.FriendWorkoutMachineResponseType, 0, len(workout.Machines))
+		for _, machine := range workout.Machines {
+			machines = append(machines, dtos.FriendWorkoutMachineResponseType{
+				MachineID:        machine.MachineID,
+				CatalogMachineID: machine.CatalogMachineID,
+				Name:             machine.Name,
+				Description:      machine.Description,
+				Photo:            machine.Photo,
+				CategoryKey:      machine.CategoryKey,
+				TrackingType:     machine.TrackingType,
+				RequiresWeight:   machine.RequiresWeight,
+				SessionCount:     machine.SessionCount,
+				MetricKind:       machine.MetricKind,
+				BestMetricValue:  machine.BestMetricValue,
+				BestMaxWeight:    machine.BestMaxWeight,
+				BestSets:         dtos.FromHistorySetsToFriendSets(machine.BestSets),
+				LastPerformedAt:  machine.LastPerformedAt,
+			})
+		}
+
+		workouts = append(workouts, dtos.FriendWorkoutResponseType{
+			ID:           workout.ID,
+			Title:        workout.Title,
+			Description:  workout.Description,
+			MachineCount: len(machines),
+			Machines:     machines,
+		})
+	}
+
+	ctx.JSON(http.StatusOK, dtos.FriendWorkoutsResponseType{
+		Friend: dtos.FriendProfileInfoType{
+			ID:           result.Friend.ID,
+			Name:         result.Friend.Name,
+			Avatar:       result.Friend.Avatar,
+			FriendsSince: result.FriendsSince,
+		},
+		Workouts: workouts,
+	})
+}
+
+func (c *FriendController) CopyFriendWorkouts(ctx *gin.Context) {
+	userID, err := getAuthenticatedUserID(ctx)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusUnauthorized, err)
+		return
+	}
+
+	friendID, err := getUintParam(ctx, "friendId")
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
+	var input dtos.CopyFriendWorkoutsInput
+	if err := ctx.ShouldBindJSON(&input); err != nil && err != io.EOF {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
+	result, err := c.service.CopyFriendWorkouts(userID, friendID, input.WorkoutIDs)
+	if err != nil {
+		status, payload := friendErrorResponse(err)
+		middlewares.AbortWithErrorPayload(ctx, status, err, payload)
+		return
+	}
+
+	ctx.JSON(http.StatusCreated, dtos.CopyFriendWorkoutsResponseType{
+		Folder:      workoutDtos.FromWorkoutFolderModel(result.Folder),
+		Workouts:    workoutDtos.FromWorkoutModels(result.Workouts),
+		CopiedCount: result.CopiedCount,
 	})
 }

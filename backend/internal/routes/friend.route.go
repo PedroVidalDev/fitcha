@@ -17,6 +17,8 @@ func RegisterFriendRoutes(r *gin.Engine, controller *controllers.FriendControlle
 	friends.POST("", controller.Add)
 	friends.GET("/leaderboards", controller.GetBatchLeaderboards)
 	friends.GET("/:friendId/summary", controller.GetFriendSummary)
+	friends.GET("/:friendId/workouts", controller.GetFriendWorkouts)
+	friends.POST("/:friendId/workouts/copy", controller.CopyFriendWorkouts)
 	friends.DELETE("/:friendId", controller.Remove)
 
 	machines := r.Group("/me/machines")

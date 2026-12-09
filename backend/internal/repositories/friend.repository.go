@@ -18,16 +18,29 @@ type FriendListRow struct {
 }
 
 type FriendMachineHighlightRow struct {
-	UserMachineID   string    `gorm:"column:user_machine_id"`
-	Name            string    `gorm:"column:name"`
-	CategoryKey     string    `gorm:"column:category_key"`
-	TrackingType    string    `gorm:"column:tracking_type"`
-	RequiresWeight  bool      `gorm:"column:requires_weight"`
-	SessionCount    int       `gorm:"column:session_count"`
-	MetricKind      string    `gorm:"column:metric_kind"`
-	BestMetricValue float64   `gorm:"column:best_metric_value"`
-	BestMaxWeight   float64   `gorm:"column:best_max_weight"`
-	LastPerformedAt time.Time `gorm:"column:last_performed_at"`
+	UserMachineID   string              `gorm:"column:user_machine_id"`
+	Name            string              `gorm:"column:name"`
+	CategoryKey     string              `gorm:"column:category_key"`
+	TrackingType    string              `gorm:"column:tracking_type"`
+	RequiresWeight  bool                `gorm:"column:requires_weight"`
+	SessionCount    int                 `gorm:"column:session_count"`
+	MetricKind      string              `gorm:"column:metric_kind"`
+	BestEntryID     string              `gorm:"column:best_entry_id"`
+	BestMetricValue float64             `gorm:"column:best_metric_value"`
+	BestMaxWeight   float64             `gorm:"column:best_max_weight"`
+	BestSets        []models.HistorySet `gorm:"-"`
+	LastPerformedAt time.Time           `gorm:"column:last_performed_at"`
+}
+
+type FriendMachineRecordRow struct {
+	UserMachineID   string              `gorm:"column:user_machine_id"`
+	SessionCount    int                 `gorm:"column:session_count"`
+	MetricKind      string              `gorm:"column:metric_kind"`
+	BestEntryID     string              `gorm:"column:best_entry_id"`
+	BestMetricValue float64             `gorm:"column:best_metric_value"`
+	BestMaxWeight   float64             `gorm:"column:best_max_weight"`
+	BestSets        []models.HistorySet `gorm:"-"`
+	LastPerformedAt *time.Time          `gorm:"column:last_performed_at"`
 }
 
 type MachineLeaderboardRow struct {
@@ -49,6 +62,7 @@ type IFriendRepository interface {
 	AddMutual(userID uint, friendID uint) error
 	RemoveMutual(userID uint, friendID uint) error
 	FindTopMachinesByUserID(userID uint, limit int) ([]FriendMachineHighlightRow, error)
+	FindMachineRecordsByUserMachineIDs(userID uint, userMachineIDs []string) (map[string]FriendMachineRecordRow, error)
 	FindLeaderboardsByCatalogMachineIDs(userID uint, catalogMachineIDs []string) ([]MachineLeaderboardRow, error)
 }
 
@@ -239,6 +253,7 @@ func (r *friendRepository) FindTopMachinesByUserID(userID uint, limit int) ([]Fr
 				tracking_type,
 				requires_weight,
 				metric_kind,
+				entry_id AS best_entry_id,
 				metric_score AS best_metric_value,
 				max_weight AS best_max_weight,
 				ROW_NUMBER() OVER (
@@ -255,6 +270,7 @@ func (r *friendRepository) FindTopMachinesByUserID(userID uint, limit int) ([]Fr
 			b.requires_weight,
 			s.session_count,
 			b.metric_kind,
+			b.best_entry_id,
 			b.best_metric_value,
 			b.best_max_weight,
 			s.last_performed_at
@@ -268,7 +284,153 @@ func (r *friendRepository) FindTopMachinesByUserID(userID uint, limit int) ([]Fr
 		return []FriendMachineHighlightRow{}, err
 	}
 
+	if err := r.attachBestSetsToHighlights(rows); err != nil {
+		return []FriendMachineHighlightRow{}, err
+	}
+
 	return rows, nil
+}
+
+func (r *friendRepository) attachBestSetsToHighlights(rows []FriendMachineHighlightRow) error {
+	entryIDs := make([]string, 0, len(rows))
+	for _, row := range rows {
+		if strings.TrimSpace(row.BestEntryID) != "" {
+			entryIDs = append(entryIDs, row.BestEntryID)
+		}
+	}
+
+	if len(entryIDs) == 0 {
+		return nil
+	}
+
+	var sets []models.HistorySet
+	if err := r.db.
+		Where("history_entry_id IN ?", entryIDs).
+		Order("history_entry_id asc, position asc, id asc").
+		Find(&sets).
+		Error; err != nil {
+		return err
+	}
+
+	setsByEntryID := make(map[string][]models.HistorySet, len(entryIDs))
+	for _, set := range sets {
+		setsByEntryID[set.HistoryEntryID] = append(setsByEntryID[set.HistoryEntryID], set)
+	}
+
+	for index := range rows {
+		rows[index].BestSets = setsByEntryID[rows[index].BestEntryID]
+	}
+
+	return nil
+}
+
+func (r *friendRepository) FindMachineRecordsByUserMachineIDs(userID uint, userMachineIDs []string) (map[string]FriendMachineRecordRow, error) {
+	result := make(map[string]FriendMachineRecordRow, len(userMachineIDs))
+	if len(userMachineIDs) == 0 {
+		return result, nil
+	}
+
+	var rows []FriendMachineRecordRow
+	err := r.db.Raw(`
+		WITH entry_scores AS (
+			SELECT
+				um.id AS user_machine_id,
+				he.id AS entry_id,
+				he.performed_at,
+				CASE
+					WHEN COALESCE(NULLIF(cm.tracking_type, ''), NULLIF(um.tracking_type, ''), 'sets') = 'duration' THEN 'duration'
+					WHEN NOT (CASE WHEN cm.id IS NOT NULL THEN cm.requires_weight ELSE um.requires_weight END) THEN 'reps'
+					ELSE 'weight'
+				END AS metric_kind,
+				CASE
+					WHEN COALESCE(NULLIF(cm.tracking_type, ''), NULLIF(um.tracking_type, ''), 'sets') = 'duration'
+						THEN COALESCE(SUM(hs.duration_seconds), 0)::double precision
+					WHEN NOT (CASE WHEN cm.id IS NOT NULL THEN cm.requires_weight ELSE um.requires_weight END)
+						THEN COALESCE(SUM(hs.reps), 0)::double precision
+					ELSE COALESCE(SUM(CASE WHEN hs.reps > 0 THEN hs.weight * hs.reps ELSE hs.weight END), 0)::double precision
+				END AS metric_score,
+				COALESCE(MAX(hs.weight), 0)::double precision AS max_weight
+			FROM tb_history_entries he
+			JOIN tb_user_machines um ON um.id = he.user_machine_id
+			LEFT JOIN tb_machines cm ON cm.id = um.machine_id
+			LEFT JOIN tb_history_sets hs ON hs.history_entry_id = he.id
+			WHERE um.user_id = ? AND um.id IN ?
+			GROUP BY
+				um.id,
+				cm.id,
+				cm.tracking_type,
+				cm.requires_weight,
+				um.tracking_type,
+				um.requires_weight,
+				he.id,
+				he.performed_at
+		),
+		machine_stats AS (
+			SELECT
+				user_machine_id,
+				COUNT(*)::int AS session_count,
+				MAX(performed_at) AS last_performed_at
+			FROM entry_scores
+			GROUP BY user_machine_id
+		),
+		best_per_machine AS (
+			SELECT
+				user_machine_id,
+				metric_kind,
+				entry_id AS best_entry_id,
+				metric_score AS best_metric_value,
+				max_weight AS best_max_weight,
+				ROW_NUMBER() OVER (
+					PARTITION BY user_machine_id
+					ORDER BY metric_score DESC, max_weight DESC, performed_at DESC, entry_id DESC
+				) AS rn
+			FROM entry_scores
+		)
+		SELECT
+			b.user_machine_id,
+			s.session_count,
+			b.metric_kind,
+			b.best_entry_id,
+			b.best_metric_value,
+			b.best_max_weight,
+			s.last_performed_at
+		FROM best_per_machine b
+		JOIN machine_stats s ON s.user_machine_id = b.user_machine_id
+		WHERE b.rn = 1
+	`, userID, userMachineIDs).Scan(&rows).Error
+	if err != nil {
+		return result, err
+	}
+
+	entryIDs := make([]string, 0, len(rows))
+	for _, row := range rows {
+		if strings.TrimSpace(row.BestEntryID) != "" {
+			entryIDs = append(entryIDs, row.BestEntryID)
+		}
+	}
+
+	setsByEntryID := make(map[string][]models.HistorySet, len(entryIDs))
+	if len(entryIDs) > 0 {
+		var sets []models.HistorySet
+		if err := r.db.
+			Where("history_entry_id IN ?", entryIDs).
+			Order("history_entry_id asc, position asc, id asc").
+			Find(&sets).
+			Error; err != nil {
+			return result, err
+		}
+
+		for _, set := range sets {
+			setsByEntryID[set.HistoryEntryID] = append(setsByEntryID[set.HistoryEntryID], set)
+		}
+	}
+
+	for _, row := range rows {
+		row.BestSets = setsByEntryID[row.BestEntryID]
+		result[row.UserMachineID] = row
+	}
+
+	return result, nil
 }
 
 func (r *friendRepository) FindLeaderboardsByCatalogMachineIDs(userID uint, catalogMachineIDs []string) ([]MachineLeaderboardRow, error) {

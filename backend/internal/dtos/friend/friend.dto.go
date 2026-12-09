@@ -1,6 +1,8 @@
 package dtos
 
 import (
+	workoutDtos "fitcha/internal/dtos/workout"
+	"fitcha/internal/models"
 	"fitcha/internal/repositories"
 	"time"
 )
@@ -48,17 +50,24 @@ type FriendProfileInfoType struct {
 	FriendsSince time.Time `json:"friendsSince"`
 }
 
+type FriendMachineSetResponseType struct {
+	Weight          float64 `json:"weight"`
+	Reps            int     `json:"reps"`
+	DurationSeconds int     `json:"durationSeconds"`
+}
+
 type FriendMachineHighlightResponseType struct {
-	MachineID       string    `json:"machineId"`
-	Name            string    `json:"name"`
-	CategoryKey     string    `json:"categoryKey"`
-	TrackingType    string    `json:"trackingType"`
-	RequiresWeight  bool      `json:"requiresWeight"`
-	SessionCount    int       `json:"sessionCount"`
-	MetricKind      string    `json:"metricKind"`
-	BestMetricValue float64   `json:"bestMetricValue"`
-	BestMaxWeight   float64   `json:"bestMaxWeight"`
-	LastPerformedAt time.Time `json:"lastPerformedAt"`
+	MachineID       string                           `json:"machineId"`
+	Name            string                           `json:"name"`
+	CategoryKey     string                           `json:"categoryKey"`
+	TrackingType    string                           `json:"trackingType"`
+	RequiresWeight  bool                             `json:"requiresWeight"`
+	SessionCount    int                              `json:"sessionCount"`
+	MetricKind      string                           `json:"metricKind"`
+	BestMetricValue float64                          `json:"bestMetricValue"`
+	BestMaxWeight   float64                          `json:"bestMaxWeight"`
+	BestSets        []FriendMachineSetResponseType   `json:"bestSets"`
+	LastPerformedAt time.Time                        `json:"lastPerformedAt"`
 }
 
 type FriendSummaryResponseType struct {
@@ -90,6 +99,46 @@ type BatchMachineLeaderboardsResponseType struct {
 	ByCatalogMachine map[string][]MachineLeaderboardEntryResponseType `json:"byCatalogMachine"`
 }
 
+type FriendWorkoutMachineResponseType struct {
+	MachineID        string                         `json:"machineId"`
+	CatalogMachineID string                         `json:"catalogMachineId,omitempty"`
+	Name             string                         `json:"name"`
+	Description      string                         `json:"description,omitempty"`
+	Photo            string                         `json:"photo,omitempty"`
+	CategoryKey      string                         `json:"categoryKey"`
+	TrackingType     string                         `json:"trackingType"`
+	RequiresWeight   bool                           `json:"requiresWeight"`
+	SessionCount     int                            `json:"sessionCount"`
+	MetricKind       string                         `json:"metricKind"`
+	BestMetricValue  float64                        `json:"bestMetricValue"`
+	BestMaxWeight    float64                        `json:"bestMaxWeight"`
+	BestSets         []FriendMachineSetResponseType `json:"bestSets"`
+	LastPerformedAt  *time.Time                     `json:"lastPerformedAt,omitempty"`
+}
+
+type FriendWorkoutResponseType struct {
+	ID           uint                               `json:"id"`
+	Title        string                             `json:"title"`
+	Description  string                             `json:"description,omitempty"`
+	MachineCount int                                `json:"machineCount"`
+	Machines     []FriendWorkoutMachineResponseType `json:"machines"`
+}
+
+type FriendWorkoutsResponseType struct {
+	Friend   FriendProfileInfoType       `json:"friend"`
+	Workouts []FriendWorkoutResponseType `json:"workouts"`
+}
+
+type CopyFriendWorkoutsInput struct {
+	WorkoutIDs []uint `json:"workoutIds"`
+}
+
+type CopyFriendWorkoutsResponseType struct {
+	Folder      workoutDtos.WorkoutFolderResponseType `json:"folder"`
+	Workouts    []workoutDtos.WorkoutResponseType     `json:"workouts"`
+	CopiedCount int                                   `json:"copiedCount"`
+}
+
 func FromFriendListRows(rows []repositories.FriendListRow) []FriendResponseType {
 	items := make([]FriendResponseType, 0, len(rows))
 	for _, row := range rows {
@@ -99,6 +148,18 @@ func FromFriendListRows(rows []repositories.FriendListRow) []FriendResponseType 
 			Avatar:        row.Avatar,
 			FriendsSince:  row.FriendsSince,
 			LastWorkoutAt: row.LastWorkoutAt,
+		})
+	}
+	return items
+}
+
+func FromHistorySetsToFriendSets(sets []models.HistorySet) []FriendMachineSetResponseType {
+	items := make([]FriendMachineSetResponseType, 0, len(sets))
+	for _, set := range sets {
+		items = append(items, FriendMachineSetResponseType{
+			Weight:          set.Weight,
+			Reps:            set.Reps,
+			DurationSeconds: set.DurationSeconds,
 		})
 	}
 	return items
@@ -117,6 +178,7 @@ func FromFriendMachineHighlights(rows []repositories.FriendMachineHighlightRow) 
 			MetricKind:      row.MetricKind,
 			BestMetricValue: row.BestMetricValue,
 			BestMaxWeight:   row.BestMaxWeight,
+			BestSets:        FromHistorySetsToFriendSets(row.BestSets),
 			LastPerformedAt: row.LastPerformedAt,
 		})
 	}
