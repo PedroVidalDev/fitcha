@@ -17,7 +17,9 @@ import {
 import {
     getCachedWorkoutData,
     markWorkoutDataStale,
+    reorderWorkoutMachines,
 } from '@/src/services/workoutData'
+import { reorderList } from '@/src/utils/reorderList'
 import {
     getHistoryEntryDuration,
     getHistoryEntryPrimaryMetric,
@@ -305,6 +307,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         TemporaryWorkoutMachine[]
     >([])
     const [removedMachineIds, setRemovedMachineIds] = useState<string[]>([])
+    const [machineOrder, setMachineOrder] = useState<string[]>([])
     const [startedAt, setStartedAt] = useState(() => Date.now())
     const [elapsed, setElapsed] = useState(0)
     const [durationNowMs, setDurationNowMs] = useState(() => Date.now())
@@ -370,10 +373,23 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         const addedMachines = temporaryMachines.filter(
             (item) => !item.replacesMachineId,
         )
+        const baseMachines = [...plannedMachines, ...addedMachines]
 
-        return [...plannedMachines, ...addedMachines]
+        if (machineOrder.length === 0) {
+            return baseMachines
+        }
+
+        const byId = new Map(baseMachines.map((item) => [item.id, item]))
+        const ordered = machineOrder
+            .map((id) => byId.get(id))
+            .filter((item): item is WorkoutMachine => Boolean(item))
+        const seen = new Set(ordered.map((item) => item.id))
+        const remaining = baseMachines.filter((item) => !seen.has(item.id))
+
+        return [...ordered, ...remaining]
     }, [
         isPartyMode,
+        machineOrder,
         machines,
         partyMachines,
         removedMachineIds,
@@ -992,6 +1008,11 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
 
             const temporaryMachine = createTemporaryMachine(selectedMachine)
             setTemporaryMachines((previous) => [...previous, temporaryMachine])
+            setMachineOrder((previous) =>
+                previous.length > 0
+                    ? [...previous, temporaryMachine.id]
+                    : previous,
+            )
             setCurrentIdx(sessionMachines.length)
             hydrateTemporaryMachineHistory(temporaryMachine.id, selectedMachine)
         },
@@ -1038,6 +1059,14 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 ])
             }
 
+            setMachineOrder((previous) =>
+                previous.length > 0
+                    ? previous.map((id) =>
+                          id === targetMachine.id ? temporaryMachine.id : id,
+                      )
+                    : previous,
+            )
+
             hydrateTemporaryMachineHistory(temporaryMachine.id, selectedMachine)
         },
         [drafts, hydrateTemporaryMachineHistory, sessionMachines],
@@ -1065,8 +1094,71 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 delete remainingDrafts[targetMachine.id]
                 return remainingDrafts
             })
+            setMachineOrder((previous) =>
+                previous.filter((id) => id !== targetMachine.id),
+            )
         },
         [sessionMachines],
+    )
+
+    const handleReorderMachines = useCallback(
+        (fromIndex: number, toIndex: number) => {
+            if (isPartyMode || fromIndex === toIndex) return
+
+            const activeMachineId = sessionMachines[currentIdx]?.id
+            const nextMachines = reorderList(
+                sessionMachines,
+                fromIndex,
+                toIndex,
+            )
+            if (nextMachines === sessionMachines) return
+
+            setMachineOrder(nextMachines.map((item) => item.id))
+
+            if (activeMachineId) {
+                const nextActiveIdx = nextMachines.findIndex(
+                    (item) => item.id === activeMachineId,
+                )
+                if (nextActiveIdx >= 0) {
+                    setCurrentIdx(nextActiveIdx)
+                }
+            }
+
+            if (workoutId > 0 && machines.length > 1) {
+                const plannedIdSet = new Set(machines.map((item) => item.id))
+                const orderedPlannedIds: string[] = []
+                const seenPlanned = new Set<string>()
+
+                for (const item of nextMachines) {
+                    const plannedId = item.isTemporary
+                        ? item.replacesMachineId
+                        : item.id
+                    if (
+                        plannedId &&
+                        plannedIdSet.has(plannedId) &&
+                        !seenPlanned.has(plannedId)
+                    ) {
+                        seenPlanned.add(plannedId)
+                        orderedPlannedIds.push(plannedId)
+                    }
+                }
+
+                for (const plannedMachine of machines) {
+                    if (!seenPlanned.has(plannedMachine.id)) {
+                        seenPlanned.add(plannedMachine.id)
+                        orderedPlannedIds.push(plannedMachine.id)
+                    }
+                }
+
+                if (orderedPlannedIds.length === machines.length) {
+                    void reorderWorkoutMachines(
+                        workoutId,
+                        orderedPlannedIds,
+                    ).catch(() => {})
+                }
+            }
+        },
+        [currentIdx, isPartyMode, machines, sessionMachines, workoutId],
     )
 
     const handleRequestRemoveMachine = useCallback(
@@ -1396,6 +1488,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 setDrafts({})
                 setTemporaryMachines([])
                 setRemovedMachineIds([])
+                setMachineOrder([])
                 setStartedAt(Date.now())
                 setRestStartedAt(null)
                 setRestElapsed(0)
@@ -1411,6 +1504,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 setDrafts(session.drafts)
                 setTemporaryMachines(session.temporaryMachines)
                 setRemovedMachineIds(session.removedMachineIds)
+                setMachineOrder(session.machineOrder ?? [])
                 setStartedAt(session.startedAt)
                 setRestStartedAt(session.restStartedAt)
                 setRestElapsed(0)
@@ -1427,6 +1521,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
                 setDrafts({})
                 setTemporaryMachines([])
                 setRemovedMachineIds([])
+                setMachineOrder([])
                 setStartedAt(Date.now())
                 setRestStartedAt(null)
                 setRestElapsed(0)
@@ -1451,6 +1546,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
             drafts,
             temporaryMachines,
             removedMachineIds,
+            machineOrder,
             startedAt,
             restStartedAt,
         })
@@ -1459,6 +1555,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         drafts,
         isPartyMode,
         isSessionReady,
+        machineOrder,
         restStartedAt,
         removedMachineIds,
         startedAt,
@@ -1790,6 +1887,7 @@ export function useWorkoutScreen(params: UseWorkoutScreenParams) {
         handleAddTemporaryMachine,
         handleReplaceMachine,
         handleRequestRemoveMachine,
+        handleReorderMachines,
         sessionCatalogMachineIds: sessionMachines
             .map((item) => item.catalogMachineId)
             .filter((id): id is string => !!id),

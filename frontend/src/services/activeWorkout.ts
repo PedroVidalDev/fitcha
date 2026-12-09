@@ -13,6 +13,7 @@ export type ActiveWorkoutSession = {
     drafts: WorkoutDraftMap
     temporaryMachines: TemporaryWorkoutMachine[]
     removedMachineIds: string[]
+    machineOrder?: string[]
     startedAt: number
     restStartedAt: number | null
     updatedAt: number
@@ -70,6 +71,11 @@ function normalizeActiveWorkoutSession(
               (machineId): machineId is string => typeof machineId === 'string',
           )
         : []
+    const machineOrder = Array.isArray(candidate.machineOrder)
+        ? candidate.machineOrder.filter(
+              (machineId): machineId is string => typeof machineId === 'string',
+          )
+        : []
 
     return {
         workoutId: candidate.workoutId,
@@ -77,6 +83,7 @@ function normalizeActiveWorkoutSession(
         drafts: candidate.drafts as WorkoutDraftMap,
         temporaryMachines,
         removedMachineIds,
+        machineOrder,
         startedAt: candidate.startedAt,
         restStartedAt: candidate.restStartedAt ?? null,
         updatedAt: candidate.updatedAt,

@@ -3,8 +3,9 @@ import { AppModal } from '@/src/components/AppModal'
 import { ExerciseImageGalleryModal } from '@/src/components/ExerciseImageGalleryModal'
 import { resolveMachineImages } from '@/src/components/ExerciseImageGalleryModal/helpers'
 import { ExerciseInstructionsModal } from '@/src/components/ExerciseInstructionsModal'
+import { useKeyboardHeight } from '@/src/hooks/useKeyboardHeight'
 import { Ionicons } from '@expo/vector-icons'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
     Alert,
     Linking,
@@ -22,6 +23,7 @@ import { WorkoutExerciseCard } from './components/WorkoutExerciseCard'
 import { WorkoutFooterActions } from './components/WorkoutFooterActions'
 import { WorkoutHeader } from './components/WorkoutHeader'
 import { WorkoutLoadingState } from './components/WorkoutLoadingState'
+import { WorkoutMachineStrip } from './components/WorkoutMachineStrip'
 import { WorkoutPrCelebration } from './components/WorkoutPrCelebration'
 import { WorkoutRestTimerCard } from './components/WorkoutRestTimerCard'
 import { buildYouTubeTutorialUrl } from './helpers'
@@ -36,6 +38,9 @@ import { useWorkoutScreen } from './useWorkoutScreen'
 export default function WorkoutScreen(props: WorkoutScreenProps) {
     const { t } = useTheme()
     const { t: translate } = useI18n()
+    const keyboardHeight = useKeyboardHeight()
+    const isKeyboardOpen = keyboardHeight > 0
+    const scrollViewRef = useRef<ScrollView>(null)
     const {
         exercises,
         currentExercise,
@@ -74,6 +79,7 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
         handleAddTemporaryMachine,
         handleReplaceMachine,
         handleRequestRemoveMachine,
+        handleReorderMachines,
         sessionCatalogMachineIds,
         sessionUserMachineIds,
         handleUpdateDraftField,
@@ -112,6 +118,14 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
         return () => clearTimeout(timer)
     }, [clearPrNotice, latestPrNotice])
 
+    useEffect(() => {
+        if (!isKeyboardOpen) return
+        const timer = setTimeout(() => {
+            scrollViewRef.current?.scrollToEnd({ animated: true })
+        }, 80)
+        return () => clearTimeout(timer)
+    }, [isKeyboardOpen])
+
     const handleOpenTutorial = async (machineName: string) => {
         setMenuTarget(null)
         try {
@@ -129,7 +143,13 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
     }
 
     return (
-        <View style={{ flex: 1, backgroundColor: t.bg }}>
+        <View
+            style={{
+                flex: 1,
+                backgroundColor: t.bg,
+                paddingBottom: keyboardHeight,
+            }}
+        >
             <WorkoutHeader
                 elapsed={elapsed}
                 totalVolume={totalVolume}
@@ -194,120 +214,19 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
                 />
             ) : (
                 <>
-                    <View
-                        style={{
-                            backgroundColor: t.headerBg,
-                            borderBottomWidth: 1,
-                            borderBottomColor: t.border,
-                            paddingVertical: 10,
-                        }}
-                    >
-                        <ScrollView
-                            horizontal
-                            showsHorizontalScrollIndicator={false}
-                            contentContainerStyle={{
-                                paddingHorizontal: 16,
-                                gap: 8,
-                                alignItems: 'center',
-                            }}
-                        >
-                            {exercises.map((item, index) => {
-                                const isCurrent = index === currentIdx
-                                return (
-                                    <TouchableOpacity
-                                        key={item.machine.id}
-                                        activeOpacity={0.78}
-                                        onPress={() =>
-                                            handleSelectExercise(index)
-                                        }
-                                        style={{
-                                            flexDirection: 'row',
-                                            alignItems: 'center',
-                                            gap: 6,
-                                            paddingHorizontal: 12,
-                                            paddingVertical: 7,
-                                            borderRadius: 999,
-                                            backgroundColor: isCurrent
-                                                ? t.accent
-                                                : item.isComplete
-                                                  ? t.successBg
-                                                  : t.surface,
-                                            borderWidth: 1,
-                                            borderColor: isCurrent
-                                                ? t.accent
-                                                : item.isComplete
-                                                  ? t.success + '55'
-                                                  : t.border,
-                                            maxWidth: 180,
-                                        }}
-                                    >
-                                        <Text
-                                            numberOfLines={1}
-                                            style={{
-                                                color: isCurrent
-                                                    ? t.btnColor
-                                                    : item.isComplete
-                                                      ? t.success
-                                                      : t.textPrimary,
-                                                fontSize: 13,
-                                                fontWeight: '600',
-                                            }}
-                                        >
-                                            {index + 1}. {item.machine.name}
-                                        </Text>
-                                        {item.isComplete ? (
-                                            <Ionicons
-                                                name='checkmark-circle'
-                                                size={15}
-                                                color={
-                                                    isCurrent
-                                                        ? t.btnColor
-                                                        : t.success
-                                                }
-                                            />
-                                        ) : null}
-                                    </TouchableOpacity>
-                                )
-                            })}
-
-                            {!isPartyMode ? (
-                                <TouchableOpacity
-                                    activeOpacity={0.78}
-                                    onPress={() =>
-                                        setIsAddMachineModalVisible(true)
-                                    }
-                                    style={{
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        gap: 4,
-                                        paddingHorizontal: 12,
-                                        paddingVertical: 7,
-                                        borderRadius: 999,
-                                        backgroundColor: t.accentSoft,
-                                        borderWidth: 1,
-                                        borderColor: t.accent + '40',
-                                    }}
-                                >
-                                    <Ionicons
-                                        name='add'
-                                        size={16}
-                                        color={t.accent}
-                                    />
-                                    <Text
-                                        style={{
-                                            color: t.accent,
-                                            fontSize: 13,
-                                            fontWeight: '600',
-                                        }}
-                                    >
-                                        {translate('common.actions.add')}
-                                    </Text>
-                                </TouchableOpacity>
-                            ) : null}
-                        </ScrollView>
-                    </View>
+                    <WorkoutMachineStrip
+                        exercises={exercises}
+                        currentIdx={currentIdx}
+                        isPartyMode={isPartyMode}
+                        onSelectExercise={handleSelectExercise}
+                        onReorderExercises={handleReorderMachines}
+                        onPressAddMachine={() =>
+                            setIsAddMachineModalVisible(true)
+                        }
+                    />
 
                     <ScrollView
+                        ref={scrollViewRef}
                         style={{ flex: 1 }}
                         contentContainerStyle={{
                             padding: 16,
@@ -413,11 +332,12 @@ export default function WorkoutScreen(props: WorkoutScreenProps) {
                         restStartedAt={restStartedAt}
                         targetSeconds={restTargetSeconds}
                         remainingSeconds={restRemainingSeconds}
+                        keyboardHeight={keyboardHeight}
                         onAdjust={handleAdjustRestTimer}
                         onConfirmReady={handleSkipRestTimer}
                     />
 
-                    {currentExercise ? (
+                    {currentExercise && !isKeyboardOpen ? (
                         <WorkoutFooterActions
                             canGoBack={canGoPrev}
                             isLast={isLast}

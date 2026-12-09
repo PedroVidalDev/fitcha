@@ -40,7 +40,8 @@ export default function DayScreen(props: DayScreenProps) {
         handleCloseDeleteWorkoutModal,
         handleCloseDeleteMachineModal,
         handlePressMachine,
-        handleLongPressMachine,
+        handleDeleteMachineTarget,
+        handleReorderMachines,
         handleStartWorkout,
         handleEditWorkout,
         handleAddMachine,
@@ -72,7 +73,10 @@ export default function DayScreen(props: DayScreenProps) {
             <DayMachineList
                 machines={machines}
                 onPressMachine={handlePressMachine}
-                onLongPressMachine={handleLongPressMachine}
+                onDeleteMachine={handleDeleteMachineTarget}
+                onReorderMachines={(fromIndex, toIndex) =>
+                    void handleReorderMachines(fromIndex, toIndex)
+                }
             />
 
             {machines.length > 0 && (

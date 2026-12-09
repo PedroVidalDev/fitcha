@@ -8,6 +8,7 @@ import {
     getCachedWorkoutData,
     loadWorkoutData,
     removeMachineFromWorkout as removeMachineFromWorkoutRequest,
+    reorderWorkoutMachines as reorderWorkoutMachinesRequest,
     updateWorkoutPlan,
 } from '../services/workoutData'
 import { WorkoutMachineInput } from '../services/workouts'
@@ -95,6 +96,15 @@ export function useWorkouts() {
         [setWorkoutsFromData],
     )
 
+    const reorderWorkoutMachines = useCallback(
+        async (workoutId: number, machineIds: string[]) => {
+            await reorderWorkoutMachinesRequest(workoutId, machineIds)
+            const data = await getCachedWorkoutData()
+            setWorkoutsFromData(data)
+        },
+        [setWorkoutsFromData],
+    )
+
     useEffect(() => {
         refresh()
     }, [refresh])
@@ -106,6 +116,7 @@ export function useWorkouts() {
         deleteWorkout: remove,
         addMachineToWorkout,
         removeMachineFromWorkout,
+        reorderWorkoutMachines,
         refresh,
     }
 }

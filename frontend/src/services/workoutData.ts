@@ -28,6 +28,7 @@ import {
     deleteWorkout as deleteWorkoutRequest,
     getMyWorkouts,
     removeMachineFromWorkout as removeMachineFromWorkoutRequest,
+    reorderWorkoutMachines as reorderWorkoutMachinesRequest,
     updateWorkout as updateWorkoutRequest,
     WorkoutMachineInput,
 } from './workouts'
@@ -826,6 +827,19 @@ export async function removeMachineFromWorkout(
         await saveMachines(data.machines)
     }
     isWorkoutDataStale = true
+}
+
+export async function reorderWorkoutMachines(
+    workoutId: number,
+    machineIds: string[],
+) {
+    const workout = await reorderWorkoutMachinesRequest(workoutId, machineIds)
+    const data = await getNormalizedData()
+
+    upsertWorkout(data, workout)
+    await saveWorkouts(data.workouts, data.workoutOrder)
+
+    return workout
 }
 
 export async function saveWorkoutResults(results: WorkoutHistoryInput[]) {

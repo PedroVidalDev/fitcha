@@ -165,3 +165,25 @@ export async function removeMachineFromWorkout(
         )
     }
 }
+
+export async function reorderWorkoutMachines(
+    workoutId: number,
+    machineIds: string[],
+) {
+    ensureApiUrlConfigured()
+
+    try {
+        const response = await axiosApp.patch<WorkoutPlan>(
+            `/me/workouts/${workoutId}/machines/reorder`,
+            { machineIds },
+        )
+        return response.data
+    } catch (error) {
+        throw new Error(
+            getWorkoutErrorMessage(
+                error,
+                translateRuntime('services.workouts.reorderMachinesError'),
+            ),
+        )
+    }
+}

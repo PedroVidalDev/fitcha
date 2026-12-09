@@ -58,9 +58,24 @@ export function useWorkoutMachines(workoutId: number) {
         setIsLoading(false)
     }, [setMachinesFromData])
 
+    const setMachinesOrder = useCallback((orderedIds: string[]) => {
+        setMachines((previous) => {
+            const byId = new Map(previous.map((item) => [item.id, item]))
+            const ordered = orderedIds
+                .map((id) => byId.get(id))
+                .filter((item): item is MachineWithHistory => Boolean(item))
+            const seen = new Set(ordered.map((item) => item.id))
+            const remaining = previous.filter((item) => !seen.has(item.id))
+            return [...ordered, ...remaining]
+        })
+        setWorkout((previous) =>
+            previous ? { ...previous, machineIds: orderedIds } : previous,
+        )
+    }, [])
+
     useEffect(() => {
         refresh()
     }, [refresh])
 
-    return { workout, machines, refresh, isLoading }
+    return { workout, machines, refresh, setMachinesOrder, isLoading }
 }

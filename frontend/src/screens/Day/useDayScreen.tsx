@@ -1,8 +1,10 @@
 import { useWorkoutMachines } from '@/src/hooks/useWorkoutMachines'
 import { useWorkouts } from '@/src/hooks/useWorkouts'
 import { AddMachineOption } from '@/src/components/AddMachineModal/types'
+import { reorderList } from '@/src/utils/reorderList'
 import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useLayoutEffect, useState } from 'react'
+import { Alert } from 'react-native'
 import { useI18n } from '../../contexts/I18nContext'
 import { type DayDeleteTarget, type UseDayScreenParams } from './types'
 
@@ -12,11 +14,12 @@ export function useDayScreen(params: UseDayScreenParams) {
     const {
         addMachineToWorkout,
         removeMachineFromWorkout,
+        reorderWorkoutMachines,
         updateWorkout,
         deleteWorkout,
         refresh: refreshWorkouts,
     } = useWorkouts()
-    const { workout, machines, refresh, isLoading } =
+    const { workout, machines, refresh, setMachinesOrder, isLoading } =
         useWorkoutMachines(workoutId)
 
     const [deleteTarget, setDeleteTarget] = useState<DayDeleteTarget | null>(
@@ -74,9 +77,44 @@ export function useDayScreen(params: UseDayScreenParams) {
         [navigation],
     )
 
-    const handleLongPressMachine = useCallback((machine: DayDeleteTarget) => {
-        setDeleteTarget(machine)
-    }, [])
+    const handleDeleteMachineTarget = useCallback(
+        (machine: DayDeleteTarget) => {
+            setDeleteTarget(machine)
+        },
+        [],
+    )
+
+    const handleReorderMachines = useCallback(
+        async (fromIndex: number, toIndex: number) => {
+            if (fromIndex === toIndex) return
+
+            const nextMachines = reorderList(machines, fromIndex, toIndex)
+            if (nextMachines === machines) return
+
+            const nextOrderIds = nextMachines.map((item) => item.id)
+            setMachinesOrder(nextOrderIds)
+
+            try {
+                await reorderWorkoutMachines(workoutId, nextOrderIds)
+            } catch (error) {
+                await refresh()
+                Alert.alert(
+                    translate('day.title'),
+                    error instanceof Error
+                        ? error.message
+                        : translate('services.workouts.reorderMachinesError'),
+                )
+            }
+        },
+        [
+            machines,
+            refresh,
+            reorderWorkoutMachines,
+            setMachinesOrder,
+            translate,
+            workoutId,
+        ],
+    )
 
     const handleStartWorkout = useCallback(() => {
         navigation.navigate('Workout', { workoutId })
@@ -134,7 +172,8 @@ export function useDayScreen(params: UseDayScreenParams) {
         handleCloseDeleteWorkoutModal,
         handleCloseDeleteMachineModal,
         handlePressMachine,
-        handleLongPressMachine,
+        handleDeleteMachineTarget,
+        handleReorderMachines,
         handleStartWorkout,
         handleEditWorkout,
         handleAddMachine,

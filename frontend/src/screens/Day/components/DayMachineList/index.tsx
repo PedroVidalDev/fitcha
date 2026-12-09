@@ -1,46 +1,167 @@
 import { CategoryBadge } from '@/src/components/CategoryBadge'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { useMemo } from 'react'
-import { FlatList, Text, View } from 'react-native'
+import {
+    computeDragTargetIndex,
+    computeSiblingShift,
+    type DragAxisLayout,
+} from '@/src/utils/reorderList'
+import { Ionicons } from '@expo/vector-icons'
+import * as Haptics from 'expo-haptics'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { type LayoutChangeEvent, Text, View } from 'react-native'
+import { ScrollView } from 'react-native-gesture-handler'
+import { DraggableDayMachineItem } from './components/DraggableDayMachineItem'
 import { type DayMachineListProps } from './types'
-import { DayMachineCard } from '../DayMachineCard'
+
+const CARD_GAP = 12
+
+type DragState = {
+    fromIndex: number
+    hoverIndex: number
+    draggedHeight: number
+}
 
 export function DayMachineList(props: DayMachineListProps) {
-    const { machines, onPressMachine, onLongPressMachine } = props
+    const { machines, onPressMachine, onDeleteMachine, onReorderMachines } =
+        props
     const { t } = useTheme()
     const { t: translate } = useI18n()
+
+    const [dragState, setDragState] = useState<DragState | null>(null)
+    const dragStateRef = useRef<DragState | null>(null)
+    const layoutsByIdRef = useRef<Record<string, DragAxisLayout>>({})
+
     const categories = useMemo(
         () => [...new Set(machines.map((machine) => machine.categoryKey))],
         [machines],
     )
+    const canDrag = machines.length > 1
+
+    const handleCardLayout = useCallback(
+        (machineId: string, event: LayoutChangeEvent) => {
+            const { y, height } = event.nativeEvent.layout
+            layoutsByIdRef.current[machineId] = { start: y, size: height }
+        },
+        [],
+    )
+
+    const handleDragStart = useCallback(
+        (fromIndex: number) => {
+            const target = machines[fromIndex]
+            if (!target) return
+            const layout = layoutsByIdRef.current[target.id]
+            const nextState: DragState = {
+                fromIndex,
+                hoverIndex: fromIndex,
+                draggedHeight: layout?.size ?? 78,
+            }
+            dragStateRef.current = nextState
+            setDragState(nextState)
+        },
+        [machines],
+    )
+
+    const handleDragMove = useCallback(
+        (fromIndex: number, translationY: number) => {
+            const currentDrag = dragStateRef.current
+            if (!currentDrag || currentDrag.fromIndex !== fromIndex) return
+
+            const orderedLayouts = machines.map(
+                (item) => layoutsByIdRef.current[item.id],
+            )
+            const origin = orderedLayouts[fromIndex]
+            if (!origin) return
+
+            const dragCenter = origin.start + origin.size / 2 + translationY
+            const nextHoverIndex = computeDragTargetIndex(
+                dragCenter,
+                orderedLayouts,
+                fromIndex,
+            )
+
+            if (nextHoverIndex !== currentDrag.hoverIndex) {
+                void Haptics.selectionAsync().catch(() => {})
+                const nextState: DragState = {
+                    ...currentDrag,
+                    hoverIndex: nextHoverIndex,
+                }
+                dragStateRef.current = nextState
+                setDragState(nextState)
+            }
+        },
+        [machines],
+    )
+
+    const handleDragEnd = useCallback(
+        (fromIndex: number) => {
+            const currentDrag = dragStateRef.current
+            dragStateRef.current = null
+            setDragState(null)
+
+            if (
+                currentDrag &&
+                currentDrag.fromIndex === fromIndex &&
+                currentDrag.hoverIndex !== fromIndex
+            ) {
+                onReorderMachines(fromIndex, currentDrag.hoverIndex)
+            }
+        },
+        [onReorderMachines],
+    )
 
     return (
-        <FlatList
-            data={machines}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={{ gap: 12, paddingBottom: 100 }}
+        <ScrollView
+            style={{ flex: 1 }}
+            scrollEnabled={dragState === null}
+            contentContainerStyle={{ paddingBottom: 100 }}
             showsVerticalScrollIndicator={false}
-            ListHeaderComponent={
-                categories.length > 0 ? (
-                    <View
+        >
+            {categories.length > 0 ? (
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                        gap: 8,
+                        marginBottom: canDrag ? 10 : 14,
+                    }}
+                >
+                    {categories.map((categoryKey) => (
+                        <CategoryBadge
+                            key={categoryKey}
+                            categoryKey={categoryKey}
+                        />
+                    ))}
+                </View>
+            ) : null}
+
+            {canDrag ? (
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 6,
+                        marginBottom: 12,
+                    }}
+                >
+                    <Ionicons
+                        name='swap-vertical-outline'
+                        size={14}
+                        color={t.textDim}
+                    />
+                    <Text
                         style={{
-                            flexDirection: 'row',
-                            flexWrap: 'wrap',
-                            gap: 8,
-                            marginBottom: 14,
+                            color: t.textDim,
+                            fontSize: 12,
+                            fontWeight: '600',
                         }}
                     >
-                        {categories.map((categoryKey) => (
-                            <CategoryBadge
-                                key={categoryKey}
-                                categoryKey={categoryKey}
-                            />
-                        ))}
-                    </View>
-                ) : null
-            }
-            ListEmptyComponent={
+                        {translate('day.reorderHint')}
+                    </Text>
+                </View>
+            ) : null}
+
+            {machines.length === 0 ? (
                 <View
                     style={{
                         backgroundColor: t.inputBg,
@@ -70,15 +191,42 @@ export function DayMachineList(props: DayMachineListProps) {
                         {translate('day.emptyMachinesHint')}
                     </Text>
                 </View>
-            }
-            renderItem={({ item, index }) => (
-                <DayMachineCard
-                    item={item}
-                    index={index}
-                    onPress={() => onPressMachine(item.id)}
-                    onLongPress={() => onLongPressMachine(item)}
-                />
+            ) : (
+                <View style={{ gap: CARD_GAP }}>
+                    {machines.map((item, index) => {
+                        const isDragged = dragState?.fromIndex === index
+                        const shiftOffset = dragState
+                            ? computeSiblingShift(
+                                  index,
+                                  dragState.fromIndex,
+                                  dragState.hoverIndex,
+                                  dragState.draggedHeight,
+                                  CARD_GAP,
+                              )
+                            : 0
+
+                        return (
+                            <DraggableDayMachineItem
+                                key={item.id}
+                                item={item}
+                                index={index}
+                                canDrag={canDrag}
+                                isDragged={isDragged}
+                                isAnyDragging={dragState !== null}
+                                shiftOffset={shiftOffset}
+                                onLayout={(event) =>
+                                    handleCardLayout(item.id, event)
+                                }
+                                onPress={() => onPressMachine(item.id)}
+                                onDelete={() => onDeleteMachine(item)}
+                                onDragStart={handleDragStart}
+                                onDragMove={handleDragMove}
+                                onDragEnd={handleDragEnd}
+                            />
+                        )
+                    })}
+                </View>
             )}
-        />
+        </ScrollView>
     )
 }
