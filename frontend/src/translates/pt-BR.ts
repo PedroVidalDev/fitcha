@@ -128,6 +128,8 @@ export const ptBR = {
     'profile.language.title': 'Idioma do app',
     'profile.theme.title': 'Aparência',
     'profile.theme.description': 'Escolha como o app deve ser exibido.',
+    'profile.theme.system': 'Automático (sistema)',
+    'profile.theme.systemHint': 'Acompanha o tema claro ou escuro do celular',
     'profile.theme.dark': 'Tema escuro',
     'profile.theme.light': 'Tema claro',
     'profile.restInterval.title': 'Intervalo de descanso',
@@ -350,6 +352,8 @@ export const ptBR = {
     'day.remove.title': 'Remover máquina',
     'day.remove.message':
         'Remover "{name}" deste treino? O histórico será mantido se ela continuar em outro treino.',
+    'day.removeAccessibility': 'Remover máquina',
+    'day.reorderHint': 'Segure e arraste para mudar a ordem',
     'day.removeWorkout.title': 'Remover treino',
     'day.removeWorkout.message':
         'Remover o treino "{name}"? As máquinas sem histórico e sem uso em outros treinos também serão limpas.',
@@ -735,6 +739,8 @@ export const ptBR = {
         'Não foi possível adicionar a máquina ao treino',
     'services.workouts.removeMachineError':
         'Não foi possível remover a máquina do treino',
+    'services.workouts.reorderMachinesError':
+        'Não foi possível reordenar as máquinas do treino',
     'services.machines.loadError': 'Não foi possível carregar as máquinas',
     'services.machines.updateError': 'Não foi possível atualizar a máquina',
     'services.history.loadError': 'Não foi possível carregar o histórico',

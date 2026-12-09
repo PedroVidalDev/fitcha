@@ -130,6 +130,8 @@ export const enUS: TranslationDictionary = {
     'profile.language.title': 'App language',
     'profile.theme.title': 'Appearance',
     'profile.theme.description': 'Choose how the app should be displayed.',
+    'profile.theme.system': 'Automatic (system)',
+    'profile.theme.systemHint': 'Follows your device light or dark theme',
     'profile.theme.dark': 'Dark theme',
     'profile.theme.light': 'Light theme',
     'profile.restInterval.title': 'Rest interval',
@@ -349,6 +351,8 @@ export const enUS: TranslationDictionary = {
     'day.remove.title': 'Remove machine',
     'day.remove.message':
         'Remove "{name}" from this workout? History will be kept if it is still in another workout.',
+    'day.removeAccessibility': 'Remove machine',
+    'day.reorderHint': 'Press and drag to reorder',
     'day.removeWorkout.title': 'Remove workout',
     'day.removeWorkout.message':
         'Remove the workout "{name}"? Machines without history and without use in other workouts will also be cleaned up.',
@@ -730,6 +734,8 @@ export const enUS: TranslationDictionary = {
         'Unable to add the machine to the workout',
     'services.workouts.removeMachineError':
         'Unable to remove the machine from the workout',
+    'services.workouts.reorderMachinesError':
+        'Unable to reorder workout machines',
     'services.machines.loadError': 'Unable to load the machines',
     'services.machines.updateError': 'Unable to update the machine',
     'services.history.loadError': 'Unable to load the history',

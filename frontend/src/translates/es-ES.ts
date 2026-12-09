@@ -131,6 +131,8 @@ export const esES: TranslationDictionary = {
     'profile.language.title': 'Idioma de la app',
     'profile.theme.title': 'Apariencia',
     'profile.theme.description': 'Elige cómo se debe mostrar la aplicación.',
+    'profile.theme.system': 'Automático (sistema)',
+    'profile.theme.systemHint': 'Sigue el tema claro u oscuro del dispositivo',
     'profile.theme.dark': 'Tema oscuro',
     'profile.theme.light': 'Tema claro',
     'profile.restInterval.title': 'Intervalo de descanso',
@@ -353,6 +355,8 @@ export const esES: TranslationDictionary = {
     'day.remove.title': 'Eliminar maquina',
     'day.remove.message':
         'Eliminar "{name}" de este entrenamiento? El historial se mantendra si sigue en otro entrenamiento.',
+    'day.removeAccessibility': 'Eliminar máquina',
+    'day.reorderHint': 'Mantén presionado y arrastra para cambiar el orden',
     'day.removeWorkout.title': 'Eliminar entrenamiento',
     'day.removeWorkout.message':
         'Eliminar el entrenamiento "{name}"? Las maquinas sin historial y sin uso en otros entrenamientos tambien se limpiaran.',
@@ -744,6 +748,8 @@ export const esES: TranslationDictionary = {
         'No fue posible agregar la maquina al entrenamiento',
     'services.workouts.removeMachineError':
         'No fue posible eliminar la maquina del entrenamiento',
+    'services.workouts.reorderMachinesError':
+        'No fue posible reordenar las máquinas del entrenamiento',
     'services.machines.loadError': 'No fue posible cargar las maquinas',
     'services.machines.updateError': 'No fue posible actualizar la maquina',
     'services.history.loadError': 'No fue posible cargar el historial',

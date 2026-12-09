@@ -42,7 +42,7 @@ type Navigation = CompositeNavigationProp<
 export default function ProfileScreen(props: ProfileScreenProps) {
     void props
 
-    const { t: theme } = useTheme()
+    const { t: theme, preference } = useTheme()
     const { user, logout, refreshUser } = useAuth()
     const { locale, t } = useI18n()
     const navigation = useNavigation<Navigation>()
@@ -115,9 +115,11 @@ export default function ProfileScreen(props: ProfileScreenProps) {
     const preferencesSubtitle = t('profile.preferences.subtitle', {
         rest: formatRestIntervalLabel(restIntervalSeconds),
         theme: t(
-            theme.mode === 'dark'
-                ? 'profile.theme.dark'
-                : 'profile.theme.light',
+            preference === 'system'
+                ? 'profile.theme.system'
+                : theme.mode === 'dark'
+                  ? 'profile.theme.dark'
+                  : 'profile.theme.light',
         ),
         language: localeLabels[locale],
     })

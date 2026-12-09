@@ -14,9 +14,10 @@ import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useState } from 'react'
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { THEME_OPTIONS } from './consts'
 
 export default function ProfilePreferencesScreen() {
-    const { t: theme, toggle } = useTheme()
+    const { t: theme, preference, setPreference } = useTheme()
     const { locale, setLocale, t } = useI18n()
     const [restIntervalSeconds, setRestIntervalSeconds] = useState(
         DEFAULT_REST_INTERVAL_SECONDS,
@@ -55,54 +56,95 @@ export default function ProfilePreferencesScreen() {
                         description={t('profile.theme.description')}
                     />
 
-                    <TouchableOpacity
-                        activeOpacity={0.8}
-                        onPress={toggle}
-                        style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            backgroundColor: theme.accentSoft,
-                            borderRadius: 12,
-                            paddingHorizontal: 14,
-                            paddingVertical: 13,
-                            borderWidth: 1,
-                            borderColor: theme.accent + '45',
-                        }}
-                    >
-                        <View
-                            style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                gap: 10,
-                            }}
-                        >
-                            <Ionicons
-                                name={theme.mode === 'dark' ? 'moon' : 'sunny'}
-                                size={20}
-                                color={theme.accent}
-                            />
-                            <Text
-                                style={{
-                                    color: theme.textPrimary,
-                                    fontSize: 15,
-                                    fontWeight: '700',
-                                }}
-                            >
-                                {t(
-                                    theme.mode === 'dark'
-                                        ? 'profile.theme.dark'
-                                        : 'profile.theme.light',
-                                )}
-                            </Text>
-                        </View>
+                    <View style={{ gap: 10 }}>
+                        {THEME_OPTIONS.map((option) => {
+                            const isActive = preference === option.key
 
-                        <Ionicons
-                            name='swap-horizontal'
-                            size={18}
-                            color={theme.textMuted}
-                        />
-                    </TouchableOpacity>
+                            return (
+                                <TouchableOpacity
+                                    key={option.key}
+                                    activeOpacity={0.8}
+                                    onPress={() => setPreference(option.key)}
+                                >
+                                    <View
+                                        style={{
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            backgroundColor: isActive
+                                                ? theme.chipBg
+                                                : theme.card,
+                                            borderRadius: 16,
+                                            paddingHorizontal: 16,
+                                            paddingVertical: 14,
+                                            borderWidth: 0.5,
+                                            borderColor: isActive
+                                                ? theme.accent
+                                                : theme.border,
+                                            gap: 12,
+                                        }}
+                                    >
+                                        <View
+                                            style={{
+                                                flexDirection: 'row',
+                                                alignItems: 'center',
+                                                gap: 12,
+                                                flex: 1,
+                                            }}
+                                        >
+                                            <Ionicons
+                                                name={option.icon}
+                                                size={20}
+                                                color={
+                                                    isActive
+                                                        ? theme.accent
+                                                        : theme.textMuted
+                                                }
+                                            />
+                                            <View style={{ flex: 1 }}>
+                                                <Text
+                                                    style={{
+                                                        color: isActive
+                                                            ? theme.textPrimary
+                                                            : theme.textMuted,
+                                                        fontSize: 15,
+                                                        fontWeight: '800',
+                                                    }}
+                                                >
+                                                    {t(option.labelKey)}
+                                                </Text>
+                                                {option.hintKey ? (
+                                                    <Text
+                                                        style={{
+                                                            color: theme.textDim,
+                                                            fontSize: 11,
+                                                            marginTop: 2,
+                                                        }}
+                                                    >
+                                                        {t(option.hintKey)}
+                                                    </Text>
+                                                ) : null}
+                                            </View>
+                                        </View>
+
+                                        <Ionicons
+                                            name={
+                                                isActive
+                                                    ? 'checkmark-circle'
+                                                    : 'ellipse-outline'
+                                            }
+                                            size={20}
+                                            color={
+                                                isActive
+                                                    ? theme.accent
+                                                    : theme.textDim
+                                            }
+                                        />
+                                    </View>
+                                </TouchableOpacity>
+                            )
+                        })}
+                    </View>
                 </ProfileCard>
 
                 <ProfileLanguageSection
