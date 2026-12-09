@@ -179,3 +179,32 @@ func (c *WorkoutController) RemoveMachine(ctx *gin.Context) {
 		RemovedMachine: removedMachine,
 	})
 }
+
+func (c *WorkoutController) ReorderMachines(ctx *gin.Context) {
+	var input dtos.ReorderWorkoutMachinesType
+
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
+	userID, err := getAuthenticatedUserID(ctx)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusUnauthorized, err)
+		return
+	}
+
+	workoutID, err := getUintParam(ctx, "workoutId")
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, errors.New("treino invalido"))
+		return
+	}
+
+	workout, err := c.service.ReorderMachines(userID, workoutID, input.MachineIDs)
+	if err != nil {
+		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
+	ctx.JSON(http.StatusOK, dtos.FromWorkoutModel(workout))
+}

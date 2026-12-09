@@ -18,6 +18,8 @@ type IWorkoutRepository interface {
 	ShiftPositionsAfter(userID uint, position int) error
 	CreateAssignment(assignment models.WorkoutMachine) (models.WorkoutMachine, error)
 	DeleteAssignment(workoutID uint, userMachineID string) error
+	ReorderAssignments(workoutID uint, orderedUserMachineIDs []string) error
+	NormalizeAssignmentPositions(workoutID uint) error
 	CountAssignmentsByUserMachineID(userMachineID string) (int64, error)
 	ReplaceMachineAssignmentsByUserID(userID uint, sourceUserMachineID string, targetUserMachineID string) ([]models.Workout, error)
 }
@@ -36,7 +38,7 @@ func (r *workoutRepository) FindByUserID(userID uint) ([]models.Workout, error) 
 	err := r.db.
 		Where("user_id = ?", userID).
 		Preload("MachineAssignments", func(db *gorm.DB) *gorm.DB {
-			return db.Order("position asc")
+			return db.Order("position asc, id asc")
 		}).
 		Order("position asc, created_at asc").
 		Find(&workouts).
@@ -54,7 +56,7 @@ func (r *workoutRepository) FindByIDAndUserID(workoutID uint, userID uint) (mode
 	err := r.db.
 		Where("id = ? AND user_id = ?", workoutID, userID).
 		Preload("MachineAssignments", func(db *gorm.DB) *gorm.DB {
-			return db.Order("position asc")
+			return db.Order("position asc, id asc")
 		}).
 		First(&workout).
 		Error
@@ -116,6 +118,45 @@ func (r *workoutRepository) CreateAssignment(assignment models.WorkoutMachine) (
 
 func (r *workoutRepository) DeleteAssignment(workoutID uint, userMachineID string) error {
 	return r.db.Where("workout_id = ? AND user_machine_id = ?", workoutID, userMachineID).Delete(&models.WorkoutMachine{}).Error
+}
+
+func (r *workoutRepository) ReorderAssignments(workoutID uint, orderedUserMachineIDs []string) error {
+	for position, userMachineID := range orderedUserMachineIDs {
+		if err := r.db.Model(&models.WorkoutMachine{}).
+			Where("workout_id = ? AND user_machine_id = ?", workoutID, userMachineID).
+			Update("position", position).
+			Error; err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (r *workoutRepository) NormalizeAssignmentPositions(workoutID uint) error {
+	var assignments []models.WorkoutMachine
+	if err := r.db.
+		Where("workout_id = ?", workoutID).
+		Order("position asc, id asc").
+		Find(&assignments).
+		Error; err != nil {
+		return err
+	}
+
+	for index, assignment := range assignments {
+		if assignment.Position == index {
+			continue
+		}
+
+		if err := r.db.Model(&models.WorkoutMachine{}).
+			Where("id = ?", assignment.ID).
+			Update("position", index).
+			Error; err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func (r *workoutRepository) CountAssignmentsByUserMachineID(userMachineID string) (int64, error) {

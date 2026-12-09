@@ -15,5 +15,6 @@ func RegisterWorkoutRoutes(r *gin.Engine, controller *controllers.WorkoutControl
 	authenticated.PATCH("/:workoutId", controller.Update)
 	authenticated.DELETE("/:workoutId", controller.Delete)
 	authenticated.POST("/:workoutId/machines", controller.AddMachine)
+	authenticated.PATCH("/:workoutId/machines/reorder", controller.ReorderMachines)
 	authenticated.DELETE("/:workoutId/machines/:machineId", controller.RemoveMachine)
 }

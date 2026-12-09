@@ -253,6 +253,10 @@ func (s *WorkoutService) RemoveMachine(userID uint, workoutID uint, machineID st
 			return err
 		}
 
+		if err := workoutRepo.NormalizeAssignmentPositions(currentWorkout.ID); err != nil {
+			return err
+		}
+
 		assignmentsCount, err := workoutRepo.CountAssignmentsByUserMachineID(machineID)
 		if err != nil {
 			return err
@@ -285,6 +289,45 @@ func (s *WorkoutService) RemoveMachine(userID uint, workoutID uint, machineID st
 	}
 
 	return workout, removedMachine, nil
+}
+
+func (s *WorkoutService) ReorderMachines(userID uint, workoutID uint, machineIDs []string) (models.Workout, error) {
+	var workout models.Workout
+
+	err := s.db.Transaction(func(tx *gorm.DB) error {
+		workoutRepo := repositories.NewWorkoutRepository(tx)
+
+		currentWorkout, err := workoutRepo.FindByIDAndUserID(workoutID, userID)
+		if err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return errors.New("treino nao encontrado")
+			}
+
+			return err
+		}
+
+		orderedIDs, err := validateWorkoutMachineOrder(currentWorkout.MachineAssignments, machineIDs)
+		if err != nil {
+			return err
+		}
+
+		if err := workoutRepo.ReorderAssignments(currentWorkout.ID, orderedIDs); err != nil {
+			return err
+		}
+
+		updatedWorkout, err := workoutRepo.FindByIDAndUserID(workoutID, userID)
+		if err != nil {
+			return err
+		}
+
+		workout = updatedWorkout
+		return nil
+	})
+	if err != nil {
+		return models.Workout{}, err
+	}
+
+	return workout, nil
 }
 
 func (s *WorkoutService) ReplaceAll(userID uint, inputWorkouts []ReplaceWorkoutInput) ([]models.Workout, []models.UserMachine, error) {
@@ -364,6 +407,39 @@ func replaceWorkoutsInTx(tx *gorm.DB, userID uint, normalizedWorkouts []ReplaceW
 	}
 
 	return updatedWorkouts, userMachines, nil
+}
+
+func validateWorkoutMachineOrder(assignments []models.WorkoutMachine, requestedIDs []string) ([]string, error) {
+	if len(requestedIDs) != len(assignments) {
+		return nil, errors.New("a lista de maquinas deve conter todas as maquinas do treino")
+	}
+
+	expected := make(map[string]struct{}, len(assignments))
+	for _, assignment := range assignments {
+		expected[assignment.UserMachineID] = struct{}{}
+	}
+
+	seen := make(map[string]struct{}, len(requestedIDs))
+	orderedIDs := make([]string, 0, len(requestedIDs))
+	for _, rawID := range requestedIDs {
+		id := strings.TrimSpace(rawID)
+		if id == "" {
+			return nil, errors.New("maquina invalida na ordenacao")
+		}
+
+		if _, exists := expected[id]; !exists {
+			return nil, errors.New("maquina nao vinculada a este treino")
+		}
+
+		if _, duplicate := seen[id]; duplicate {
+			return nil, errors.New("maquinas duplicadas na ordenacao nao sao permitidas")
+		}
+
+		seen[id] = struct{}{}
+		orderedIDs = append(orderedIDs, id)
+	}
+
+	return orderedIDs, nil
 }
 
 func normalizeCreateWorkoutInput(input CreateWorkoutInput) (CreateWorkoutInput, error) {
