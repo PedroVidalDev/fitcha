@@ -7,20 +7,30 @@
         <div>
             <span class="eyebrow">Base do aplicativo</span>
             <h2>Clientes</h2>
-            <p>Consulte cadastros, créditos e a situação de verificação das contas.</p>
+            <p>Consulte cadastros, resumo de treinos, créditos e a situação de verificação das contas.</p>
         </div>
         <a class="button button-primary" th:href="@{/clients/new}">Novo cliente</a>
     </div>
 
     <article class="panel">
         <div class="panel-toolbar">
-            <label class="search-field">
-                <span aria-hidden="true">⌕</span>
-                <input type="search" placeholder="Buscar por nome ou e-mail" data-table-search="clients-table">
-            </label>
+            <form class="search-form" method="get" th:action="@{/clients}">
+                <input type="hidden" name="size" th:value="${pageInfo.pageSize}">
+                <label class="search-field">
+                    <span aria-hidden="true">⌕</span>
+                    <input type="search"
+                           name="q"
+                           th:value="${query}"
+                           placeholder="Buscar por nome ou e-mail">
+                </label>
+                <button class="button button-secondary button-compact" type="submit">Buscar</button>
+                <a class="button button-ghost button-compact"
+                   th:if="${!#strings.isEmpty(query)}"
+                   th:href="@{/clients(size=${pageInfo.pageSize})}">Limpar</a>
+            </form>
             <span class="result-count">
-                <strong th:text="${clients.size()}">0</strong>
-                <span th:text="${clients.size() == 1 ? 'cliente' : 'clientes'}">clientes</span>
+                <strong th:text="${pageInfo.totalElements}">0</strong>
+                <span th:text="${pageInfo.totalElements == 1 ? 'cliente' : 'clientes'}">clientes</span>
             </span>
         </div>
 
@@ -35,18 +45,27 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="client : ${clients}"
-                        data-search-row
-                        th:attr="data-search-value=${client.name + ' ' + client.email}">
+                    <tr th:each="client : ${clients}">
                         <td>
-                            <div class="identity-cell">
+                            <a class="identity-cell identity-link" th:href="@{/clients/{id}(id=${client.id})}">
+                                <span class="avatar-slot" th:if="${client.hasAvatar()}">
+                                    <img class="list-avatar-img"
+                                         th:src="${client.avatar}"
+                                         th:alt="${client.name}"
+                                         loading="lazy"
+                                         data-avatar-img>
+                                    <span class="list-avatar cyan is-hidden"
+                                          data-avatar-fallback
+                                          th:text="${client.initial()}">C</span>
+                                </span>
                                 <span class="list-avatar cyan"
-                                      th:text="${#strings.isEmpty(client.name) ? '?' : #strings.substring(client.name, 0, 1).toUpperCase()}">C</span>
+                                      th:unless="${client.hasAvatar()}"
+                                      th:text="${client.initial()}">C</span>
                                 <span>
                                     <strong th:text="${client.name}">Nome</strong>
                                     <small th:text="${client.email}">cliente@email.com</small>
                                 </span>
-                            </div>
+                            </a>
                         </td>
                         <td>
                             <strong class="credit-value" th:text="${client.credits}">0</strong>
@@ -65,6 +84,8 @@
                         </td>
                         <td>
                             <div class="row-actions">
+                                <a class="button button-secondary button-small"
+                                   th:href="@{/clients/{id}(id=${client.id})}">Visualizar</a>
                                 <a class="button button-ghost button-small"
                                    th:href="@{/clients/{id}/edit(id=${client.id})}">Editar</a>
                                 <form th:action="@{/clients/{id}/delete(id=${client.id})}"
@@ -79,7 +100,16 @@
             </table>
         </div>
 
-        <div class="empty-state" th:if="${clients.isEmpty()}">
+        <div th:replace="~{fragments/pagination :: pagination(${pageInfo})}"></div>
+
+        <div class="empty-state" th:if="${clients.isEmpty() and !#strings.isEmpty(query)}">
+            <span class="empty-icon cyan" aria-hidden="true">⌕</span>
+            <h3>Nenhum cliente encontrado</h3>
+            <p th:text="${'Nenhum resultado para &quot;' + query + '&quot;.'}">Nenhum resultado para a busca.</p>
+            <a class="button button-secondary" th:href="@{/clients(size=${pageInfo.pageSize})}">Limpar busca</a>
+        </div>
+
+        <div class="empty-state" th:if="${clients.isEmpty() and #strings.isEmpty(query)}">
             <span class="empty-icon cyan" aria-hidden="true">C</span>
             <h3>Nenhum cliente cadastrado</h3>
             <p>Adicione o primeiro cliente à sua base.</p>

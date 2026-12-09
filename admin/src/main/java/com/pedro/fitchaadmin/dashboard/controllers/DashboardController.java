@@ -38,7 +38,7 @@ public class DashboardController {
         model.addAttribute("activeUserCount", activeUserCount);
         model.addAttribute("clientCount", clientService.countClients());
         model.addAttribute("machineCount", machineService.countMachines());
-        model.addAttribute("clients", clientService.getClients().stream().limit(5).toList());
+        model.addAttribute("clients", clientService.getRecentClients(5));
         model.addAttribute(
                 "activeUserPercentage",
                 userCount == 0 ? 0 : Math.round((activeUserCount * 100.0) / userCount)

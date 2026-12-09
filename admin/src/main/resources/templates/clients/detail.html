@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${summary.client.name}, 'clients', ~{::section})}">
+<section class="page-stack">
+    <div class="page-heading compact-heading">
+        <div>
+            <a class="back-link" th:href="@{/clients}">← Voltar para clientes</a>
+            <span class="eyebrow">Resumo do cliente</span>
+        </div>
+        <div class="hero-actions">
+            <a class="button button-secondary" th:href="@{/clients/{id}/edit(id=${summary.client.id})}">Editar cadastro</a>
+        </div>
+    </div>
+
+    <article class="client-profile-hero">
+        <div class="client-profile-identity">
+            <span class="avatar-slot avatar-slot-lg" th:if="${summary.client.hasAvatar()}">
+                <img class="profile-avatar-img"
+                     th:src="${summary.client.avatar}"
+                     th:alt="${summary.client.name}"
+                     data-avatar-img>
+                <span class="profile-avatar-fallback is-hidden"
+                      data-avatar-fallback
+                      th:text="${summary.client.initial()}">C</span>
+            </span>
+            <span class="profile-avatar-fallback"
+                  th:unless="${summary.client.hasAvatar()}"
+                  th:text="${summary.client.initial()}">C</span>
+
+            <div class="client-profile-copy">
+                <div class="client-profile-title-row">
+                    <h2 th:text="${summary.client.name}">Nome do cliente</h2>
+                    <span class="status-badge"
+                          th:classappend="${summary.client.verified} ? ' is-active' : ' is-inactive'">
+                        <span></span>
+                        <span th:text="${summary.client.verified ? 'Verificado' : 'Pendente'}">Verificado</span>
+                    </span>
+                </div>
+                <p class="client-profile-email" th:text="${summary.client.email}">cliente@email.com</p>
+                <div class="client-profile-meta">
+                    <span th:text="${'ID #' + summary.client.id}">ID #1</span>
+                    <span th:if="${summary.client.createdAt != null}"
+                          th:text="${'Desde ' + #temporals.format(summary.client.createdAt, 'dd/MM/yyyy')}">Desde 01/01/2026</span>
+                    <span th:text="${summary.client.credits + (summary.client.credits == 1 ? ' crédito' : ' créditos')}">0 créditos</span>
+                    <span th:if="${summary.hasLastWorkout()}"
+                          th:text="${'Último treino: ' + summary.lastWorkoutLabel}">Último treino: Hoje</span>
+                    <span th:unless="${summary.hasLastWorkout()}">Nenhum treino registrado ainda</span>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <div class="metric-grid">
+        <article class="metric-card metric-orange">
+            <div class="metric-card-top">
+                <span class="metric-label">Sequência atual</span>
+                <span class="metric-symbol" aria-hidden="true">S</span>
+            </div>
+            <strong class="metric-value" th:text="${summary.streak + (summary.streak == 1 ? ' dia' : ' dias')}">0 dias</strong>
+            <span class="metric-caption" th:text="${summary.recentWorkoutDays + '/7 dias nos últimos 7 dias'}">0/7 dias nos últimos 7 dias</span>
+        </article>
+
+        <article class="metric-card metric-cyan">
+            <div class="metric-card-top">
+                <span class="metric-label">Treinos cadastrados</span>
+                <span class="metric-symbol" aria-hidden="true">T</span>
+            </div>
+            <strong class="metric-value" th:text="${summary.totalWorkouts}">0</strong>
+            <span class="metric-caption" th:text="${summary.totalMachines + (summary.totalMachines == 1 ? ' exercício cadastrado' : ' exercícios cadastrados')}">0 exercícios cadastrados</span>
+        </article>
+
+        <article class="metric-card metric-purple">
+            <div class="metric-card-top">
+                <span class="metric-label">Sessões registradas</span>
+                <span class="metric-symbol" aria-hidden="true">H</span>
+            </div>
+            <strong class="metric-value" th:text="${summary.totalSessions}">0</strong>
+            <span class="metric-caption" th:text="${summary.totalWorkoutDays + (summary.totalWorkoutDays == 1 ? ' dia ativo no histórico' : ' dias ativos no histórico')}">0 dias ativos</span>
+        </article>
+
+        <article class="metric-card metric-green">
+            <div class="metric-card-top">
+                <span class="metric-label">Frequência (30 dias)</span>
+                <span class="metric-symbol" aria-hidden="true">F</span>
+            </div>
+            <strong class="metric-value" th:text="${summary.monthlyWorkoutDays}">0</strong>
+            <span class="metric-caption">Dias com treino nos últimos 30 dias</span>
+        </article>
+    </div>
+
+    <div class="dashboard-grid">
+        <article class="panel">
+            <div class="panel-header">
+                <div>
+                    <span class="eyebrow">Consistência semanal</span>
+                    <h3>Atividade nos últimos 7 dias</h3>
+                </div>
+                <span class="result-count">
+                    <strong th:text="${summary.recentWorkoutDays}">0</strong>
+                    <span>de 7 dias</span>
+                </span>
+            </div>
+            <div class="panel-body">
+                <div class="weekly-strip">
+                    <div class="weekly-day"
+                         th:each="day : ${summary.weekActivity}"
+                         th:classappend="${(day.trained ? ' is-trained' : '') + (day.today ? ' is-today' : '')}">
+                        <span class="weekly-day-label" th:text="${day.weekdayLabel}">Seg</span>
+                        <span class="weekly-day-circle" th:text="${day.dayNumber}">12</span>
+                        <span class="weekly-day-dot" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <article class="panel">
+            <div class="panel-header">
+                <div>
+                    <span class="eyebrow">Destaques e recordes</span>
+                    <h3>Exercícios mais realizados</h3>
+                </div>
+            </div>
+
+            <div class="compact-list" th:if="${!summary.topMachines.isEmpty()}">
+                <a class="compact-list-item"
+                   th:each="machine : ${summary.topMachines}"
+                   th:href="@{/clients/{clientId}/machines/{machineId}(clientId=${summary.client.id}, machineId=${machine.userMachineId})}">
+                    <img th:if="${machine.hasPhoto()}"
+                         class="list-machine-photo"
+                         th:src="${machine.photo}"
+                         th:alt="${machine.name}"
+                         loading="lazy">
+                    <span th:unless="${machine.hasPhoto()}" class="list-avatar" aria-hidden="true">E</span>
+                    <span class="compact-list-copy">
+                        <strong th:text="${machine.name}">Supino reto</strong>
+                        <small th:text="${machine.categoryLabel() + ' · ' + machine.sessionCount + (machine.sessionCount == 1 ? ' sessão' : ' sessões')}">Peito · 10 sessões</small>
+                    </span>
+                    <span class="record-highlight">
+                        <strong th:text="${machine.bestMetricText()}">1.200 kg</strong>
+                        <small th:if="${machine.isWeightMetric() and machine.bestMaxWeight > 0}"
+                               th:text="${'Máx ' + machine.bestMaxWeightText()}">Máx 80 kg</small>
+                        <small th:unless="${machine.isWeightMetric() and machine.bestMaxWeight > 0}">Melhor recorde</small>
+                    </span>
+                </a>
+            </div>
+
+            <div class="empty-state compact" th:if="${summary.topMachines.isEmpty()}">
+                <span class="empty-icon" aria-hidden="true">R</span>
+                <h4>Sem registros de treino</h4>
+                <p>Os destaques e recordes aparecerão aqui assim que o cliente registrar sessões.</p>
+            </div>
+        </article>
+    </div>
+
+    <section class="page-stack">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Planejamento do cliente</span>
+                <h3>Treinos cadastrados</h3>
+            </div>
+            <span class="result-count">
+                <strong th:text="${summary.totalWorkouts}">0</strong>
+                <span th:text="${summary.totalWorkouts == 1 ? 'treino' : 'treinos'}">treinos</span>
+            </span>
+        </div>
+
+        <div class="workout-cards-grid" th:if="${!summary.workouts.isEmpty()}">
+            <article class="panel workout-card" th:each="workout : ${summary.workouts}">
+                <div class="panel-header">
+                    <div class="workout-card-title">
+                        <span class="eyebrow" th:text="${workout.machineCount() + (workout.machineCount() == 1 ? ' exercício' : ' exercícios') + ' · ' + workout.totalSessions() + (workout.totalSessions() == 1 ? ' sessão' : ' sessões')}">5 exercícios</span>
+                        <h3 th:text="${workout.title}">Treino A</h3>
+                        <p class="workout-card-desc" th:if="${workout.hasDescription()}" th:text="${workout.description}">Descrição do treino</p>
+                    </div>
+                    <a class="button button-secondary button-small"
+                       th:href="@{/clients/{clientId}/workouts/{workoutId}(clientId=${summary.client.id}, workoutId=${workout.id})}">
+                        Abrir treino →
+                    </a>
+                </div>
+
+                <div class="compact-list" th:if="${!workout.machines.isEmpty()}">
+                    <a class="compact-list-item"
+                       th:each="machine : ${workout.machines}"
+                       th:href="@{/clients/{clientId}/machines/{machineId}(clientId=${summary.client.id}, machineId=${machine.id}, workoutId=${workout.id})}">
+                        <img th:if="${machine.hasPhoto()}"
+                             class="list-machine-photo"
+                             th:src="${machine.photo}"
+                             th:alt="${machine.name}"
+                             loading="lazy">
+                        <span th:unless="${machine.hasPhoto()}" class="list-avatar" aria-hidden="true">M</span>
+                        <span class="compact-list-copy">
+                            <strong th:text="${machine.name}">Exercício</strong>
+                            <small th:text="${machine.categoryLabel() + ' · ' + machine.sessionCount + (machine.sessionCount == 1 ? ' sessão' : ' sessões')}">Peito · 3 sessões</small>
+                        </span>
+                        <span class="record-highlight" th:if="${machine.hasRecord()}">
+                            <strong th:text="${machine.recordEntry.formattedMetric()}">900 kg</strong>
+                            <small>Recorde</small>
+                        </span>
+                        <span class="table-subtle" th:unless="${machine.hasRecord()}">Sem histórico</span>
+                        <span class="list-arrow" aria-hidden="true">→</span>
+                    </a>
+                </div>
+
+                <div class="empty-state compact" th:if="${workout.machines.isEmpty()}">
+                    <p>Nenhum exercício vinculado a este treino.</p>
+                </div>
+            </article>
+        </div>
+
+        <article class="panel" th:if="${summary.workouts.isEmpty()}">
+            <div class="empty-state compact">
+                <span class="empty-icon" aria-hidden="true">T</span>
+                <h4>Nenhum treino cadastrado</h4>
+                <p>Este cliente ainda não criou fichas de treino no aplicativo.</p>
+            </div>
+        </article>
+    </section>
+
+    <article class="panel" th:if="${!summary.unassignedMachines.isEmpty()}">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">Fora das fichas atuais</span>
+                <h3>Outros exercícios do cliente</h3>
+            </div>
+            <span class="result-count">
+                <strong th:text="${summary.unassignedMachines.size()}">0</strong>
+                <span th:text="${summary.unassignedMachines.size() == 1 ? 'exercício' : 'exercícios'}">exercícios</span>
+            </span>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Exercício</th>
+                        <th>Categoria</th>
+                        <th>Sessões</th>
+                        <th>Melhor recorde</th>
+                        <th>Último registro</th>
+                        <th class="actions-column">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="machine : ${summary.unassignedMachines}">
+                        <td>
+                            <div class="identity-cell">
+                                <img th:if="${machine.hasPhoto()}"
+                                     class="list-machine-photo"
+                                     th:src="${machine.photo}"
+                                     th:alt="${machine.name}"
+                                     loading="lazy">
+                                <span th:unless="${machine.hasPhoto()}" class="list-avatar" aria-hidden="true">M</span>
+                                <span>
+                                    <strong th:text="${machine.name}">Exercício</strong>
+                                    <small th:text="${machine.isCustom() ? 'Personalizado' : machine.trackingLabel()}">Séries com carga</small>
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-purple" th:text="${machine.categoryLabel()}">Peito</span>
+                        </td>
+                        <td th:text="${machine.sessionCount}">0</td>
+                        <td>
+                            <strong class="credit-value" th:if="${machine.hasRecord()}" th:text="${machine.recordEntry.formattedMetric()}">0 kg</strong>
+                            <span th:unless="${machine.hasRecord()}">—</span>
+                        </td>
+                        <td th:text="${machine.lastPerformedText()}">—</td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="button button-secondary button-small"
+                                   th:href="@{/clients/{clientId}/machines/{machineId}(clientId=${summary.client.id}, machineId=${machine.id})}">
+                                    Recordes e histórico
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+</html>

@@ -12,6 +12,9 @@
                 Adicione uma pessoa à base de clientes do Fitcha.
             </p>
         </div>
+        <div class="hero-actions" th:if="${editing}">
+            <a class="button button-secondary" th:href="@{/clients/{id}(id=${client.id})}">Visualizar resumo</a>
+        </div>
     </div>
 
     <article class="panel form-panel">

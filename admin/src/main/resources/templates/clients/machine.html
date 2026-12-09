@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${detail.machine.name + ' · ' + detail.client.name}, 'clients', ~{::section})}">
+<section class="page-stack">
+    <div class="page-heading compact-heading">
+        <div>
+            <div class="breadcrumb-links">
+                <a class="back-link" th:href="@{/clients/{id}(id=${detail.client.id})}">← Resumo de <span th:text="${detail.client.name}">Cliente</span></a>
+                <a class="back-link"
+                   th:if="${detail.originWorkout != null}"
+                   th:href="@{/clients/{id}/workouts/{workoutId}(id=${detail.client.id}, workoutId=${detail.originWorkout.id})}">
+                    ← Treino: <span th:text="${detail.originWorkout.title}">Treino</span>
+                </a>
+            </div>
+            <span class="eyebrow">Recordes e histórico do exercício</span>
+            <h2 th:text="${detail.machine.name}">Supino reto</h2>
+            <p th:text="${detail.machine.categoryLabel() + ' · ' + detail.machine.trackingLabel() + (detail.machine.isCustom() ? ' · Exercício personalizado' : '')}">
+                Peito · Séries com carga
+            </p>
+        </div>
+
+        <div class="client-mini-chip">
+            <span class="avatar-slot" th:if="${detail.client.hasAvatar()}">
+                <img class="list-avatar-img"
+                     th:src="${detail.client.avatar}"
+                     th:alt="${detail.client.name}"
+                     data-avatar-img>
+                <span class="list-avatar cyan is-hidden"
+                      data-avatar-fallback
+                      th:text="${detail.client.initial()}">C</span>
+            </span>
+            <span class="list-avatar cyan"
+                  th:unless="${detail.client.hasAvatar()}"
+                  th:text="${detail.client.initial()}">C</span>
+            <span>
+                <strong th:text="${detail.client.name}">Cliente</strong>
+                <small th:text="${detail.totalSessions + (detail.totalSessions == 1 ? ' sessão registrada' : ' sessões registradas')}">0 sessões</small>
+            </span>
+        </div>
+    </div>
+
+    <div class="workout-tags" th:if="${!detail.workouts.isEmpty()}">
+        <span class="workout-tags-label">Presente nos treinos:</span>
+        <a class="badge badge-purple"
+           th:each="workout : ${detail.workouts}"
+           th:href="@{/clients/{id}/workouts/{workoutId}(id=${detail.client.id}, workoutId=${workout.id})}"
+           th:text="${workout.title}">Treino A</a>
+    </div>
+
+    <article class="panel" th:if="${detail.machine.hasImages()}">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">Galeria do equipamento</span>
+                <h3>Imagens do exercício</h3>
+            </div>
+            <span class="result-count">
+                <strong th:text="${detail.machine.imageCount()}">1</strong>
+                <span th:text="${detail.machine.imageCount() == 1 ? 'imagem' : 'imagens'}">imagens</span>
+            </span>
+        </div>
+        <div class="panel-body">
+            <div class="machine-images-gallery">
+                <div class="machine-image-card" th:each="imageUrl, iter : ${detail.machine.images}">
+                    <button type="button"
+                            class="machine-image-zoom"
+                            th:attr="data-lightbox-src=${imageUrl}, data-lightbox-title=${detail.machine.name + ' · Imagem ' + (iter.index + 1)}"
+                            title="Ampliar imagem">
+                        <img class="machine-photo-preview"
+                             th:src="${imageUrl}"
+                             th:alt="${detail.machine.name}"
+                             loading="lazy">
+                    </button>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <div class="metric-grid">
+        <article class="metric-card metric-orange">
+            <div class="metric-card-top">
+                <span class="metric-label">Recorde pessoal (PR)</span>
+                <span class="metric-symbol" aria-hidden="true">PR</span>
+            </div>
+            <strong class="metric-value"
+                    th:text="${detail.recordEntry != null ? detail.recordEntry.formattedMetric() : '—'}">—</strong>
+            <span class="metric-caption"
+                  th:if="${detail.recordEntry != null and detail.recordEntry.isWeightMetric()}"
+                  th:text="${'Carga máx.: ' + detail.recordEntry.formattedMaxWeight() + ' · ' + detail.recordEntry.performedAtDateText()}">
+                Carga máx.: 80 kg
+            </span>
+            <span class="metric-caption"
+                  th:if="${detail.recordEntry != null and !detail.recordEntry.isWeightMetric()}"
+                  th:text="${'Alcançado em ' + detail.recordEntry.performedAtDateText()}">
+                Alcançado em 01/01/2026
+            </span>
+            <span class="metric-caption" th:if="${detail.recordEntry == null}">Sem registros ainda</span>
+        </article>
+
+        <article class="metric-card metric-cyan">
+            <div class="metric-card-top">
+                <span class="metric-label">Última sessão</span>
+                <span class="metric-symbol" aria-hidden="true">U</span>
+            </div>
+            <strong class="metric-value"
+                    th:text="${detail.latestEntry != null ? detail.latestEntry.formattedMetric() : '—'}">—</strong>
+            <span class="metric-caption"
+                  th:text="${detail.latestEntry != null ? detail.latestEntry.performedAtDateText() : 'Nenhum registro'}">—</span>
+        </article>
+
+        <article class="metric-card metric-purple">
+            <div class="metric-card-top">
+                <span class="metric-label">Primeira sessão</span>
+                <span class="metric-symbol" aria-hidden="true">1º</span>
+            </div>
+            <strong class="metric-value"
+                    th:text="${detail.firstEntry != null ? detail.firstEntry.formattedMetric() : '—'}">—</strong>
+            <span class="metric-caption"
+                  th:text="${detail.firstEntry != null ? detail.firstEntry.performedAtDateText() : 'Nenhum registro'}">—</span>
+        </article>
+
+        <article class="metric-card metric-green">
+            <div class="metric-card-top">
+                <span class="metric-label">Total de sessões</span>
+                <span class="metric-symbol" aria-hidden="true">#</span>
+            </div>
+            <strong class="metric-value" th:text="${detail.totalSessions}">0</strong>
+            <span class="metric-caption"
+                  th:text="${detail.previousEntry != null ? 'Penúltima: ' + detail.previousEntry.formattedMetric() : 'Histórico completo'}">
+                Histórico completo
+            </span>
+        </article>
+    </div>
+
+    <article class="panel record-panel" th:if="${detail.recordEntry != null}">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">Melhor desempenho</span>
+                <h3>Detalhes do recorde pessoal</h3>
+            </div>
+            <span class="badge badge-purple" th:text="${detail.recordEntry.performedAtDateTimeText()}">01/01/2026 10:00</span>
+        </div>
+        <div class="panel-body">
+            <div class="sets-chip-grid">
+                <div class="set-chip" th:each="set, iter : ${detail.recordEntry.sets}">
+                    <span class="set-chip-index" th:text="${'Série ' + (iter.index + 1)}">Série 1</span>
+                    <strong th:text="${set.formatted(detail.machine.metricKind)}">80 kg × 10</strong>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-toolbar">
+            <div class="panel-toolbar-group">
+                <div class="filter-group" role="group" aria-label="Período do histórico">
+                    <a class="filter-btn"
+                       th:href="@{/clients/{id}/machines/{machineId}(id=${detail.client.id}, machineId=${detail.machine.id}, period='all', size=${detail.historyPageInfo.pageSize}, workoutId=${detail.originWorkout != null ? detail.originWorkout.id : null})}"
+                       th:classappend="${detail.period == 'all'} ? ' is-active' : ''">Todo período</a>
+                    <a class="filter-btn"
+                       th:href="@{/clients/{id}/machines/{machineId}(id=${detail.client.id}, machineId=${detail.machine.id}, period='3m', size=${detail.historyPageInfo.pageSize}, workoutId=${detail.originWorkout != null ? detail.originWorkout.id : null})}"
+                       th:classappend="${detail.period == '3m'} ? ' is-active' : ''">3 meses</a>
+                    <a class="filter-btn"
+                       th:href="@{/clients/{id}/machines/{machineId}(id=${detail.client.id}, machineId=${detail.machine.id}, period='1y', size=${detail.historyPageInfo.pageSize}, workoutId=${detail.originWorkout != null ? detail.originWorkout.id : null})}"
+                       th:classappend="${detail.period == '1y'} ? ' is-active' : ''">1 ano</a>
+                </div>
+            </div>
+            <span class="result-count">
+                <strong th:text="${detail.historyPageInfo.totalElements}">0</strong>
+                <span th:text="${detail.historyPageInfo.totalElements == 1 ? 'sessão' : 'sessões'}">sessões</span>
+            </span>
+        </div>
+
+        <div class="table-wrap" th:if="${!detail.historyEntries.isEmpty()}">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Data e hora</th>
+                        <th>Séries executadas</th>
+                        <th th:text="${detail.metricLabel()}">Volume total</th>
+                        <th th:if="${detail.machine.metricKind == 'weight'}">Carga máxima</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${detail.historyEntries}">
+                        <td>
+                            <div class="history-date-cell">
+                                <span class="mono-cell" th:text="${entry.performedAtDateTimeText()}">01/01/2026 10:00</span>
+                                <span class="badge badge-purple" th:if="${detail.isRecordEntry(entry.id)}">Recorde</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="sets-inline-list" th:if="${!entry.sets.isEmpty()}">
+                                <span class="set-pill"
+                                      th:each="set, iter : ${entry.sets}"
+                                      th:text="${'S' + (iter.index + 1) + ': ' + set.formatted(detail.machine.metricKind)}">
+                                    S1: 80 kg × 10
+                                </span>
+                            </div>
+                            <span class="table-subtle" th:if="${entry.sets.isEmpty()}">Sem séries</span>
+                        </td>
+                        <td>
+                            <strong class="credit-value" th:text="${entry.formattedMetric()}">1.200 kg</strong>
+                        </td>
+                        <td th:if="${detail.machine.metricKind == 'weight'}">
+                            <span th:text="${entry.formattedMaxWeight()}">80 kg</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:replace="~{fragments/pagination :: pagination(${detail.historyPageInfo})}"></div>
+
+        <div class="empty-state compact" th:if="${detail.historyEntries.isEmpty()}">
+            <span class="empty-icon" aria-hidden="true">H</span>
+            <h4>Nenhuma sessão neste período</h4>
+            <p>Não há registros de execução para este exercício no intervalo selecionado.</p>
+        </div>
+    </article>
+</section>
+</html>

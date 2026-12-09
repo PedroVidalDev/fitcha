@@ -44,6 +44,9 @@ public class Client {
 
     private String password;
 
+    @Column(columnDefinition = "text")
+    private String avatar = "";
+
     @Column(nullable = false)
     private long credits;
 
@@ -54,6 +57,7 @@ public class Client {
         this.name = createClientDTO.name();
         this.email = createClientDTO.email();
         this.password = createClientDTO.password();
+        this.avatar = "";
         this.credits = createClientDTO.credits();
         this.verified = createClientDTO.verified();
     }

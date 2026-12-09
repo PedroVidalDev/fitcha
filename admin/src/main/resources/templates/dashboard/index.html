@@ -66,9 +66,20 @@
             <div class="compact-list" th:if="${!clients.isEmpty()}">
                 <a class="compact-list-item"
                    th:each="client : ${clients}"
-                   th:href="@{/clients/{id}/edit(id=${client.id})}">
+                   th:href="@{/clients/{id}(id=${client.id})}">
+                    <span class="avatar-slot" th:if="${client.hasAvatar()}">
+                        <img class="list-avatar-img"
+                             th:src="${client.avatar}"
+                             th:alt="${client.name}"
+                             loading="lazy"
+                             data-avatar-img>
+                        <span class="list-avatar is-hidden"
+                              data-avatar-fallback
+                              th:text="${client.initial()}">C</span>
+                    </span>
                     <span class="list-avatar"
-                          th:text="${#strings.isEmpty(client.name) ? '?' : #strings.substring(client.name, 0, 1).toUpperCase()}">C</span>
+                          th:unless="${client.hasAvatar()}"
+                          th:text="${client.initial()}">C</span>
                     <span class="compact-list-copy">
                         <strong th:text="${client.name}">Nome do cliente</strong>
                         <small th:text="${client.email}">cliente@email.com</small>
