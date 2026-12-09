@@ -1176,11 +1176,14 @@ button {
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: 18px;
 }
 
 .field {
-    display: grid;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     gap: 6px;
 }
 
@@ -1211,8 +1214,9 @@ button {
     transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
 
-.field input,
+.field input:not([type="file"]):not([type="checkbox"]),
 .field select {
+    height: 44px;
     min-height: 44px;
     padding: 0 13px;
 }
@@ -1283,9 +1287,10 @@ button {
 }
 
 .check-field-card {
-    align-self: stretch;
+    align-self: start;
     flex-wrap: wrap;
     align-content: center;
+    margin-top: 25px;
 }
 
 .check-field-card > small {
@@ -2398,6 +2403,10 @@ a.pagination-btn:hover {
 
     .form-grid {
         grid-template-columns: 1fr;
+    }
+
+    .check-field-card {
+        margin-top: 0;
     }
 
     .entity-form {
