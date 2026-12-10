@@ -6,6 +6,10 @@ import { WorkoutFolder } from '@/src/dtos/WorkoutFolder'
 import { useWorkouts, WorkoutWithMachines } from '@/src/hooks/useWorkouts'
 import { MainTabParamList, RootStackParamList } from '@/src/router/types'
 import { computeEdgeAutoScrollStep } from '@/src/utils/reorderList'
+import {
+    buildWorkoutFolderTree,
+    getWorkoutFolderPathLabel,
+} from '@/src/utils/workoutFolders'
 import { Ionicons } from '@expo/vector-icons'
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs'
 import {
@@ -55,6 +59,16 @@ type LayoutRange = {
     start: number
     end: number
 }
+
+type SubfolderRelativeLayout = {
+    parentId: number
+    y: number
+    height: number
+}
+
+type FolderModalState =
+    | { mode: 'create'; parentFolderId: number | null }
+    | { mode: 'edit'; folder: WorkoutFolder }
 
 function isSameDropTarget(
     a: WorkoutDropTarget | null,
@@ -120,9 +134,8 @@ export default function WeekScreen() {
     const [createTargetFolderId, setCreateTargetFolderId] = useState<
         number | null
     >(null)
-    const [folderModalTarget, setFolderModalTarget] = useState<
-        WorkoutFolder | null | undefined
-    >(undefined)
+    const [folderModalState, setFolderModalState] =
+        useState<FolderModalState | null>(null)
     const [deleteFolderTarget, setDeleteFolderTarget] =
         useState<WorkoutFolder | null>(null)
     const [isDeletingFolder, setIsDeletingFolder] = useState(false)
@@ -151,17 +164,33 @@ export default function WeekScreen() {
     const viewportHeightRef = useRef(0)
     const contentHeightRef = useRef(0)
     const folderBoundsRef = useRef<Record<number, LayoutRange>>({})
+    const folderBodyOffsetRef = useRef<Record<number, number>>({})
+    const subfolderRelBoundsRef = useRef<
+        Record<number, SubfolderRelativeLayout>
+    >({})
     const ungroupedBoundsRef = useRef<LayoutRange | null>(null)
     const draggedWorkoutRef = useRef<WorkoutWithMachines | null>(null)
     const hoveredDropTargetRef = useRef<WorkoutDropTarget | null>(null)
     const lastAbsoluteYRef = useRef(0)
     const autoScrollRafRef = useRef<number | null>(null)
     const floatingYAnim = useRef(new Animated.Value(0)).current
-    const foldersRef = useRef(folders)
+    const expandedFolderIdsRef = useRef(expandedFolderIds)
+
+    const { rootFolders, subfoldersByParentId, folderById } = useMemo(
+        () => buildWorkoutFolderTree(folders),
+        [folders],
+    )
+    const rootFoldersRef = useRef(rootFolders)
+    const subfoldersByParentIdRef = useRef(subfoldersByParentId)
 
     useEffect(() => {
-        foldersRef.current = folders
-    }, [folders])
+        rootFoldersRef.current = rootFolders
+        subfoldersByParentIdRef.current = subfoldersByParentId
+    }, [rootFolders, subfoldersByParentId])
+
+    useEffect(() => {
+        expandedFolderIdsRef.current = expandedFolderIds
+    }, [expandedFolderIds])
 
     const stopAutoScroll = useCallback(() => {
         if (autoScrollRafRef.current !== null) {
@@ -213,15 +242,34 @@ export default function WeekScreen() {
             const viewportY = absoluteY - rootTopYRef.current
             const contentY = viewportY + scrollOffsetRef.current
 
+            for (const rootFolder of rootFoldersRef.current) {
+                if (!expandedFolderIdsRef.current[rootFolder.id]) continue
+                const rootBounds = folderBoundsRef.current[rootFolder.id]
+                const bodyOffset = folderBodyOffsetRef.current[rootFolder.id]
+                if (!rootBounds || bodyOffset === undefined) continue
+
+                const children =
+                    subfoldersByParentIdRef.current[rootFolder.id] ?? []
+                for (const sub of children) {
+                    const rel = subfolderRelBoundsRef.current[sub.id]
+                    if (!rel || rel.parentId !== rootFolder.id) continue
+                    const start = rootBounds.start + bodyOffset + rel.y
+                    const end = start + rel.height
+                    if (contentY >= start && contentY <= end) {
+                        return { kind: 'folder', folderId: sub.id }
+                    }
+                }
+            }
+
             let lastFolderEnd = -1
-            for (const folder of foldersRef.current) {
-                const bounds = folderBoundsRef.current[folder.id]
+            for (const rootFolder of rootFoldersRef.current) {
+                const bounds = folderBoundsRef.current[rootFolder.id]
                 if (!bounds) continue
                 if (bounds.end > lastFolderEnd) {
                     lastFolderEnd = bounds.end
                 }
                 if (contentY >= bounds.start && contentY <= bounds.end) {
-                    return { kind: 'folder', folderId: folder.id }
+                    return { kind: 'folder', folderId: rootFolder.id }
                 }
             }
 
@@ -514,16 +562,30 @@ export default function WeekScreen() {
     const hasFolders = folders.length > 0
     const isDraggingWorkout = draggedWorkout !== null
     const isUngroupedHovered = hoveredDropTarget?.kind === 'ungrouped'
+    const hoveredDropFolderId =
+        hoveredDropTarget?.kind === 'folder' ? hoveredDropTarget.folderId : null
     const hoveredTargetLabel = useMemo(() => {
         if (!hoveredDropTarget) return null
         if (hoveredDropTarget.kind === 'ungrouped') {
             return translate('week.ungrouped')
         }
-        return (
-            folders.find((f) => f.id === hoveredDropTarget.folderId)?.name ??
-            null
-        )
-    }, [folders, hoveredDropTarget, translate])
+        return getWorkoutFolderPathLabel(hoveredDropTarget.folderId, folderById)
+    }, [folderById, hoveredDropTarget, translate])
+
+    const editingFolder =
+        folderModalState?.mode === 'edit' ? folderModalState.folder : null
+    const editingFolderHasChildren = editingFolder
+        ? (subfoldersByParentId[editingFolder.id]?.length ?? 0) > 0
+        : false
+    const parentFolderOptions = useMemo(() => {
+        if (!folderModalState) return []
+        if (folderModalState.mode === 'edit') {
+            return rootFolders.filter(
+                (item) => item.id !== folderModalState.folder.id,
+            )
+        }
+        return rootFolders
+    }, [folderModalState, rootFolders])
 
     return (
         <View
@@ -701,7 +763,12 @@ export default function WeekScreen() {
 
                         <TouchableOpacity
                             activeOpacity={0.78}
-                            onPress={() => setFolderModalTarget(null)}
+                            onPress={() =>
+                                setFolderModalState({
+                                    mode: 'create',
+                                    parentFolderId: null,
+                                })
+                            }
                             style={{
                                 flexDirection: 'row',
                                 alignItems: 'center',
@@ -736,20 +803,26 @@ export default function WeekScreen() {
                     <EmptyWorkout />
                 ) : (
                     <>
-                        {folders.map((folder) => {
+                        {rootFolders.map((folder) => {
                             const isFolderHovered =
-                                hoveredDropTarget?.kind === 'folder' &&
-                                hoveredDropTarget.folderId === folder.id
+                                hoveredDropFolderId === folder.id
+                            const subfolders =
+                                subfoldersByParentId[folder.id] ?? []
 
                             return (
                                 <WorkoutFolderSection
                                     key={folder.id}
                                     folder={folder}
+                                    depth={0}
                                     workouts={workoutsByFolder[folder.id] ?? []}
+                                    subfolders={subfolders}
+                                    workoutsByFolder={workoutsByFolder}
+                                    expandedFolderIds={expandedFolderIds}
                                     isExpanded={Boolean(
                                         expandedFolderIds[folder.id],
                                     )}
                                     isDropTargetActive={isFolderHovered}
+                                    hoveredDropFolderId={hoveredDropFolderId}
                                     isAnyWorkoutDragging={isDraggingWorkout}
                                     draggedWorkoutId={
                                         draggedWorkout?.id ?? null
@@ -762,17 +835,54 @@ export default function WeekScreen() {
                                             end: y + height,
                                         }
                                     }}
+                                    onBodyLayout={(y) => {
+                                        folderBodyOffsetRef.current[folder.id] =
+                                            y
+                                    }}
+                                    onSubfolderLayout={(subfolderId, event) => {
+                                        const { y, height } =
+                                            event.nativeEvent.layout
+                                        subfolderRelBoundsRef.current[
+                                            subfolderId
+                                        ] = {
+                                            parentId: folder.id,
+                                            y,
+                                            height,
+                                        }
+                                    }}
                                     onToggle={() =>
                                         toggleFolderExpanded(folder.id)
                                     }
+                                    onToggleSubfolder={toggleFolderExpanded}
                                     onAddWorkout={() =>
                                         handleOpenCreateWorkout(folder.id)
                                     }
+                                    onAddWorkoutToSubfolder={(subfolderId) =>
+                                        handleOpenCreateWorkout(subfolderId)
+                                    }
+                                    onAddSubfolder={() =>
+                                        setFolderModalState({
+                                            mode: 'create',
+                                            parentFolderId: folder.id,
+                                        })
+                                    }
                                     onRename={() =>
-                                        setFolderModalTarget(folder)
+                                        setFolderModalState({
+                                            mode: 'edit',
+                                            folder,
+                                        })
+                                    }
+                                    onRenameSubfolder={(subfolder) =>
+                                        setFolderModalState({
+                                            mode: 'edit',
+                                            folder: subfolder,
+                                        })
                                     }
                                     onDelete={() =>
                                         setDeleteFolderTarget(folder)
+                                    }
+                                    onDeleteSubfolder={(subfolder) =>
+                                        setDeleteFolderTarget(subfolder)
                                     }
                                     onDragWorkoutStart={handleDragWorkoutStart}
                                     onDragWorkoutMove={handleDragWorkoutMove}
@@ -976,25 +1086,52 @@ export default function WeekScreen() {
             />
 
             <WorkoutFolderFormModal
-                visible={folderModalTarget !== undefined}
+                visible={folderModalState !== null}
                 title={translate(
-                    folderModalTarget
+                    folderModalState?.mode === 'edit'
                         ? 'week.folder.editTitle'
-                        : 'week.folder.createTitle',
+                        : folderModalState?.parentFolderId
+                          ? 'week.folder.createSubfolderTitle'
+                          : 'week.folder.createTitle',
                 )}
-                initialName={folderModalTarget?.name ?? ''}
+                initialName={editingFolder?.name ?? ''}
+                initialParentFolderId={
+                    folderModalState?.mode === 'edit'
+                        ? (folderModalState.folder.parentFolderId ?? null)
+                        : (folderModalState?.parentFolderId ?? null)
+                }
+                parentFolderOptions={parentFolderOptions}
+                canChangeParent={!editingFolderHasChildren}
                 submitLabel={translate(
-                    folderModalTarget
+                    folderModalState?.mode === 'edit'
                         ? 'week.folder.saveAction'
                         : 'week.folder.createAction',
                 )}
-                onClose={() => setFolderModalTarget(undefined)}
-                onSubmit={async (name) => {
-                    if (folderModalTarget) {
-                        await updateFolder(folderModalTarget.id, name)
+                onClose={() => setFolderModalState(null)}
+                onSubmit={async (name, parentFolderId) => {
+                    if (folderModalState?.mode === 'edit') {
+                        await updateFolder(
+                            folderModalState.folder.id,
+                            name,
+                            editingFolderHasChildren
+                                ? undefined
+                                : parentFolderId,
+                        )
+                        if (parentFolderId) {
+                            setExpandedFolderIds((previous) => ({
+                                ...previous,
+                                [parentFolderId]: true,
+                            }))
+                        }
                         return
                     }
-                    await createFolder(name)
+                    await createFolder(name, parentFolderId)
+                    if (parentFolderId) {
+                        setExpandedFolderIds((previous) => ({
+                            ...previous,
+                            [parentFolderId]: true,
+                        }))
+                    }
                 }}
             />
 

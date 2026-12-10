@@ -1,9 +1,16 @@
 import { AppModal } from '@/src/components/AppModal'
 import { useI18n } from '@/src/contexts/I18nContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect, useState } from 'react'
-import { Text, TextInput, TouchableOpacity, View } from 'react-native'
+import {
+    ScrollView,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from 'react-native'
 import { type WorkoutFolderFormModalProps } from './types'
 
 export function WorkoutFolderFormModal(props: WorkoutFolderFormModalProps) {
@@ -11,6 +18,9 @@ export function WorkoutFolderFormModal(props: WorkoutFolderFormModalProps) {
         visible,
         title,
         initialName = '',
+        initialParentFolderId = null,
+        parentFolderOptions = [],
+        canChangeParent = true,
         submitLabel,
         onClose,
         onSubmit,
@@ -19,15 +29,19 @@ export function WorkoutFolderFormModal(props: WorkoutFolderFormModalProps) {
     const { t: translate } = useI18n()
 
     const [name, setName] = useState(initialName)
+    const [selectedParentId, setSelectedParentId] = useState<number | null>(
+        initialParentFolderId,
+    )
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [errorMessage, setErrorMessage] = useState('')
 
     useEffect(() => {
         if (!visible) return
         setName(initialName)
+        setSelectedParentId(initialParentFolderId)
         setIsSubmitting(false)
         setErrorMessage('')
-    }, [initialName, visible])
+    }, [initialName, initialParentFolderId, visible])
 
     const handleSubmit = async () => {
         const trimmedName = name.trim()
@@ -39,7 +53,10 @@ export function WorkoutFolderFormModal(props: WorkoutFolderFormModalProps) {
         try {
             setIsSubmitting(true)
             setErrorMessage('')
-            await onSubmit(trimmedName)
+            await onSubmit(
+                trimmedName,
+                canChangeParent ? selectedParentId : null,
+            )
             onClose()
         } catch (error) {
             setErrorMessage(
@@ -51,6 +68,8 @@ export function WorkoutFolderFormModal(props: WorkoutFolderFormModalProps) {
             setIsSubmitting(false)
         }
     }
+
+    const showParentSection = parentFolderOptions.length > 0 || !canChangeParent
 
     return (
         <AppModal
@@ -100,6 +119,128 @@ export function WorkoutFolderFormModal(props: WorkoutFolderFormModalProps) {
                 maxLength={120}
                 autoFocus
             />
+
+            {showParentSection ? (
+                <View style={{ marginTop: 16 }}>
+                    <Text
+                        style={{
+                            color: t.textDim,
+                            fontSize: 11,
+                            fontWeight: '700',
+                            textTransform: 'uppercase',
+                            letterSpacing: 1,
+                            marginBottom: 8,
+                        }}
+                    >
+                        {translate('week.folder.parentLabel')}
+                    </Text>
+
+                    {!canChangeParent ? (
+                        <Text
+                            style={{
+                                color: t.textMuted,
+                                fontSize: 12,
+                                lineHeight: 17,
+                            }}
+                        >
+                            {translate('week.folder.parentLockedHint')}
+                        </Text>
+                    ) : (
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={{ gap: 8 }}
+                        >
+                            <TouchableOpacity
+                                activeOpacity={0.78}
+                                onPress={() => setSelectedParentId(null)}
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    paddingHorizontal: 12,
+                                    paddingVertical: 8,
+                                    borderRadius: 10,
+                                    backgroundColor:
+                                        selectedParentId === null
+                                            ? t.accentSoft
+                                            : t.inputBg,
+                                    borderWidth: 1,
+                                    borderColor:
+                                        selectedParentId === null
+                                            ? t.accent
+                                            : t.border,
+                                }}
+                            >
+                                <Text
+                                    style={{
+                                        color:
+                                            selectedParentId === null
+                                                ? t.accent
+                                                : t.textMuted,
+                                        fontSize: 13,
+                                        fontWeight: '700',
+                                    }}
+                                >
+                                    {translate('week.folder.parentRoot')}
+                                </Text>
+                            </TouchableOpacity>
+
+                            {parentFolderOptions.map((parentOption) => {
+                                const isActive =
+                                    selectedParentId === parentOption.id
+                                return (
+                                    <TouchableOpacity
+                                        key={parentOption.id}
+                                        activeOpacity={0.78}
+                                        onPress={() =>
+                                            setSelectedParentId(parentOption.id)
+                                        }
+                                        style={{
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            gap: 6,
+                                            paddingHorizontal: 12,
+                                            paddingVertical: 8,
+                                            borderRadius: 10,
+                                            backgroundColor: isActive
+                                                ? t.accentSoft
+                                                : t.inputBg,
+                                            borderWidth: 1,
+                                            borderColor: isActive
+                                                ? t.accent
+                                                : t.border,
+                                            maxWidth: 190,
+                                        }}
+                                    >
+                                        <Ionicons
+                                            name='folder-outline'
+                                            size={14}
+                                            color={
+                                                isActive
+                                                    ? t.accent
+                                                    : t.textMuted
+                                            }
+                                        />
+                                        <Text
+                                            numberOfLines={1}
+                                            style={{
+                                                color: isActive
+                                                    ? t.accent
+                                                    : t.textPrimary,
+                                                fontSize: 13,
+                                                fontWeight: '700',
+                                            }}
+                                        >
+                                            {parentOption.name}
+                                        </Text>
+                                    </TouchableOpacity>
+                                )
+                            })}
+                        </ScrollView>
+                    )}
+                </View>
+            ) : null}
 
             {errorMessage ? (
                 <Text

@@ -108,6 +108,7 @@ export type FriendWorkout = {
     id: number
     title: string
     description?: string
+    folderName?: string
     machineCount: number
     machines: FriendWorkoutMachine[]
 }

@@ -1,6 +1,5 @@
 import { isAxiosError } from 'axios'
 import { Machine } from '../dtos/Machine'
-import { WorkoutFolder } from '../dtos/WorkoutFolder'
 import { WorkoutPlan } from '../dtos/WorkoutPlan'
 import { translateRuntime } from '../translates/runtime'
 import { axiosApp, ensureApiUrlConfigured } from './axios'
@@ -185,77 +184,6 @@ export async function reorderWorkoutMachines(
             getWorkoutErrorMessage(
                 error,
                 translateRuntime('services.workouts.reorderMachinesError'),
-            ),
-        )
-    }
-}
-
-export async function getMyWorkoutFolders() {
-    ensureApiUrlConfigured()
-
-    try {
-        const response = await axiosApp.get<WorkoutFolder[]>(
-            '/me/workout-folders',
-        )
-        return response.data
-    } catch (error) {
-        throw new Error(
-            getWorkoutErrorMessage(
-                error,
-                translateRuntime('services.workouts.folderLoadError'),
-            ),
-        )
-    }
-}
-
-export async function createWorkoutFolder(name: string) {
-    ensureApiUrlConfigured()
-
-    try {
-        const response = await axiosApp.post<WorkoutFolder>(
-            '/me/workout-folders',
-            { name },
-        )
-        return response.data
-    } catch (error) {
-        throw new Error(
-            getWorkoutErrorMessage(
-                error,
-                translateRuntime('services.workouts.folderCreateError'),
-            ),
-        )
-    }
-}
-
-export async function updateWorkoutFolder(folderId: number, name: string) {
-    ensureApiUrlConfigured()
-
-    try {
-        const response = await axiosApp.patch<WorkoutFolder>(
-            `/me/workout-folders/${folderId}`,
-            { name },
-        )
-        return response.data
-    } catch (error) {
-        throw new Error(
-            getWorkoutErrorMessage(
-                error,
-                translateRuntime('services.workouts.folderUpdateError'),
-            ),
-        )
-    }
-}
-
-export async function deleteWorkoutFolder(folderId: number) {
-    ensureApiUrlConfigured()
-
-    try {
-        await axiosApp.delete(`/me/workout-folders/${folderId}`)
-    } catch (error) {
-        throw new Error(
-            getWorkoutErrorMessage(
-                error,
-                translateRuntime('services.workouts.folderDeleteError'),
             ),
         )
     }

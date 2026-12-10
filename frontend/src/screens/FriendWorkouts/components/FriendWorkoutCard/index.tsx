@@ -39,6 +39,38 @@ export function FriendWorkoutCard(props: FriendWorkoutCardProps) {
                 }}
             >
                 <View style={{ flex: 1, minWidth: 0 }}>
+                    {workout.folderName ? (
+                        <View
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                alignSelf: 'flex-start',
+                                gap: 5,
+                                paddingHorizontal: 8,
+                                paddingVertical: 3,
+                                borderRadius: 7,
+                                backgroundColor: t.accentSoft,
+                                marginBottom: 6,
+                                maxWidth: '100%',
+                            }}
+                        >
+                            <Ionicons
+                                name='folder-outline'
+                                size={12}
+                                color={t.accent}
+                            />
+                            <Text
+                                numberOfLines={1}
+                                style={{
+                                    color: t.accent,
+                                    fontSize: 11,
+                                    fontWeight: '700',
+                                }}
+                            >
+                                {workout.folderName}
+                            </Text>
+                        </View>
+                    ) : null}
                     <Text
                         numberOfLines={1}
                         style={{

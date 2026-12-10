@@ -24,17 +24,19 @@ import {
     saveWorkouts,
 } from './storage'
 import {
-    addMachineToWorkout as addMachineToWorkoutRequest,
-    createWorkout as createWorkoutRequest,
     createWorkoutFolder as createWorkoutFolderRequest,
-    deleteWorkout as deleteWorkoutRequest,
     deleteWorkoutFolder as deleteWorkoutFolderRequest,
     getMyWorkoutFolders,
+    updateWorkoutFolder as updateWorkoutFolderRequest,
+} from './workoutFolders'
+import {
+    addMachineToWorkout as addMachineToWorkoutRequest,
+    createWorkout as createWorkoutRequest,
+    deleteWorkout as deleteWorkoutRequest,
     getMyWorkouts,
     removeMachineFromWorkout as removeMachineFromWorkoutRequest,
     reorderWorkoutMachines as reorderWorkoutMachinesRequest,
     updateWorkout as updateWorkoutRequest,
-    updateWorkoutFolder as updateWorkoutFolderRequest,
     WorkoutMachineInput,
 } from './workouts'
 
@@ -431,8 +433,17 @@ function normalizeWorkoutFolder(value: unknown): WorkoutFolder | null {
         return null
     }
 
+    const parentFolderId =
+        typeof candidate.parentFolderId === 'number' &&
+        Number.isFinite(candidate.parentFolderId) &&
+        candidate.parentFolderId > 0 &&
+        candidate.parentFolderId !== candidate.id
+            ? candidate.parentFolderId
+            : null
+
     return {
         id: candidate.id,
+        ...(parentFolderId !== null ? { parentFolderId } : {}),
         name: candidate.name.trim(),
         position:
             typeof candidate.position === 'number' &&
@@ -837,8 +848,14 @@ export async function updateWorkoutPlan(
     return workout
 }
 
-export async function createWorkoutFolderPlan(name: string) {
-    const folder = await createWorkoutFolderRequest(name)
+export async function createWorkoutFolderPlan(
+    name: string,
+    parentFolderId?: number | null,
+) {
+    const folder = await createWorkoutFolderRequest({
+        name,
+        ...(parentFolderId !== undefined ? { parentFolderId } : {}),
+    })
     const data = await getNormalizedData()
 
     data.workoutFolders = [...data.workoutFolders, folder]
@@ -847,8 +864,15 @@ export async function createWorkoutFolderPlan(name: string) {
     return folder
 }
 
-export async function updateWorkoutFolderPlan(folderId: number, name: string) {
-    const folder = await updateWorkoutFolderRequest(folderId, name)
+export async function updateWorkoutFolderPlan(
+    folderId: number,
+    name: string,
+    parentFolderId?: number | null,
+) {
+    const folder = await updateWorkoutFolderRequest(folderId, {
+        name,
+        ...(parentFolderId !== undefined ? { parentFolderId } : {}),
+    })
     const data = await getNormalizedData()
 
     data.workoutFolders = data.workoutFolders.map((item) =>
@@ -863,12 +887,32 @@ export async function deleteWorkoutFolderPlan(folderId: number) {
     await deleteWorkoutFolderRequest(folderId)
     const data = await getNormalizedData()
 
-    data.workoutFolders = data.workoutFolders.filter(
-        (item) => item.id !== folderId,
+    const deletedFolder = data.workoutFolders.find(
+        (item) => item.id === folderId,
     )
+    const promotedParentId = deletedFolder?.parentFolderId ?? undefined
+
+    data.workoutFolders = data.workoutFolders
+        .filter((item) => item.id !== folderId)
+        .map((item) => {
+            if (item.parentFolderId !== folderId) return item
+            if (promotedParentId) {
+                return { ...item, parentFolderId: promotedParentId }
+            }
+            return {
+                id: item.id,
+                name: item.name,
+                position: item.position,
+            }
+        })
+
     Object.values(data.workouts).forEach((workout) => {
         if (workout.folderId === folderId) {
-            delete workout.folderId
+            if (promotedParentId) {
+                workout.folderId = promotedParentId
+            } else {
+                delete workout.folderId
+            }
         }
     })
     await saveWorkouts(data.workouts, data.workoutOrder, data.workoutFolders)

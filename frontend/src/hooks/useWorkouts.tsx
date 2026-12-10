@@ -111,8 +111,8 @@ export function useWorkouts() {
     )
 
     const createFolder = useCallback(
-        async (name: string) => {
-            const folder = await createWorkoutFolderPlan(name)
+        async (name: string, parentFolderId?: number | null) => {
+            const folder = await createWorkoutFolderPlan(name, parentFolderId)
             const data = await getCachedWorkoutData()
             setWorkoutsFromData(data)
             return folder
@@ -121,8 +121,16 @@ export function useWorkouts() {
     )
 
     const updateFolder = useCallback(
-        async (folderId: number, name: string) => {
-            const folder = await updateWorkoutFolderPlan(folderId, name)
+        async (
+            folderId: number,
+            name: string,
+            parentFolderId?: number | null,
+        ) => {
+            const folder = await updateWorkoutFolderPlan(
+                folderId,
+                name,
+                parentFolderId,
+            )
             const data = await getCachedWorkoutData()
             setWorkoutsFromData(data)
             return folder

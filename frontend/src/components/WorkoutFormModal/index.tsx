@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
     ScrollView,
     Text,
@@ -10,6 +10,7 @@ import {
 } from 'react-native'
 import { useI18n } from '../../contexts/I18nContext'
 import { useTheme } from '../../contexts/ThemeContext'
+import { flattenWorkoutFoldersWithPath } from '../../utils/workoutFolders'
 import { AppModal } from '../AppModal'
 import { WorkoutFormModalProps } from './types'
 
@@ -37,6 +38,10 @@ export function WorkoutFormModal(props: WorkoutFormModalProps) {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [errorMessage, setErrorMessage] = useState('')
     const btnColor = t.btnColor
+    const folderOptions = useMemo(
+        () => flattenWorkoutFoldersWithPath(folders),
+        [folders],
+    )
 
     useEffect(() => {
         if (!visible) return
@@ -211,7 +216,7 @@ export function WorkoutFormModal(props: WorkoutFormModalProps) {
                                 </Text>
                             </TouchableOpacity>
 
-                            {folders.map((folder) => {
+                            {folderOptions.map(({ folder, label }) => {
                                 const isActive = selectedFolderId === folder.id
                                 return (
                                     <TouchableOpacity
@@ -234,7 +239,7 @@ export function WorkoutFormModal(props: WorkoutFormModalProps) {
                                             borderColor: isActive
                                                 ? t.accent
                                                 : t.border,
-                                            maxWidth: 180,
+                                            maxWidth: 220,
                                         }}
                                     >
                                         <Ionicons
@@ -256,7 +261,7 @@ export function WorkoutFormModal(props: WorkoutFormModalProps) {
                                                 fontWeight: '700',
                                             }}
                                         >
-                                            {folder.name}
+                                            {label}
                                         </Text>
                                     </TouchableOpacity>
                                 )
