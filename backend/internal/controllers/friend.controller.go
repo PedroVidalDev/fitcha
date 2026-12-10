@@ -4,6 +4,7 @@ import (
 	dtos "fitcha/internal/dtos/friend"
 	paginationDtos "fitcha/internal/dtos/pagination"
 	workoutDtos "fitcha/internal/dtos/workout"
+	workoutFolderDtos "fitcha/internal/dtos/workoutFolder"
 	"fitcha/internal/middlewares"
 	"fitcha/internal/services"
 	"io"
@@ -312,6 +313,7 @@ func (c *FriendController) GetFriendWorkouts(ctx *gin.Context) {
 			ID:           workout.ID,
 			Title:        workout.Title,
 			Description:  workout.Description,
+			FolderName:   workout.FolderName,
 			MachineCount: len(machines),
 			Machines:     machines,
 		})
@@ -355,7 +357,7 @@ func (c *FriendController) CopyFriendWorkouts(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusCreated, dtos.CopyFriendWorkoutsResponseType{
-		Folder:      workoutDtos.FromWorkoutFolderModel(result.Folder),
+		Folder:      workoutFolderDtos.FromWorkoutFolderModel(result.Folder),
 		Workouts:    workoutDtos.FromWorkoutModels(result.Workouts),
 		CopiedCount: result.CopiedCount,
 	})

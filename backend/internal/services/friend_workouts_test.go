@@ -62,3 +62,38 @@ func TestSelectFriendWorkoutsToCopy(t *testing.T) {
 		}
 	})
 }
+
+func TestResolveFriendWorkoutFolderLabel(t *testing.T) {
+	rootID := uint(10)
+	subID := uint(20)
+	missingID := uint(99)
+
+	folderByID := indexWorkoutFoldersByID([]models.WorkoutFolder{
+		{ID: rootID, Name: "  Hipertrofia  "},
+		{ID: subID, ParentFolderID: &rootID, Name: "Push"},
+	})
+
+	t.Run("returns empty for ungrouped workout", func(t *testing.T) {
+		if got := resolveFriendWorkoutFolderLabel(nil, folderByID); got != "" {
+			t.Fatalf("expected empty label, got %q", got)
+		}
+	})
+
+	t.Run("returns root folder name for level 1 folder", func(t *testing.T) {
+		if got := resolveFriendWorkoutFolderLabel(&rootID, folderByID); got != "Hipertrofia" {
+			t.Fatalf("expected Hipertrofia, got %q", got)
+		}
+	})
+
+	t.Run("flattens 2-level friend folder into Parent / Child label", func(t *testing.T) {
+		if got := resolveFriendWorkoutFolderLabel(&subID, folderByID); got != "Hipertrofia / Push" {
+			t.Fatalf("expected 'Hipertrofia / Push', got %q", got)
+		}
+	})
+
+	t.Run("returns empty for unknown folder id", func(t *testing.T) {
+		if got := resolveFriendWorkoutFolderLabel(&missingID, folderByID); got != "" {
+			t.Fatalf("expected empty label, got %q", got)
+		}
+	})
+}

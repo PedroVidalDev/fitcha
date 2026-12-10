@@ -2,6 +2,7 @@ package dtos
 
 import (
 	workoutDtos "fitcha/internal/dtos/workout"
+	workoutFolderDtos "fitcha/internal/dtos/workoutFolder"
 	"fitcha/internal/models"
 	"fitcha/internal/repositories"
 	"time"
@@ -120,6 +121,7 @@ type FriendWorkoutResponseType struct {
 	ID           uint                               `json:"id"`
 	Title        string                             `json:"title"`
 	Description  string                             `json:"description,omitempty"`
+	FolderName   string                             `json:"folderName,omitempty"`
 	MachineCount int                                `json:"machineCount"`
 	Machines     []FriendWorkoutMachineResponseType `json:"machines"`
 }
@@ -134,9 +136,9 @@ type CopyFriendWorkoutsInput struct {
 }
 
 type CopyFriendWorkoutsResponseType struct {
-	Folder      workoutDtos.WorkoutFolderResponseType `json:"folder"`
-	Workouts    []workoutDtos.WorkoutResponseType     `json:"workouts"`
-	CopiedCount int                                   `json:"copiedCount"`
+	Folder      workoutFolderDtos.WorkoutFolderResponseType `json:"folder"`
+	Workouts    []workoutDtos.WorkoutResponseType           `json:"workouts"`
+	CopiedCount int                                         `json:"copiedCount"`
 }
 
 func FromFriendListRows(rows []repositories.FriendListRow) []FriendResponseType {

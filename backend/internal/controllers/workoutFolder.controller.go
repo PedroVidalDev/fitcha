@@ -2,7 +2,7 @@ package controllers
 
 import (
 	"errors"
-	dtos "fitcha/internal/dtos/workout"
+	dtos "fitcha/internal/dtos/workoutFolder"
 	"fitcha/internal/middlewares"
 	"fitcha/internal/services"
 	"net/http"
@@ -48,7 +48,10 @@ func (c *WorkoutFolderController) Create(ctx *gin.Context) {
 		return
 	}
 
-	folder, err := c.service.Create(userID, input.Name)
+	folder, err := c.service.Create(userID, services.CreateWorkoutFolderInput{
+		Name:           input.Name,
+		ParentFolderID: input.ParentFolderID,
+	})
 	if err != nil {
 		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
 		return
@@ -77,7 +80,11 @@ func (c *WorkoutFolderController) Update(ctx *gin.Context) {
 		return
 	}
 
-	folder, err := c.service.Update(userID, folderID, input.Name)
+	folder, err := c.service.Update(userID, folderID, services.UpdateWorkoutFolderInput{
+		Name:              input.Name,
+		ParentFolderIDSet: input.ParentFolderID.Set,
+		ParentFolderID:    input.ParentFolderID.Value,
+	})
 	if err != nil {
 		middlewares.AbortWithError(ctx, http.StatusBadRequest, err)
 		return

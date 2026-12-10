@@ -10,7 +10,6 @@ import (
 func RegisterWorkoutRoutes(
 	r *gin.Engine,
 	controller *controllers.WorkoutController,
-	folderController *controllers.WorkoutFolderController,
 ) {
 	authenticated := r.Group("/me/workouts")
 	authenticated.Use(middlewares.AuthMiddleware())
@@ -21,11 +20,4 @@ func RegisterWorkoutRoutes(
 	authenticated.POST("/:workoutId/machines", controller.AddMachine)
 	authenticated.PATCH("/:workoutId/machines/reorder", controller.ReorderMachines)
 	authenticated.DELETE("/:workoutId/machines/:machineId", controller.RemoveMachine)
-
-	folders := r.Group("/me/workout-folders")
-	folders.Use(middlewares.AuthMiddleware())
-	folders.GET("", folderController.List)
-	folders.POST("", folderController.Create)
-	folders.PATCH("/:folderId", folderController.Update)
-	folders.DELETE("/:folderId", folderController.Delete)
 }

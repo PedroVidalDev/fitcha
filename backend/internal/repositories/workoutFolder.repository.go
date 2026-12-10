@@ -10,13 +10,15 @@ import (
 type IWorkoutFolderRepository interface {
 	FindByUserID(userID uint) ([]models.WorkoutFolder, error)
 	FindByIDAndUserID(folderID uint, userID uint) (models.WorkoutFolder, error)
-	FindByNameAndUserID(name string, userID uint) (models.WorkoutFolder, error)
-	CountByUserID(userID uint) (int64, error)
+	FindByNameAndParentAndUserID(name string, parentFolderID *uint, userID uint) (models.WorkoutFolder, error)
+	CountByUserIDAndParent(userID uint, parentFolderID *uint) (int64, error)
+	HasChildren(userID uint, folderID uint) (bool, error)
 	Create(folder models.WorkoutFolder) (models.WorkoutFolder, error)
 	Update(folder models.WorkoutFolder) (models.WorkoutFolder, error)
 	DeleteByIDAndUserID(folderID uint, userID uint) error
-	ClearFolderFromWorkouts(userID uint, folderID uint) error
-	ShiftPositionsAfter(userID uint, position int) error
+	ReassignWorkoutsFolder(userID uint, oldFolderID uint, newFolderID *uint) error
+	ReparentChildren(userID uint, oldParentID uint, newParentID *uint) error
+	ShiftPositionsAfter(userID uint, parentFolderID *uint, position int) error
 }
 
 type workoutFolderRepository struct {
@@ -56,11 +58,21 @@ func (r *workoutFolderRepository) FindByIDAndUserID(folderID uint, userID uint) 
 	return folder, nil
 }
 
-func (r *workoutFolderRepository) FindByNameAndUserID(name string, userID uint) (models.WorkoutFolder, error) {
+func (r *workoutFolderRepository) FindByNameAndParentAndUserID(
+	name string,
+	parentFolderID *uint,
+	userID uint,
+) (models.WorkoutFolder, error) {
 	var folder models.WorkoutFolder
 
-	err := r.db.
-		Where("user_id = ? AND LOWER(TRIM(name)) = ?", userID, strings.ToLower(strings.TrimSpace(name))).
+	query := r.db.Where("user_id = ? AND LOWER(TRIM(name)) = ?", userID, strings.ToLower(strings.TrimSpace(name)))
+	if parentFolderID == nil {
+		query = query.Where("parent_folder_id IS NULL")
+	} else {
+		query = query.Where("parent_folder_id = ?", *parentFolderID)
+	}
+
+	err := query.
 		Order("position asc, id asc").
 		First(&folder).
 		Error
@@ -71,14 +83,34 @@ func (r *workoutFolderRepository) FindByNameAndUserID(name string, userID uint) 
 	return folder, nil
 }
 
-func (r *workoutFolderRepository) CountByUserID(userID uint) (int64, error) {
+func (r *workoutFolderRepository) CountByUserIDAndParent(userID uint, parentFolderID *uint) (int64, error) {
 	var count int64
 
-	if err := r.db.Model(&models.WorkoutFolder{}).Where("user_id = ?", userID).Count(&count).Error; err != nil {
+	query := r.db.Model(&models.WorkoutFolder{}).Where("user_id = ?", userID)
+	if parentFolderID == nil {
+		query = query.Where("parent_folder_id IS NULL")
+	} else {
+		query = query.Where("parent_folder_id = ?", *parentFolderID)
+	}
+
+	if err := query.Count(&count).Error; err != nil {
 		return 0, err
 	}
 
 	return count, nil
+}
+
+func (r *workoutFolderRepository) HasChildren(userID uint, folderID uint) (bool, error) {
+	var count int64
+
+	if err := r.db.Model(&models.WorkoutFolder{}).
+		Where("user_id = ? AND parent_folder_id = ?", userID, folderID).
+		Count(&count).
+		Error; err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
 }
 
 func (r *workoutFolderRepository) Create(folder models.WorkoutFolder) (models.WorkoutFolder, error) {
@@ -97,10 +129,27 @@ func (r *workoutFolderRepository) Update(folder models.WorkoutFolder) (models.Wo
 	return folder, nil
 }
 
-func (r *workoutFolderRepository) ClearFolderFromWorkouts(userID uint, folderID uint) error {
+func (r *workoutFolderRepository) ReassignWorkoutsFolder(userID uint, oldFolderID uint, newFolderID *uint) error {
+	var target any
+	if newFolderID != nil {
+		target = *newFolderID
+	}
+
 	return r.db.Model(&models.Workout{}).
-		Where("user_id = ? AND folder_id = ?", userID, folderID).
-		Update("folder_id", nil).
+		Where("user_id = ? AND folder_id = ?", userID, oldFolderID).
+		Update("folder_id", target).
+		Error
+}
+
+func (r *workoutFolderRepository) ReparentChildren(userID uint, oldParentID uint, newParentID *uint) error {
+	var target any
+	if newParentID != nil {
+		target = *newParentID
+	}
+
+	return r.db.Model(&models.WorkoutFolder{}).
+		Where("user_id = ? AND parent_folder_id = ?", userID, oldParentID).
+		Update("parent_folder_id", target).
 		Error
 }
 
@@ -108,9 +157,17 @@ func (r *workoutFolderRepository) DeleteByIDAndUserID(folderID uint, userID uint
 	return r.db.Where("id = ? AND user_id = ?", folderID, userID).Delete(&models.WorkoutFolder{}).Error
 }
 
-func (r *workoutFolderRepository) ShiftPositionsAfter(userID uint, position int) error {
-	return r.db.Model(&models.WorkoutFolder{}).
-		Where("user_id = ? AND position > ?", userID, position).
+func (r *workoutFolderRepository) ShiftPositionsAfter(userID uint, parentFolderID *uint, position int) error {
+	query := r.db.Model(&models.WorkoutFolder{}).
+		Where("user_id = ? AND position > ?", userID, position)
+
+	if parentFolderID == nil {
+		query = query.Where("parent_folder_id IS NULL")
+	} else {
+		query = query.Where("parent_folder_id = ?", *parentFolderID)
+	}
+
+	return query.
 		Update("position", gorm.Expr("position - 1")).
 		Error
 }

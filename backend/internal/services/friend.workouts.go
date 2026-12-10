@@ -32,6 +32,7 @@ type FriendWorkoutItem struct {
 	ID          uint
 	Title       string
 	Description string
+	FolderName  string
 	Machines    []FriendWorkoutMachineItem
 }
 
@@ -57,6 +58,12 @@ func (s *FriendService) GetFriendWorkouts(userID uint, friendID uint) (FriendWor
 	if err != nil {
 		return FriendWorkoutsResult{}, err
 	}
+
+	friendFolders, err := s.workoutFolders.FindByUserID(friendID)
+	if err != nil {
+		return FriendWorkoutsResult{}, err
+	}
+	friendFolderByID := indexWorkoutFoldersByID(friendFolders)
 
 	friendMachines, err := s.userMachines.FindByUserID(friendID)
 	if err != nil {
@@ -111,6 +118,7 @@ func (s *FriendService) GetFriendWorkouts(userID uint, friendID uint) (FriendWor
 			ID:          workout.ID,
 			Title:       workout.Title,
 			Description: workout.Description,
+			FolderName:  resolveFriendWorkoutFolderLabel(workout.FolderID, friendFolderByID),
 			Machines:    machines,
 		})
 	}
@@ -143,6 +151,12 @@ func (s *FriendService) CopyFriendWorkouts(userID uint, friendID uint, requested
 		return CopyFriendWorkoutsResult{}, err
 	}
 
+	friendFolders, err := s.workoutFolders.FindByUserID(friendID)
+	if err != nil {
+		return CopyFriendWorkoutsResult{}, err
+	}
+	friendFolderByID := indexWorkoutFoldersByID(friendFolders)
+
 	friendMachineByID := make(map[string]models.UserMachine, len(friendMachines))
 	for _, machine := range friendMachines {
 		friendMachineByID[machine.ID] = machine
@@ -160,7 +174,7 @@ func (s *FriendService) CopyFriendWorkouts(userID uint, friendID uint, requested
 		folderRepo := repositories.NewWorkoutFolderRepository(tx)
 		userMachineRepo := repositories.NewUserMachineRepository(tx)
 
-		folder, err := findOrCreateFriendFolder(folderRepo, userID, folderName)
+		folder, err := findOrCreateFolderWithParent(folderRepo, userID, folderName, nil)
 		if err != nil {
 			return err
 		}
@@ -182,12 +196,28 @@ func (s *FriendService) CopyFriendWorkouts(userID uint, friendID uint, requested
 			}
 		}
 
+		subfoldersByKey := make(map[string]models.WorkoutFolder)
 		createdWorkouts := make([]models.Workout, 0, len(selectedWorkouts))
 		for _, sourceWorkout := range selectedWorkouts {
-			folderID := folder.ID
+			targetFolderID := folder.ID
+			subfolderName := resolveFriendWorkoutFolderLabel(sourceWorkout.FolderID, friendFolderByID)
+			if subfolderName != "" {
+				key := strings.ToLower(subfolderName)
+				subfolder, exists := subfoldersByKey[key]
+				if !exists {
+					parentID := folder.ID
+					subfolder, err = findOrCreateFolderWithParent(folderRepo, userID, subfolderName, &parentID)
+					if err != nil {
+						return err
+					}
+					subfoldersByKey[key] = subfolder
+				}
+				targetFolderID = subfolder.ID
+			}
+
 			createdWorkout, err := workoutRepo.Create(models.Workout{
 				UserID:      userID,
-				FolderID:    &folderID,
+				FolderID:    &targetFolderID,
 				Title:       sourceWorkout.Title,
 				Description: sourceWorkout.Description,
 				Position:    nextPosition,
@@ -315,12 +345,60 @@ func selectFriendWorkoutsToCopy(friendWorkouts []models.Workout, requestedIDs []
 	return selected, nil
 }
 
-func findOrCreateFriendFolder(
+func indexWorkoutFoldersByID(folders []models.WorkoutFolder) map[uint]models.WorkoutFolder {
+	byID := make(map[uint]models.WorkoutFolder, len(folders))
+	for _, folder := range folders {
+		byID[folder.ID] = folder
+	}
+	return byID
+}
+
+func resolveFriendWorkoutFolderLabel(
+	folderID *uint,
+	folderByID map[uint]models.WorkoutFolder,
+) string {
+	if folderID == nil || *folderID == 0 {
+		return ""
+	}
+
+	folder, ok := folderByID[*folderID]
+	if !ok {
+		return ""
+	}
+
+	name := strings.TrimSpace(folder.Name)
+	if name == "" {
+		return ""
+	}
+
+	if folder.ParentFolderID != nil && *folder.ParentFolderID != folder.ID {
+		if parent, hasParent := folderByID[*folder.ParentFolderID]; hasParent {
+			parentName := strings.TrimSpace(parent.Name)
+			if parentName != "" {
+				return truncateFolderName(parentName + " / " + name)
+			}
+		}
+	}
+
+	return truncateFolderName(name)
+}
+
+func truncateFolderName(raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	runes := []rune(trimmed)
+	if len(runes) <= 120 {
+		return trimmed
+	}
+	return strings.TrimSpace(string(runes[:120]))
+}
+
+func findOrCreateFolderWithParent(
 	folderRepo repositories.IWorkoutFolderRepository,
 	userID uint,
 	folderName string,
+	parentFolderID *uint,
 ) (models.WorkoutFolder, error) {
-	existing, err := folderRepo.FindByNameAndUserID(folderName, userID)
+	existing, err := folderRepo.FindByNameAndParentAndUserID(folderName, parentFolderID, userID)
 	if err == nil {
 		return existing, nil
 	}
@@ -328,15 +406,16 @@ func findOrCreateFriendFolder(
 		return models.WorkoutFolder{}, err
 	}
 
-	count, err := folderRepo.CountByUserID(userID)
+	count, err := folderRepo.CountByUserIDAndParent(userID, parentFolderID)
 	if err != nil {
 		return models.WorkoutFolder{}, err
 	}
 
 	return folderRepo.Create(models.WorkoutFolder{
-		UserID:   userID,
-		Name:     folderName,
-		Position: int(count),
+		UserID:         userID,
+		ParentFolderID: parentFolderID,
+		Name:           folderName,
+		Position:       int(count),
 	})
 }
 
