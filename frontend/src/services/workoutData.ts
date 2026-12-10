@@ -891,23 +891,20 @@ export async function deleteWorkoutFolderPlan(folderId: number) {
         (item) => item.id === folderId,
     )
     const promotedParentId = deletedFolder?.parentFolderId ?? undefined
+    const removedFolderIds = new Set<number>([folderId])
 
-    data.workoutFolders = data.workoutFolders
-        .filter((item) => item.id !== folderId)
-        .map((item) => {
-            if (item.parentFolderId !== folderId) return item
-            if (promotedParentId) {
-                return { ...item, parentFolderId: promotedParentId }
-            }
-            return {
-                id: item.id,
-                name: item.name,
-                position: item.position,
-            }
-        })
+    data.workoutFolders.forEach((item) => {
+        if (item.parentFolderId === folderId) {
+            removedFolderIds.add(item.id)
+        }
+    })
+
+    data.workoutFolders = data.workoutFolders.filter(
+        (item) => !removedFolderIds.has(item.id),
+    )
 
     Object.values(data.workouts).forEach((workout) => {
-        if (workout.folderId === folderId) {
+        if (workout.folderId && removedFolderIds.has(workout.folderId)) {
             if (promotedParentId) {
                 workout.folderId = promotedParentId
             } else {

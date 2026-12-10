@@ -383,7 +383,7 @@ export const ptBR = {
     'week.folder.saveAction': 'Salvar',
     'week.folder.deleteTitle': 'Remover pasta',
     'week.folder.deleteMessage':
-        'Remover a pasta "{name}"? Os treinos e subpastas dentro dela não serão apagados, apenas movidos para o nível acima.',
+        'Remover a pasta "{name}"? Eventuais subpastas dentro dela também serão removidas, mas os treinos não serão apagados.',
     'week.folder.workoutCount': '{count} treino{pluralSuffix}',
     'week.folder.subfolderCount': '{count} subpasta{pluralSuffix}',
     'week.drag.dropHere': 'Soltar aqui',

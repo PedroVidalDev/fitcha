@@ -144,29 +144,47 @@ func (s *WorkoutFolderService) Update(userID uint, folderID uint, input UpdateWo
 func (s *WorkoutFolderService) Delete(userID uint, folderID uint) error {
 	return s.db.Transaction(func(tx *gorm.DB) error {
 		folderRepo := repositories.NewWorkoutFolderRepository(tx)
-
-		current, err := folderRepo.FindByIDAndUserID(folderID, userID)
-		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return errors.New("pasta nao encontrada")
-			}
-			return err
-		}
-
-		if err := folderRepo.ReassignWorkoutsFolder(userID, folderID, current.ParentFolderID); err != nil {
-			return err
-		}
-
-		if err := folderRepo.ReparentChildren(userID, folderID, current.ParentFolderID); err != nil {
-			return err
-		}
-
-		if err := folderRepo.DeleteByIDAndUserID(folderID, userID); err != nil {
-			return err
-		}
-
-		return folderRepo.ShiftPositionsAfter(userID, current.ParentFolderID, current.Position)
+		return deleteFolderCascade(folderRepo, userID, folderID)
 	})
+}
+
+func deleteFolderCascade(
+	folderRepo repositories.IWorkoutFolderRepository,
+	userID uint,
+	folderID uint,
+) error {
+	current, err := folderRepo.FindByIDAndUserID(folderID, userID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return errors.New("pasta nao encontrada")
+		}
+		return err
+	}
+
+	childIDs, err := folderRepo.FindChildIDsByParentAndUserID(folderID, userID)
+	if err != nil {
+		return err
+	}
+
+	affectedFolderIDs := make([]uint, 0, len(childIDs)+1)
+	affectedFolderIDs = append(affectedFolderIDs, folderID)
+	affectedFolderIDs = append(affectedFolderIDs, childIDs...)
+
+	if err := folderRepo.ReassignWorkoutsFolders(userID, affectedFolderIDs, current.ParentFolderID); err != nil {
+		return err
+	}
+
+	if len(childIDs) > 0 {
+		if err := folderRepo.DeleteByIDsAndUserID(childIDs, userID); err != nil {
+			return err
+		}
+	}
+
+	if err := folderRepo.DeleteByIDsAndUserID([]uint{folderID}, userID); err != nil {
+		return err
+	}
+
+	return folderRepo.ShiftPositionsAfter(userID, current.ParentFolderID, current.Position)
 }
 
 func resolveValidatedParentFolderID(

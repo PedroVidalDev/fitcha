@@ -8,8 +8,13 @@ import (
 )
 
 type stubWorkoutFolderRepo struct {
-	foldersByID map[uint]models.WorkoutFolder
-	childrenMap map[uint]bool
+	foldersByID          map[uint]models.WorkoutFolder
+	childrenMap          map[uint]bool
+	childIDsByParent     map[uint][]uint
+	reassignedFolderIDs  []uint
+	reassignedNewFolder  *uint
+	deletedBatches       [][]uint
+	shiftedAfterPosition *int
 }
 
 func (r *stubWorkoutFolderRepo) FindByUserID(userID uint) ([]models.WorkoutFolder, error) {
@@ -28,6 +33,10 @@ func (r *stubWorkoutFolderRepo) FindByIDAndUserID(folderID uint, userID uint) (m
 		return models.WorkoutFolder{}, gorm.ErrRecordNotFound
 	}
 	return folder, nil
+}
+
+func (r *stubWorkoutFolderRepo) FindChildIDsByParentAndUserID(parentFolderID uint, userID uint) ([]uint, error) {
+	return append([]uint(nil), r.childIDsByParent[parentFolderID]...), nil
 }
 
 func (r *stubWorkoutFolderRepo) FindByNameAndParentAndUserID(name string, parentFolderID *uint, userID uint) (models.WorkoutFolder, error) {
@@ -50,19 +59,22 @@ func (r *stubWorkoutFolderRepo) Update(folder models.WorkoutFolder) (models.Work
 	return folder, nil
 }
 
-func (r *stubWorkoutFolderRepo) DeleteByIDAndUserID(folderID uint, userID uint) error {
+func (r *stubWorkoutFolderRepo) DeleteByIDsAndUserID(folderIDs []uint, userID uint) error {
+	r.deletedBatches = append(r.deletedBatches, append([]uint(nil), folderIDs...))
+	for _, id := range folderIDs {
+		delete(r.foldersByID, id)
+	}
 	return nil
 }
 
-func (r *stubWorkoutFolderRepo) ReassignWorkoutsFolder(userID uint, oldFolderID uint, newFolderID *uint) error {
-	return nil
-}
-
-func (r *stubWorkoutFolderRepo) ReparentChildren(userID uint, oldParentID uint, newParentID *uint) error {
+func (r *stubWorkoutFolderRepo) ReassignWorkoutsFolders(userID uint, oldFolderIDs []uint, newFolderID *uint) error {
+	r.reassignedFolderIDs = append([]uint(nil), oldFolderIDs...)
+	r.reassignedNewFolder = newFolderID
 	return nil
 }
 
 func (r *stubWorkoutFolderRepo) ShiftPositionsAfter(userID uint, parentFolderID *uint, position int) error {
+	r.shiftedAfterPosition = &position
 	return nil
 }
 
@@ -127,4 +139,41 @@ func TestResolveValidatedParentFolderID(t *testing.T) {
 			t.Fatal("expected not found error for another user's folder")
 		}
 	})
+}
+
+func TestDeleteFolderCascade(t *testing.T) {
+	rootID := uint(1)
+	childA := uint(2)
+	childB := uint(3)
+
+	repo := &stubWorkoutFolderRepo{
+		foldersByID: map[uint]models.WorkoutFolder{
+			rootID: {ID: rootID, UserID: 10, Name: "Pai", Position: 1},
+			childA: {ID: childA, UserID: 10, ParentFolderID: &rootID, Name: "Filha A"},
+			childB: {ID: childB, UserID: 10, ParentFolderID: &rootID, Name: "Filha B"},
+		},
+		childIDsByParent: map[uint][]uint{
+			rootID: {childA, childB},
+		},
+	}
+
+	if err := deleteFolderCascade(repo, 10, rootID); err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+
+	if len(repo.foldersByID) != 0 {
+		t.Fatalf("expected parent and child folders to be deleted, remaining: %+v", repo.foldersByID)
+	}
+
+	if len(repo.reassignedFolderIDs) != 3 {
+		t.Fatalf("expected workouts from parent and 2 children to be reassigned, got %v", repo.reassignedFolderIDs)
+	}
+
+	if repo.reassignedNewFolder != nil {
+		t.Fatalf("expected workouts to move to root (nil), got %v", *repo.reassignedNewFolder)
+	}
+
+	if len(repo.deletedBatches) != 2 || len(repo.deletedBatches[0]) != 2 || len(repo.deletedBatches[1]) != 1 {
+		t.Fatalf("expected children deleted before parent, got batches: %+v", repo.deletedBatches)
+	}
 }

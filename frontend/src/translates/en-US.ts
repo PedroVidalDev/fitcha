@@ -379,7 +379,7 @@ export const enUS: TranslationDictionary = {
     'week.folder.saveAction': 'Save',
     'week.folder.deleteTitle': 'Delete folder',
     'week.folder.deleteMessage':
-        'Delete folder "{name}"? Workouts and subfolders inside will not be deleted, just moved one level up.',
+        'Delete folder "{name}"? Any subfolders inside it will also be deleted, but your workouts will not be removed.',
     'week.folder.workoutCount': '{count} workout{pluralSuffix}',
     'week.folder.subfolderCount': '{count} subfolder{pluralSuffix}',
     'week.drag.dropHere': 'Drop here',

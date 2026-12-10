@@ -387,7 +387,7 @@ export const esES: TranslationDictionary = {
     'week.folder.saveAction': 'Guardar',
     'week.folder.deleteTitle': 'Eliminar carpeta',
     'week.folder.deleteMessage':
-        '¿Eliminar la carpeta "{name}"? Los entrenamientos y subcarpetas dentro no se borrarán, solo subirán un nivel.',
+        '¿Eliminar la carpeta "{name}"? Las subcarpetas dentro también se eliminarán, pero tus entrenamientos no se borrarán.',
     'week.folder.workoutCount': '{count} entrenamiento{pluralSuffix}',
     'week.folder.subfolderCount': '{count} subcarpeta{pluralSuffix}',
     'week.drag.dropHere': 'Soltar aquí',
