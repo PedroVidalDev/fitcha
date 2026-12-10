@@ -4,17 +4,19 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 import {
     buildAxisLayouts,
     computeDragTargetIndex,
+    computeEdgeAutoScrollStep,
     computeSiblingShift,
 } from '@/src/utils/reorderList'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { type LayoutChangeEvent, Text, View } from 'react-native'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Animated, type LayoutChangeEvent, Text, View } from 'react-native'
 import { ScrollView } from 'react-native-gesture-handler'
 import { DraggableDayMachineItem } from './components/DraggableDayMachineItem'
 import { type DayMachineListProps } from './types'
 
 const CARD_GAP = 12
+const FALLBACK_CARD_HEIGHT = 78
 
 type DragState = {
     fromIndex: number
@@ -31,6 +33,30 @@ export function DayMachineList(props: DayMachineListProps) {
     const [dragState, setDragState] = useState<DragState | null>(null)
     const dragStateRef = useRef<DragState | null>(null)
     const heightsByIdRef = useRef<Record<string, number>>({})
+    const machinesRef = useRef(machines)
+
+    const scrollViewRef = useRef<ScrollView>(null)
+    const scrollOffsetRef = useRef(0)
+    const scrollStartOffsetRef = useRef(0)
+    const viewportHeightRef = useRef(0)
+    const contentHeightRef = useRef(0)
+    const listStartYRef = useRef(0)
+    const lastTranslationYRef = useRef(0)
+    const autoScrollRafRef = useRef<number | null>(null)
+    const dragOffsetAnim = useRef(new Animated.Value(0)).current
+
+    useEffect(() => {
+        machinesRef.current = machines
+    }, [machines])
+
+    const stopAutoScroll = useCallback(() => {
+        if (autoScrollRafRef.current !== null) {
+            cancelAnimationFrame(autoScrollRafRef.current)
+            autoScrollRafRef.current = null
+        }
+    }, [])
+
+    useEffect(() => stopAutoScroll, [stopAutoScroll])
 
     const categories = useMemo(
         () => [...new Set(machines.map((machine) => machine.categoryKey))],
@@ -38,47 +64,27 @@ export function DayMachineList(props: DayMachineListProps) {
     )
     const canDrag = machines.length > 1
 
-    const handleCardLayout = useCallback(
-        (machineId: string, event: LayoutChangeEvent) => {
-            if (dragStateRef.current !== null) return
-            const { height } = event.nativeEvent.layout
-            if (height > 0) {
-                heightsByIdRef.current[machineId] = height
-            }
-        },
-        [],
-    )
-
-    const handleDragStart = useCallback(
-        (fromIndex: number) => {
-            const target = machines[fromIndex]
-            if (!target) return
-            const nextState: DragState = {
-                fromIndex,
-                hoverIndex: fromIndex,
-                draggedHeight: heightsByIdRef.current[target.id] ?? 78,
-            }
-            dragStateRef.current = nextState
-            setDragState(nextState)
-        },
-        [machines],
-    )
-
-    const handleDragMove = useCallback(
+    const updateDragPosition = useCallback(
         (fromIndex: number, translationY: number) => {
             const currentDrag = dragStateRef.current
             if (!currentDrag || currentDrag.fromIndex !== fromIndex) return
 
+            const currentMachines = machinesRef.current
+            const scrollDelta =
+                scrollOffsetRef.current - scrollStartOffsetRef.current
+            const totalOffset = translationY + scrollDelta
+            dragOffsetAnim.setValue(totalOffset)
+
             const orderedLayouts = buildAxisLayouts(
-                machines.map((item) => item.id),
+                currentMachines.map((item) => item.id),
                 heightsByIdRef.current,
-                78,
+                FALLBACK_CARD_HEIGHT,
                 CARD_GAP,
             )
             const origin = orderedLayouts[fromIndex]
             if (!origin) return
 
-            const dragCenter = origin.start + origin.size / 2 + translationY
+            const dragCenter = origin.start + origin.size / 2 + totalOffset
             const nextHoverIndex = computeDragTargetIndex(
                 dragCenter,
                 orderedLayouts,
@@ -95,13 +101,121 @@ export function DayMachineList(props: DayMachineListProps) {
                 setDragState(nextState)
             }
         },
-        [machines],
+        [dragOffsetAnim],
+    )
+
+    const startAutoScrollLoop = useCallback(() => {
+        stopAutoScroll()
+
+        const tick = () => {
+            const currentDrag = dragStateRef.current
+            if (!currentDrag) {
+                autoScrollRafRef.current = null
+                return
+            }
+
+            const currentMachines = machinesRef.current
+            const orderedLayouts = buildAxisLayouts(
+                currentMachines.map((item) => item.id),
+                heightsByIdRef.current,
+                FALLBACK_CARD_HEIGHT,
+                CARD_GAP,
+            )
+            const origin = orderedLayouts[currentDrag.fromIndex]
+            if (origin) {
+                const viewportY =
+                    listStartYRef.current +
+                    origin.start +
+                    origin.size / 2 +
+                    lastTranslationYRef.current -
+                    scrollStartOffsetRef.current
+
+                const step = computeEdgeAutoScrollStep(
+                    viewportY,
+                    viewportHeightRef.current,
+                    scrollOffsetRef.current,
+                    contentHeightRef.current,
+                    64,
+                    9,
+                )
+
+                if (step !== 0) {
+                    const maxScroll = Math.max(
+                        0,
+                        contentHeightRef.current - viewportHeightRef.current,
+                    )
+                    const nextOffset = Math.min(
+                        maxScroll,
+                        Math.max(0, scrollOffsetRef.current + step),
+                    )
+                    if (nextOffset !== scrollOffsetRef.current) {
+                        scrollOffsetRef.current = nextOffset
+                        scrollViewRef.current?.scrollTo({
+                            y: nextOffset,
+                            animated: false,
+                        })
+                        updateDragPosition(
+                            currentDrag.fromIndex,
+                            lastTranslationYRef.current,
+                        )
+                    }
+                }
+            }
+
+            autoScrollRafRef.current = requestAnimationFrame(tick)
+        }
+
+        autoScrollRafRef.current = requestAnimationFrame(tick)
+    }, [stopAutoScroll, updateDragPosition])
+
+    const handleCardLayout = useCallback(
+        (machineId: string, event: LayoutChangeEvent) => {
+            if (dragStateRef.current !== null) return
+            const { height } = event.nativeEvent.layout
+            if (height > 0) {
+                heightsByIdRef.current[machineId] = height
+            }
+        },
+        [],
+    )
+
+    const handleDragStart = useCallback(
+        (fromIndex: number) => {
+            const target = machinesRef.current[fromIndex]
+            if (!target) return
+            scrollStartOffsetRef.current = scrollOffsetRef.current
+            lastTranslationYRef.current = 0
+            dragOffsetAnim.setValue(0)
+
+            const nextState: DragState = {
+                fromIndex,
+                hoverIndex: fromIndex,
+                draggedHeight:
+                    heightsByIdRef.current[target.id] ?? FALLBACK_CARD_HEIGHT,
+            }
+            dragStateRef.current = nextState
+            setDragState(nextState)
+            startAutoScrollLoop()
+        },
+        [dragOffsetAnim, startAutoScrollLoop],
+    )
+
+    const handleDragMove = useCallback(
+        (fromIndex: number, translationY: number) => {
+            lastTranslationYRef.current = translationY
+            updateDragPosition(fromIndex, translationY)
+        },
+        [updateDragPosition],
     )
 
     const handleDragEnd = useCallback(
         (fromIndex: number) => {
+            stopAutoScroll()
             const currentDrag = dragStateRef.current
             dragStateRef.current = null
+            lastTranslationYRef.current = 0
+            dragOffsetAnim.stopAnimation()
+            dragOffsetAnim.setValue(0)
             setDragState(null)
 
             if (
@@ -112,13 +226,24 @@ export function DayMachineList(props: DayMachineListProps) {
                 onReorderMachines(fromIndex, currentDrag.hoverIndex)
             }
         },
-        [onReorderMachines],
+        [dragOffsetAnim, onReorderMachines, stopAutoScroll],
     )
 
     return (
         <ScrollView
+            ref={scrollViewRef}
             style={{ flex: 1 }}
             scrollEnabled={dragState === null}
+            scrollEventThrottle={16}
+            onLayout={(event) => {
+                viewportHeightRef.current = event.nativeEvent.layout.height
+            }}
+            onContentSizeChange={(_width, height) => {
+                contentHeightRef.current = height
+            }}
+            onScroll={(event) => {
+                scrollOffsetRef.current = event.nativeEvent.contentOffset.y
+            }}
             contentContainerStyle={{ paddingBottom: 100 }}
             showsVerticalScrollIndicator={false}
         >
@@ -197,7 +322,14 @@ export function DayMachineList(props: DayMachineListProps) {
                     </Text>
                 </View>
             ) : (
-                <View style={{ gap: CARD_GAP }}>
+                <View
+                    onLayout={(event) => {
+                        if (dragStateRef.current === null) {
+                            listStartYRef.current = event.nativeEvent.layout.y
+                        }
+                    }}
+                    style={{ gap: CARD_GAP }}
+                >
                     {machines.map((item, index) => {
                         const isDragged = dragState?.fromIndex === index
                         const shiftOffset = dragState
@@ -218,6 +350,7 @@ export function DayMachineList(props: DayMachineListProps) {
                                 canDrag={canDrag}
                                 isDragged={isDragged}
                                 isAnyDragging={dragState !== null}
+                                dragOffsetAnim={dragOffsetAnim}
                                 shiftOffset={shiftOffset}
                                 onLayout={(event) =>
                                     handleCardLayout(item.id, event)

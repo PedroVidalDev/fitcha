@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics'
-import { useEffect, useMemo, useRef } from 'react'
-import { Animated } from 'react-native'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Animated, Platform } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { DayMachineCard } from '../../../DayMachineCard'
 import { type DraggableDayMachineItemProps } from './types'
 
 const LONG_PRESS_DRAG_MS = 550
+const USE_NATIVE_DRIVER = Platform.OS !== 'web'
 
 export function DraggableDayMachineItem(props: DraggableDayMachineItemProps) {
     const {
@@ -14,6 +15,7 @@ export function DraggableDayMachineItem(props: DraggableDayMachineItemProps) {
         canDrag,
         isDragged,
         isAnyDragging,
+        dragOffsetAnim,
         shiftOffset,
         onLayout,
         onPress,
@@ -23,7 +25,6 @@ export function DraggableDayMachineItem(props: DraggableDayMachineItemProps) {
         onDragEnd,
     } = props
 
-    const dragY = useRef(new Animated.Value(0)).current
     const shiftY = useRef(new Animated.Value(0)).current
     const scaleAnim = useRef(new Animated.Value(1)).current
     const isDraggingRef = useRef(false)
@@ -44,25 +45,23 @@ export function DraggableDayMachineItem(props: DraggableDayMachineItemProps) {
         onDragEndRef.current = onDragEnd
     }, [onDragEnd, onDragMove, onDragStart])
 
-    useEffect(() => {
-        if (!isAnyDragging) {
+    useLayoutEffect(() => {
+        if (!isAnyDragging || isDragged) {
             shiftY.stopAnimation()
             shiftY.setValue(0)
-            return
-        }
-
-        if (isDragged) {
-            shiftY.stopAnimation()
-            shiftY.setValue(0)
+            if (!isDragged) {
+                scaleAnim.stopAnimation()
+                scaleAnim.setValue(1)
+            }
             return
         }
 
         Animated.timing(shiftY, {
             toValue: shiftOffset,
             duration: 140,
-            useNativeDriver: true,
+            useNativeDriver: USE_NATIVE_DRIVER,
         }).start()
-    }, [isAnyDragging, isDragged, shiftOffset, shiftY])
+    }, [isAnyDragging, isDragged, scaleAnim, shiftOffset, shiftY])
 
     const panGesture = useMemo(
         () =>
@@ -74,7 +73,6 @@ export function DraggableDayMachineItem(props: DraggableDayMachineItemProps) {
                 .onStart(() => {
                     isDraggingRef.current = true
                     suppressNextPressRef.current = true
-                    dragY.setValue(0)
                     void Haptics.impactAsync(
                         Haptics.ImpactFeedbackStyle.Medium,
                     ).catch(() => {})
@@ -82,39 +80,43 @@ export function DraggableDayMachineItem(props: DraggableDayMachineItemProps) {
                         toValue: 1.02,
                         tension: 180,
                         friction: 14,
-                        useNativeDriver: true,
+                        useNativeDriver: USE_NATIVE_DRIVER,
                     }).start()
                     onDragStartRef.current(indexRef.current)
                 })
                 .onUpdate((event) => {
                     if (!isDraggingRef.current) return
-                    dragY.setValue(event.translationY)
                     onDragMoveRef.current(indexRef.current, event.translationY)
                 })
                 .onFinalize(() => {
                     if (!isDraggingRef.current) return
                     isDraggingRef.current = false
-                    dragY.setValue(0)
+                    scaleAnim.stopAnimation()
                     scaleAnim.setValue(1)
                     onDragEndRef.current(indexRef.current)
                     setTimeout(() => {
                         suppressNextPressRef.current = false
                     }, 60)
                 }),
-        [canDrag, dragY, scaleAnim],
+        [canDrag, scaleAnim],
     )
 
-    const translateY = isDragged ? dragY : shiftY
+    const animatedStyle = isAnyDragging
+        ? {
+              zIndex: isDragged ? 100 : 1,
+              transform: [
+                  { translateY: isDragged ? dragOffsetAnim : shiftY },
+                  { scale: isDragged ? scaleAnim : 1 },
+              ],
+          }
+        : {
+              zIndex: 0,
+              transform: [{ translateY: 0 }, { scale: 1 }],
+          }
 
     return (
         <GestureDetector gesture={panGesture}>
-            <Animated.View
-                onLayout={onLayout}
-                style={{
-                    zIndex: isDragged ? 100 : 1,
-                    transform: [{ translateY }, { scale: scaleAnim }],
-                }}
-            >
+            <Animated.View onLayout={onLayout} style={animatedStyle}>
                 <DayMachineCard
                     item={item}
                     index={index}

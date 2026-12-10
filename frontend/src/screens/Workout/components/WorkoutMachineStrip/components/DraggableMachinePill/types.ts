@@ -1,4 +1,4 @@
-import { type LayoutChangeEvent } from 'react-native'
+import { type Animated, type LayoutChangeEvent } from 'react-native'
 import { type WorkoutExerciseItem } from '../../../../types'
 
 export type DraggableMachinePillProps = {
@@ -8,6 +8,7 @@ export type DraggableMachinePillProps = {
     canDrag: boolean
     isDragged: boolean
     isAnyDragging: boolean
+    dragOffsetAnim: Animated.Value
     shiftOffset: number
     onLayout: (event: LayoutChangeEvent) => void
     onPress: () => void

@@ -1,12 +1,13 @@
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Animated, Platform, Pressable, Text } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { type DraggableMachinePillProps } from './types'
 
 const LONG_PRESS_DRAG_MS = 550
+const USE_NATIVE_DRIVER = Platform.OS !== 'web'
 
 export function DraggableMachinePill(props: DraggableMachinePillProps) {
     const {
@@ -16,6 +17,7 @@ export function DraggableMachinePill(props: DraggableMachinePillProps) {
         canDrag,
         isDragged,
         isAnyDragging,
+        dragOffsetAnim,
         shiftOffset,
         onLayout,
         onPress,
@@ -25,7 +27,6 @@ export function DraggableMachinePill(props: DraggableMachinePillProps) {
     } = props
     const { t } = useTheme()
 
-    const dragX = useRef(new Animated.Value(0)).current
     const shiftX = useRef(new Animated.Value(0)).current
     const scaleAnim = useRef(new Animated.Value(1)).current
     const isDraggingRef = useRef(false)
@@ -46,25 +47,23 @@ export function DraggableMachinePill(props: DraggableMachinePillProps) {
         onDragEndRef.current = onDragEnd
     }, [onDragEnd, onDragMove, onDragStart])
 
-    useEffect(() => {
-        if (!isAnyDragging) {
+    useLayoutEffect(() => {
+        if (!isAnyDragging || isDragged) {
             shiftX.stopAnimation()
             shiftX.setValue(0)
-            return
-        }
-
-        if (isDragged) {
-            shiftX.stopAnimation()
-            shiftX.setValue(0)
+            if (!isDragged) {
+                scaleAnim.stopAnimation()
+                scaleAnim.setValue(1)
+            }
             return
         }
 
         Animated.timing(shiftX, {
             toValue: shiftOffset,
             duration: 140,
-            useNativeDriver: true,
+            useNativeDriver: USE_NATIVE_DRIVER,
         }).start()
-    }, [isAnyDragging, isDragged, shiftOffset, shiftX])
+    }, [isAnyDragging, isDragged, scaleAnim, shiftOffset, shiftX])
 
     const panGesture = useMemo(
         () =>
@@ -76,7 +75,6 @@ export function DraggableMachinePill(props: DraggableMachinePillProps) {
                 .onStart(() => {
                     isDraggingRef.current = true
                     suppressNextPressRef.current = true
-                    dragX.setValue(0)
                     void Haptics.impactAsync(
                         Haptics.ImpactFeedbackStyle.Medium,
                     ).catch(() => {})
@@ -84,50 +82,54 @@ export function DraggableMachinePill(props: DraggableMachinePillProps) {
                         toValue: 1.06,
                         tension: 180,
                         friction: 14,
-                        useNativeDriver: true,
+                        useNativeDriver: USE_NATIVE_DRIVER,
                     }).start()
                     onDragStartRef.current(indexRef.current)
                 })
                 .onUpdate((event) => {
                     if (!isDraggingRef.current) return
-                    dragX.setValue(event.translationX)
                     onDragMoveRef.current(indexRef.current, event.translationX)
                 })
                 .onFinalize(() => {
                     if (!isDraggingRef.current) return
                     isDraggingRef.current = false
-                    dragX.setValue(0)
+                    scaleAnim.stopAnimation()
                     scaleAnim.setValue(1)
                     onDragEndRef.current(indexRef.current)
                     setTimeout(() => {
                         suppressNextPressRef.current = false
                     }, 60)
                 }),
-        [canDrag, dragX, scaleAnim],
+        [canDrag, scaleAnim],
     )
 
-    const translateX = isDragged ? dragX : shiftX
+    const animatedStyle = isAnyDragging
+        ? {
+              zIndex: isDragged ? 100 : 1,
+              transform: [
+                  { translateX: isDragged ? dragOffsetAnim : shiftX },
+                  { scale: isDragged ? scaleAnim : 1 },
+              ],
+              ...(isDragged
+                  ? Platform.select({
+                        ios: {
+                            shadowColor: t.shadow,
+                            shadowOffset: { width: 0, height: 6 },
+                            shadowOpacity: 0.22,
+                            shadowRadius: 10,
+                        },
+                        android: { elevation: 8 },
+                    })
+                  : null),
+          }
+        : {
+              zIndex: 0,
+              transform: [{ translateX: 0 }, { scale: 1 }],
+          }
 
     return (
         <GestureDetector gesture={panGesture}>
-            <Animated.View
-                onLayout={onLayout}
-                style={{
-                    zIndex: isDragged ? 100 : 1,
-                    transform: [{ translateX }, { scale: scaleAnim }],
-                    ...(isDragged
-                        ? Platform.select({
-                              ios: {
-                                  shadowColor: t.shadow,
-                                  shadowOffset: { width: 0, height: 6 },
-                                  shadowOpacity: 0.22,
-                                  shadowRadius: 10,
-                              },
-                              android: { elevation: 8 },
-                          })
-                        : null),
-                }}
-            >
+            <Animated.View onLayout={onLayout} style={animatedStyle}>
                 <Pressable
                     onPress={() => {
                         if (suppressNextPressRef.current) return

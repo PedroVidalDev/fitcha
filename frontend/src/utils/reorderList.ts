@@ -22,6 +22,43 @@ export function buildAxisLayouts(
     })
 }
 
+export function computeEdgeAutoScrollStep(
+    viewportPosition: number,
+    viewportSize: number,
+    currentScrollOffset: number,
+    contentSize: number,
+    edgeZone = 56,
+    maxSpeed = 10,
+): number {
+    if (viewportSize <= 0 || contentSize <= viewportSize) return 0
+
+    const maxScroll = Math.max(0, contentSize - viewportSize)
+
+    if (viewportPosition < edgeZone && currentScrollOffset > 0) {
+        const ratio = Math.min(
+            1,
+            Math.max(0.25, (edgeZone - viewportPosition) / edgeZone),
+        )
+        return -Math.min(currentScrollOffset, ratio * maxSpeed)
+    }
+
+    if (
+        viewportPosition > viewportSize - edgeZone &&
+        currentScrollOffset < maxScroll
+    ) {
+        const ratio = Math.min(
+            1,
+            Math.max(
+                0.25,
+                (viewportPosition - (viewportSize - edgeZone)) / edgeZone,
+            ),
+        )
+        return Math.min(maxScroll - currentScrollOffset, ratio * maxSpeed)
+    }
+
+    return 0
+}
+
 export function reorderList<T>(
     items: T[],
     fromIndex: number,

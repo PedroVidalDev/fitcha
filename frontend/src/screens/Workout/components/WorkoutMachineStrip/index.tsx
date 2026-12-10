@@ -3,12 +3,14 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 import {
     buildAxisLayouts,
     computeDragTargetIndex,
+    computeEdgeAutoScrollStep,
     computeSiblingShift,
 } from '@/src/utils/reorderList'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+    Animated,
     type LayoutChangeEvent,
     Text,
     TouchableOpacity,
@@ -19,6 +21,8 @@ import { DraggableMachinePill } from './components/DraggableMachinePill'
 import { type WorkoutMachineStripProps } from './types'
 
 const PILL_GAP = 8
+const STRIP_PADDING_X = 16
+const FALLBACK_PILL_WIDTH = 120
 
 type DragState = {
     fromIndex: number
@@ -41,50 +45,53 @@ export function WorkoutMachineStrip(props: WorkoutMachineStripProps) {
     const [dragState, setDragState] = useState<DragState | null>(null)
     const dragStateRef = useRef<DragState | null>(null)
     const widthsByIdRef = useRef<Record<string, number>>({})
+    const exercisesRef = useRef(exercises)
+
+    const scrollViewRef = useRef<ScrollView>(null)
+    const scrollOffsetRef = useRef(0)
+    const scrollStartOffsetRef = useRef(0)
+    const viewportWidthRef = useRef(0)
+    const contentWidthRef = useRef(0)
+    const lastTranslationXRef = useRef(0)
+    const autoScrollRafRef = useRef<number | null>(null)
+    const dragOffsetAnim = useRef(new Animated.Value(0)).current
+
+    useEffect(() => {
+        exercisesRef.current = exercises
+    }, [exercises])
+
+    const stopAutoScroll = useCallback(() => {
+        if (autoScrollRafRef.current !== null) {
+            cancelAnimationFrame(autoScrollRafRef.current)
+            autoScrollRafRef.current = null
+        }
+    }, [])
+
+    useEffect(() => stopAutoScroll, [stopAutoScroll])
 
     const canDrag = !isPartyMode && exercises.length > 1
 
-    const handlePillLayout = useCallback(
-        (machineId: string, event: LayoutChangeEvent) => {
-            if (dragStateRef.current !== null) return
-            const { width } = event.nativeEvent.layout
-            if (width > 0) {
-                widthsByIdRef.current[machineId] = width
-            }
-        },
-        [],
-    )
-
-    const handleDragStart = useCallback(
-        (fromIndex: number) => {
-            const target = exercises[fromIndex]
-            if (!target) return
-            const nextState: DragState = {
-                fromIndex,
-                hoverIndex: fromIndex,
-                draggedWidth: widthsByIdRef.current[target.machine.id] ?? 120,
-            }
-            dragStateRef.current = nextState
-            setDragState(nextState)
-        },
-        [exercises],
-    )
-
-    const handleDragMove = useCallback(
+    const updateDragPosition = useCallback(
         (fromIndex: number, translationX: number) => {
             const currentDrag = dragStateRef.current
             if (!currentDrag || currentDrag.fromIndex !== fromIndex) return
 
+            const currentExercises = exercisesRef.current
+            const scrollDelta =
+                scrollOffsetRef.current - scrollStartOffsetRef.current
+            const totalOffset = translationX + scrollDelta
+            dragOffsetAnim.setValue(totalOffset)
+
             const orderedLayouts = buildAxisLayouts(
-                exercises.map((item) => item.machine.id),
+                currentExercises.map((item) => item.machine.id),
                 widthsByIdRef.current,
-                120,
+                FALLBACK_PILL_WIDTH,
                 PILL_GAP,
             )
             const origin = orderedLayouts[fromIndex]
             if (!origin) return
 
-            const dragCenter = origin.start + origin.size / 2 + translationX
+            const dragCenter = origin.start + origin.size / 2 + totalOffset
             const nextHoverIndex = computeDragTargetIndex(
                 dragCenter,
                 orderedLayouts,
@@ -101,13 +108,122 @@ export function WorkoutMachineStrip(props: WorkoutMachineStripProps) {
                 setDragState(nextState)
             }
         },
-        [exercises],
+        [dragOffsetAnim],
+    )
+
+    const startAutoScrollLoop = useCallback(() => {
+        stopAutoScroll()
+
+        const tick = () => {
+            const currentDrag = dragStateRef.current
+            if (!currentDrag) {
+                autoScrollRafRef.current = null
+                return
+            }
+
+            const currentExercises = exercisesRef.current
+            const orderedLayouts = buildAxisLayouts(
+                currentExercises.map((item) => item.machine.id),
+                widthsByIdRef.current,
+                FALLBACK_PILL_WIDTH,
+                PILL_GAP,
+            )
+            const origin = orderedLayouts[currentDrag.fromIndex]
+            if (origin) {
+                const viewportX =
+                    STRIP_PADDING_X +
+                    origin.start +
+                    origin.size / 2 +
+                    lastTranslationXRef.current -
+                    scrollStartOffsetRef.current
+
+                const step = computeEdgeAutoScrollStep(
+                    viewportX,
+                    viewportWidthRef.current,
+                    scrollOffsetRef.current,
+                    contentWidthRef.current,
+                    56,
+                    9,
+                )
+
+                if (step !== 0) {
+                    const maxScroll = Math.max(
+                        0,
+                        contentWidthRef.current - viewportWidthRef.current,
+                    )
+                    const nextOffset = Math.min(
+                        maxScroll,
+                        Math.max(0, scrollOffsetRef.current + step),
+                    )
+                    if (nextOffset !== scrollOffsetRef.current) {
+                        scrollOffsetRef.current = nextOffset
+                        scrollViewRef.current?.scrollTo({
+                            x: nextOffset,
+                            animated: false,
+                        })
+                        updateDragPosition(
+                            currentDrag.fromIndex,
+                            lastTranslationXRef.current,
+                        )
+                    }
+                }
+            }
+
+            autoScrollRafRef.current = requestAnimationFrame(tick)
+        }
+
+        autoScrollRafRef.current = requestAnimationFrame(tick)
+    }, [stopAutoScroll, updateDragPosition])
+
+    const handlePillLayout = useCallback(
+        (machineId: string, event: LayoutChangeEvent) => {
+            if (dragStateRef.current !== null) return
+            const { width } = event.nativeEvent.layout
+            if (width > 0) {
+                widthsByIdRef.current[machineId] = width
+            }
+        },
+        [],
+    )
+
+    const handleDragStart = useCallback(
+        (fromIndex: number) => {
+            const target = exercisesRef.current[fromIndex]
+            if (!target) return
+            scrollStartOffsetRef.current = scrollOffsetRef.current
+            lastTranslationXRef.current = 0
+            dragOffsetAnim.setValue(0)
+
+            const nextState: DragState = {
+                fromIndex,
+                hoverIndex: fromIndex,
+                draggedWidth:
+                    widthsByIdRef.current[target.machine.id] ??
+                    FALLBACK_PILL_WIDTH,
+            }
+            dragStateRef.current = nextState
+            setDragState(nextState)
+            startAutoScrollLoop()
+        },
+        [dragOffsetAnim, startAutoScrollLoop],
+    )
+
+    const handleDragMove = useCallback(
+        (fromIndex: number, translationX: number) => {
+            lastTranslationXRef.current = translationX
+            updateDragPosition(fromIndex, translationX)
+        },
+        [updateDragPosition],
     )
 
     const handleDragEnd = useCallback(
         (fromIndex: number) => {
+            stopAutoScroll()
             const currentDrag = dragStateRef.current
             dragStateRef.current = null
+            lastTranslationXRef.current = 0
+            dragOffsetAnim.stopAnimation()
+            dragOffsetAnim.setValue(0)
             setDragState(null)
 
             if (
@@ -118,7 +234,7 @@ export function WorkoutMachineStrip(props: WorkoutMachineStripProps) {
                 onReorderExercises(fromIndex, currentDrag.hoverIndex)
             }
         },
-        [onReorderExercises],
+        [dragOffsetAnim, onReorderExercises, stopAutoScroll],
     )
 
     return (
@@ -131,11 +247,22 @@ export function WorkoutMachineStrip(props: WorkoutMachineStripProps) {
             }}
         >
             <ScrollView
+                ref={scrollViewRef}
                 horizontal
                 scrollEnabled={dragState === null}
+                scrollEventThrottle={16}
+                onLayout={(event) => {
+                    viewportWidthRef.current = event.nativeEvent.layout.width
+                }}
+                onContentSizeChange={(width) => {
+                    contentWidthRef.current = width
+                }}
+                onScroll={(event) => {
+                    scrollOffsetRef.current = event.nativeEvent.contentOffset.x
+                }}
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{
-                    paddingHorizontal: 16,
+                    paddingHorizontal: STRIP_PADDING_X,
                     gap: PILL_GAP,
                     alignItems: 'center',
                 }}
@@ -161,6 +288,7 @@ export function WorkoutMachineStrip(props: WorkoutMachineStripProps) {
                             canDrag={canDrag}
                             isDragged={isDragged}
                             isAnyDragging={dragState !== null}
+                            dragOffsetAnim={dragOffsetAnim}
                             shiftOffset={shiftOffset}
                             onLayout={(event) =>
                                 handlePillLayout(item.machine.id, event)
