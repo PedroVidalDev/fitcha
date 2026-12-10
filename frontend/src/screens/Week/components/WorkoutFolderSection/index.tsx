@@ -10,21 +10,33 @@ export function WorkoutFolderSection(props: WorkoutFolderSectionProps) {
         folder,
         workouts,
         isExpanded,
+        isDropTargetActive = false,
+        isAnyWorkoutDragging = false,
+        draggedWorkoutId = null,
+        onLayout,
         onToggle,
         onAddWorkout,
         onRename,
         onDelete,
+        onDragWorkoutStart,
+        onDragWorkoutMove,
+        onDragWorkoutEnd,
     } = props
     const { t } = useTheme()
     const { t: translate } = useI18n()
 
     return (
         <View
+            onLayout={onLayout}
             style={{
-                backgroundColor: t.surface,
+                backgroundColor: isDropTargetActive ? t.accentSoft : t.surface,
                 borderRadius: 16,
-                borderWidth: 1,
-                borderColor: t.border,
+                borderWidth: isDropTargetActive ? 1.5 : 1,
+                borderColor: isDropTargetActive
+                    ? t.accent
+                    : isAnyWorkoutDragging
+                      ? t.accent + '45'
+                      : t.border,
                 overflow: 'hidden',
             }}
         >
@@ -54,19 +66,21 @@ export function WorkoutFolderSection(props: WorkoutFolderSectionProps) {
                             width: 34,
                             height: 34,
                             borderRadius: 10,
-                            backgroundColor: t.accentSoft,
+                            backgroundColor: isDropTargetActive
+                                ? t.accent
+                                : t.accentSoft,
                             alignItems: 'center',
                             justifyContent: 'center',
                         }}
                     >
                         <Ionicons
                             name={
-                                isExpanded
+                                isExpanded || isDropTargetActive
                                     ? 'folder-open-outline'
                                     : 'folder-outline'
                             }
                             size={18}
-                            color={t.accent}
+                            color={isDropTargetActive ? t.btnColor : t.accent}
                         />
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
@@ -82,15 +96,21 @@ export function WorkoutFolderSection(props: WorkoutFolderSectionProps) {
                         </Text>
                         <Text
                             style={{
-                                color: t.textMuted,
+                                color: isDropTargetActive
+                                    ? t.accent
+                                    : t.textMuted,
                                 fontSize: 12,
+                                fontWeight: isDropTargetActive ? '700' : '400',
                                 marginTop: 1,
                             }}
                         >
-                            {translate('week.folder.workoutCount', {
-                                count: workouts.length,
-                                pluralSuffix: workouts.length === 1 ? '' : 's',
-                            })}
+                            {isDropTargetActive
+                                ? translate('week.drag.dropHere')
+                                : translate('week.folder.workoutCount', {
+                                      count: workouts.length,
+                                      pluralSuffix:
+                                          workouts.length === 1 ? '' : 's',
+                                  })}
                         </Text>
                     </View>
                 </View>
@@ -217,6 +237,11 @@ export function WorkoutFolderSection(props: WorkoutFolderSectionProps) {
                                 key={workout.id}
                                 index={index}
                                 workout={workout}
+                                canDrag
+                                isBeingDragged={draggedWorkoutId === workout.id}
+                                onDragStart={onDragWorkoutStart}
+                                onDragMove={onDragWorkoutMove}
+                                onDragEnd={onDragWorkoutEnd}
                             />
                         ))
                     )}

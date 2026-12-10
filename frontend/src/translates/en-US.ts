@@ -375,6 +375,9 @@ export const enUS: TranslationDictionary = {
     'week.folder.deleteMessage':
         'Delete folder "{name}"? Workouts inside will not be deleted, just moved to "No folder".',
     'week.folder.workoutCount': '{count} workout{pluralSuffix}',
+    'week.drag.dropHere': 'Drop here',
+    'week.drag.dropToUngrouped': 'Drop here to move to No folder',
+    'week.drag.moveTo': 'Move to: {target}',
     'week.newRoutineShort': 'New routine',
     'week.aiShort': 'Build with AI',
     'week.generated.title': 'Workout generated',

@@ -86,6 +86,22 @@ export function useWorkouts() {
         [setWorkoutsFromData],
     )
 
+    const setWorkoutFolderOptimistic = useCallback(
+        (workoutId: number, folderId: number | null) => {
+            setWorkouts((previous) =>
+                previous.map((item) =>
+                    item.id === workoutId
+                        ? {
+                              ...item,
+                              folderId: folderId ?? undefined,
+                          }
+                        : item,
+                ),
+            )
+        },
+        [],
+    )
+
     const remove = useCallback(
         async (workoutId: number) => {
             const data = await deleteWorkoutPlan(workoutId)
@@ -159,6 +175,7 @@ export function useWorkouts() {
         folders,
         createWorkout: create,
         updateWorkout: update,
+        setWorkoutFolderOptimistic,
         deleteWorkout: remove,
         createFolder,
         updateFolder,

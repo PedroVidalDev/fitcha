@@ -3,8 +3,9 @@ import { SelectPartyWorkoutModal } from '@/src/components/SelectPartyWorkoutModa
 import { useParty } from '@/src/contexts/PartyContext'
 import { PartyInvite, PartySnapshot } from '@/src/dtos/Party'
 import { WorkoutFolder } from '@/src/dtos/WorkoutFolder'
-import { useWorkouts } from '@/src/hooks/useWorkouts'
+import { useWorkouts, WorkoutWithMachines } from '@/src/hooks/useWorkouts'
 import { MainTabParamList, RootStackParamList } from '@/src/router/types'
+import { computeEdgeAutoScrollStep } from '@/src/utils/reorderList'
 import { Ionicons } from '@expo/vector-icons'
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs'
 import {
@@ -13,8 +14,17 @@ import {
     useNavigation,
 } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { useCallback, useMemo, useState } from 'react'
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import * as Haptics from 'expo-haptics'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+    Alert,
+    Animated,
+    Platform,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native'
+import { ScrollView } from 'react-native-gesture-handler'
 import { AIWizard } from '../../components/AIWizard'
 import { WizardData } from '../../components/AIWizard/types'
 import { ConfirmModal } from '../../components/ConfirmModal'
@@ -37,6 +47,27 @@ type WeekNavigation = CompositeNavigationProp<
     NativeStackNavigationProp<RootStackParamList>
 >
 
+type WorkoutDropTarget =
+    | { kind: 'folder'; folderId: number }
+    | { kind: 'ungrouped' }
+
+type LayoutRange = {
+    start: number
+    end: number
+}
+
+function isSameDropTarget(
+    a: WorkoutDropTarget | null,
+    b: WorkoutDropTarget | null,
+) {
+    if (a === b) return true
+    if (!a || !b || a.kind !== b.kind) return false
+    if (a.kind === 'folder' && b.kind === 'folder') {
+        return a.folderId === b.folderId
+    }
+    return true
+}
+
 export default function WeekScreen() {
     const { t } = useTheme()
     const { t: translate } = useI18n()
@@ -46,6 +77,8 @@ export default function WeekScreen() {
         workouts,
         folders,
         createWorkout,
+        updateWorkout,
+        setWorkoutFolderOptimistic,
         createFolder,
         updateFolder,
         deleteFolder,
@@ -93,9 +126,13 @@ export default function WeekScreen() {
     const [deleteFolderTarget, setDeleteFolderTarget] =
         useState<WorkoutFolder | null>(null)
     const [isDeletingFolder, setIsDeletingFolder] = useState(false)
-    const [collapsedFolderIds, setCollapsedFolderIds] = useState<
+    const [expandedFolderIds, setExpandedFolderIds] = useState<
         Record<number, boolean>
     >({})
+    const [draggedWorkout, setDraggedWorkout] =
+        useState<WorkoutWithMachines | null>(null)
+    const [hoveredDropTarget, setHoveredDropTarget] =
+        useState<WorkoutDropTarget | null>(null)
     const [isPartyWorkoutModalVisible, setIsPartyWorkoutModalVisible] =
         useState(false)
     const [isCreatingParty, setIsCreatingParty] = useState(false)
@@ -106,6 +143,34 @@ export default function WeekScreen() {
     const [isJoiningByCode, setIsJoiningByCode] = useState(false)
     const [joinCodeError, setJoinCodeError] = useState<string | null>(null)
     const [busyInviteId, setBusyInviteId] = useState<string | null>(null)
+
+    const rootViewRef = useRef<View>(null)
+    const scrollViewRef = useRef<ScrollView>(null)
+    const rootTopYRef = useRef(0)
+    const scrollOffsetRef = useRef(0)
+    const viewportHeightRef = useRef(0)
+    const contentHeightRef = useRef(0)
+    const folderBoundsRef = useRef<Record<number, LayoutRange>>({})
+    const ungroupedBoundsRef = useRef<LayoutRange | null>(null)
+    const draggedWorkoutRef = useRef<WorkoutWithMachines | null>(null)
+    const hoveredDropTargetRef = useRef<WorkoutDropTarget | null>(null)
+    const lastAbsoluteYRef = useRef(0)
+    const autoScrollRafRef = useRef<number | null>(null)
+    const floatingYAnim = useRef(new Animated.Value(0)).current
+    const foldersRef = useRef(folders)
+
+    useEffect(() => {
+        foldersRef.current = folders
+    }, [folders])
+
+    const stopAutoScroll = useCallback(() => {
+        if (autoScrollRafRef.current !== null) {
+            cancelAnimationFrame(autoScrollRafRef.current)
+            autoScrollRafRef.current = null
+        }
+    }, [])
+
+    useEffect(() => stopAutoScroll, [stopAutoScroll])
 
     useFocusEffect(
         useCallback(() => {
@@ -137,11 +202,188 @@ export default function WeekScreen() {
     }, [folders, workouts])
 
     const toggleFolderExpanded = useCallback((folderId: number) => {
-        setCollapsedFolderIds((previous) => ({
+        setExpandedFolderIds((previous) => ({
             ...previous,
             [folderId]: !previous[folderId],
         }))
     }, [])
+
+    const resolveDropTarget = useCallback(
+        (absoluteY: number): WorkoutDropTarget | null => {
+            const viewportY = absoluteY - rootTopYRef.current
+            const contentY = viewportY + scrollOffsetRef.current
+
+            let lastFolderEnd = -1
+            for (const folder of foldersRef.current) {
+                const bounds = folderBoundsRef.current[folder.id]
+                if (!bounds) continue
+                if (bounds.end > lastFolderEnd) {
+                    lastFolderEnd = bounds.end
+                }
+                if (contentY >= bounds.start && contentY <= bounds.end) {
+                    return { kind: 'folder', folderId: folder.id }
+                }
+            }
+
+            const ungroupedBounds = ungroupedBoundsRef.current
+            if (
+                ungroupedBounds &&
+                contentY >= ungroupedBounds.start &&
+                contentY <= ungroupedBounds.end
+            ) {
+                return { kind: 'ungrouped' }
+            }
+
+            if (lastFolderEnd > 0 && contentY > lastFolderEnd) {
+                return { kind: 'ungrouped' }
+            }
+
+            return null
+        },
+        [],
+    )
+
+    const updateHoveredTarget = useCallback(
+        (absoluteY: number) => {
+            const viewportY = absoluteY - rootTopYRef.current
+            floatingYAnim.setValue(
+                Math.max(
+                    8,
+                    Math.min(
+                        Math.max(8, viewportHeightRef.current - 76),
+                        viewportY - 34,
+                    ),
+                ),
+            )
+
+            const nextTarget = resolveDropTarget(absoluteY)
+            if (!isSameDropTarget(nextTarget, hoveredDropTargetRef.current)) {
+                if (nextTarget) {
+                    void Haptics.selectionAsync().catch(() => {})
+                }
+                hoveredDropTargetRef.current = nextTarget
+                setHoveredDropTarget(nextTarget)
+            }
+        },
+        [floatingYAnim, resolveDropTarget],
+    )
+
+    const startAutoScrollLoop = useCallback(() => {
+        stopAutoScroll()
+
+        const tick = () => {
+            if (!draggedWorkoutRef.current) {
+                autoScrollRafRef.current = null
+                return
+            }
+
+            const viewportY = lastAbsoluteYRef.current - rootTopYRef.current
+            const step = computeEdgeAutoScrollStep(
+                viewportY,
+                viewportHeightRef.current,
+                scrollOffsetRef.current,
+                contentHeightRef.current,
+                68,
+                10,
+            )
+
+            if (step !== 0) {
+                const maxScroll = Math.max(
+                    0,
+                    contentHeightRef.current - viewportHeightRef.current,
+                )
+                const nextOffset = Math.min(
+                    maxScroll,
+                    Math.max(0, scrollOffsetRef.current + step),
+                )
+                if (nextOffset !== scrollOffsetRef.current) {
+                    scrollOffsetRef.current = nextOffset
+                    scrollViewRef.current?.scrollTo({
+                        y: nextOffset,
+                        animated: false,
+                    })
+                    updateHoveredTarget(lastAbsoluteYRef.current)
+                }
+            }
+
+            autoScrollRafRef.current = requestAnimationFrame(tick)
+        }
+
+        autoScrollRafRef.current = requestAnimationFrame(tick)
+    }, [stopAutoScroll, updateHoveredTarget])
+
+    const handleDragWorkoutStart = useCallback(
+        (workout: WorkoutWithMachines, absoluteY: number) => {
+            lastAbsoluteYRef.current = absoluteY
+            draggedWorkoutRef.current = workout
+            setDraggedWorkout(workout)
+
+            rootViewRef.current?.measureInWindow((_x, y) => {
+                if (typeof y === 'number' && Number.isFinite(y)) {
+                    rootTopYRef.current = y
+                }
+                updateHoveredTarget(lastAbsoluteYRef.current)
+            })
+
+            updateHoveredTarget(absoluteY)
+            startAutoScrollLoop()
+        },
+        [startAutoScrollLoop, updateHoveredTarget],
+    )
+
+    const handleDragWorkoutMove = useCallback(
+        (absoluteY: number) => {
+            if (!draggedWorkoutRef.current) return
+            lastAbsoluteYRef.current = absoluteY
+            updateHoveredTarget(absoluteY)
+        },
+        [updateHoveredTarget],
+    )
+
+    const handleDragWorkoutEnd = useCallback(() => {
+        stopAutoScroll()
+        const movingWorkout = draggedWorkoutRef.current
+        const dropTarget = hoveredDropTargetRef.current
+
+        draggedWorkoutRef.current = null
+        hoveredDropTargetRef.current = null
+        setDraggedWorkout(null)
+        setHoveredDropTarget(null)
+
+        if (!movingWorkout || !dropTarget) return
+
+        const currentFolderId = movingWorkout.folderId ?? null
+        const targetFolderId =
+            dropTarget.kind === 'folder' ? dropTarget.folderId : null
+
+        if (currentFolderId === targetFolderId) return
+
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+            () => {},
+        )
+        setWorkoutFolderOptimistic(movingWorkout.id, targetFolderId)
+
+        void updateWorkout(
+            movingWorkout.id,
+            undefined,
+            undefined,
+            targetFolderId,
+        ).catch((error) => {
+            void refresh()
+            Alert.alert(
+                translate('week.routinesHeading'),
+                error instanceof Error
+                    ? error.message
+                    : translate('services.workouts.updateError'),
+            )
+        })
+    }, [
+        refresh,
+        setWorkoutFolderOptimistic,
+        stopAutoScroll,
+        translate,
+        updateWorkout,
+    ])
 
     const handleOpenCreateWorkout = useCallback((folderId: number | null) => {
         setCreateTargetFolderId(folderId)
@@ -270,14 +512,48 @@ export default function WeekScreen() {
     )
 
     const hasFolders = folders.length > 0
+    const isDraggingWorkout = draggedWorkout !== null
+    const isUngroupedHovered = hoveredDropTarget?.kind === 'ungrouped'
+    const hoveredTargetLabel = useMemo(() => {
+        if (!hoveredDropTarget) return null
+        if (hoveredDropTarget.kind === 'ungrouped') {
+            return translate('week.ungrouped')
+        }
+        return (
+            folders.find((f) => f.id === hoveredDropTarget.folderId)?.name ??
+            null
+        )
+    }, [folders, hoveredDropTarget, translate])
 
     return (
-        <View style={{ flex: 1, backgroundColor: t.bg }}>
+        <View
+            ref={rootViewRef}
+            onLayout={() => {
+                rootViewRef.current?.measureInWindow((_x, y) => {
+                    if (typeof y === 'number' && Number.isFinite(y)) {
+                        rootTopYRef.current = y
+                    }
+                })
+            }}
+            style={{ flex: 1, backgroundColor: t.bg }}
+        >
             <ScrollView
+                ref={scrollViewRef}
+                scrollEnabled={!isDraggingWorkout}
+                scrollEventThrottle={16}
+                onLayout={(event) => {
+                    viewportHeightRef.current = event.nativeEvent.layout.height
+                }}
+                onContentSizeChange={(_width, height) => {
+                    contentHeightRef.current = height
+                }}
+                onScroll={(event) => {
+                    scrollOffsetRef.current = event.nativeEvent.contentOffset.y
+                }}
                 contentContainerStyle={{
                     paddingHorizontal: 16,
                     paddingTop: 16,
-                    paddingBottom: 40,
+                    paddingBottom: 48,
                     gap: 12,
                 }}
                 showsVerticalScrollIndicator={false}
@@ -460,50 +736,229 @@ export default function WeekScreen() {
                     <EmptyWorkout />
                 ) : (
                     <>
-                        {folders.map((folder) => (
-                            <WorkoutFolderSection
-                                key={folder.id}
-                                folder={folder}
-                                workouts={workoutsByFolder[folder.id] ?? []}
-                                isExpanded={!collapsedFolderIds[folder.id]}
-                                onToggle={() => toggleFolderExpanded(folder.id)}
-                                onAddWorkout={() =>
-                                    handleOpenCreateWorkout(folder.id)
-                                }
-                                onRename={() => setFolderModalTarget(folder)}
-                                onDelete={() => setDeleteFolderTarget(folder)}
-                            />
-                        ))}
+                        {folders.map((folder) => {
+                            const isFolderHovered =
+                                hoveredDropTarget?.kind === 'folder' &&
+                                hoveredDropTarget.folderId === folder.id
 
-                        {ungroupedWorkouts.length > 0 ? (
-                            <View style={{ gap: 12 }}>
+                            return (
+                                <WorkoutFolderSection
+                                    key={folder.id}
+                                    folder={folder}
+                                    workouts={workoutsByFolder[folder.id] ?? []}
+                                    isExpanded={Boolean(
+                                        expandedFolderIds[folder.id],
+                                    )}
+                                    isDropTargetActive={isFolderHovered}
+                                    isAnyWorkoutDragging={isDraggingWorkout}
+                                    draggedWorkoutId={
+                                        draggedWorkout?.id ?? null
+                                    }
+                                    onLayout={(event) => {
+                                        const { y, height } =
+                                            event.nativeEvent.layout
+                                        folderBoundsRef.current[folder.id] = {
+                                            start: y,
+                                            end: y + height,
+                                        }
+                                    }}
+                                    onToggle={() =>
+                                        toggleFolderExpanded(folder.id)
+                                    }
+                                    onAddWorkout={() =>
+                                        handleOpenCreateWorkout(folder.id)
+                                    }
+                                    onRename={() =>
+                                        setFolderModalTarget(folder)
+                                    }
+                                    onDelete={() =>
+                                        setDeleteFolderTarget(folder)
+                                    }
+                                    onDragWorkoutStart={handleDragWorkoutStart}
+                                    onDragWorkoutMove={handleDragWorkoutMove}
+                                    onDragWorkoutEnd={handleDragWorkoutEnd}
+                                />
+                            )
+                        })}
+
+                        {ungroupedWorkouts.length > 0 ||
+                        (hasFolders && isDraggingWorkout) ? (
+                            <View
+                                onLayout={(event) => {
+                                    const { y, height } =
+                                        event.nativeEvent.layout
+                                    ungroupedBoundsRef.current = {
+                                        start: y,
+                                        end: y + height,
+                                    }
+                                }}
+                                style={{
+                                    gap: 12,
+                                    borderRadius: 16,
+                                    ...(hasFolders && isDraggingWorkout
+                                        ? {
+                                              padding: 12,
+                                              borderWidth: 1.5,
+                                              borderStyle: 'dashed',
+                                              borderColor: isUngroupedHovered
+                                                  ? t.accent
+                                                  : t.border,
+                                              backgroundColor:
+                                                  isUngroupedHovered
+                                                      ? t.accentSoft
+                                                      : t.surface,
+                                          }
+                                        : null),
+                                }}
+                            >
                                 {hasFolders ? (
-                                    <Text
+                                    <View
                                         style={{
-                                            color: t.textMuted,
-                                            fontSize: 12,
-                                            fontWeight: '700',
-                                            textTransform: 'uppercase',
-                                            letterSpacing: 0.6,
-                                            marginTop: 4,
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            marginTop: isDraggingWorkout
+                                                ? 0
+                                                : 4,
                                             paddingHorizontal: 2,
                                         }}
                                     >
-                                        {translate('week.ungrouped')}
-                                    </Text>
+                                        <Text
+                                            style={{
+                                                color: isUngroupedHovered
+                                                    ? t.accent
+                                                    : t.textMuted,
+                                                fontSize: 12,
+                                                fontWeight: '700',
+                                                textTransform: 'uppercase',
+                                                letterSpacing: 0.6,
+                                            }}
+                                        >
+                                            {translate('week.ungrouped')}
+                                        </Text>
+                                        {isUngroupedHovered ? (
+                                            <Text
+                                                style={{
+                                                    color: t.accent,
+                                                    fontSize: 12,
+                                                    fontWeight: '700',
+                                                }}
+                                            >
+                                                {translate(
+                                                    'week.drag.dropHere',
+                                                )}
+                                            </Text>
+                                        ) : null}
+                                    </View>
                                 ) : null}
-                                {ungroupedWorkouts.map((workout, index) => (
-                                    <Workout
-                                        key={workout.id}
-                                        index={index}
-                                        workout={workout}
-                                    />
-                                ))}
+
+                                {ungroupedWorkouts.length === 0 &&
+                                isDraggingWorkout ? (
+                                    <Text
+                                        style={{
+                                            color: isUngroupedHovered
+                                                ? t.accent
+                                                : t.textMuted,
+                                            fontSize: 13,
+                                            fontWeight: '600',
+                                            textAlign: 'center',
+                                            paddingVertical: 14,
+                                        }}
+                                    >
+                                        {translate('week.drag.dropToUngrouped')}
+                                    </Text>
+                                ) : (
+                                    ungroupedWorkouts.map((workout, index) => (
+                                        <Workout
+                                            key={workout.id}
+                                            index={index}
+                                            workout={workout}
+                                            canDrag={hasFolders}
+                                            isBeingDragged={
+                                                draggedWorkout?.id ===
+                                                workout.id
+                                            }
+                                            onDragStart={handleDragWorkoutStart}
+                                            onDragMove={handleDragWorkoutMove}
+                                            onDragEnd={handleDragWorkoutEnd}
+                                        />
+                                    ))
+                                )}
                             </View>
                         ) : null}
                     </>
                 )}
             </ScrollView>
+
+            {draggedWorkout ? (
+                <Animated.View
+                    pointerEvents='none'
+                    style={{
+                        position: 'absolute',
+                        left: 20,
+                        right: 20,
+                        top: 0,
+                        zIndex: 999,
+                        transform: [{ translateY: floatingYAnim }],
+                        backgroundColor: t.card,
+                        borderRadius: 14,
+                        borderWidth: 1.5,
+                        borderColor: t.accent,
+                        paddingHorizontal: 16,
+                        paddingVertical: 13,
+                        ...Platform.select({
+                            ios: {
+                                shadowColor: t.shadow,
+                                shadowOffset: { width: 0, height: 10 },
+                                shadowOpacity: 0.24,
+                                shadowRadius: 18,
+                            },
+                            android: { elevation: 12 },
+                        }),
+                    }}
+                >
+                    <View
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 10,
+                        }}
+                    >
+                        <Ionicons
+                            name='move-outline'
+                            size={18}
+                            color={t.accent}
+                        />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text
+                                numberOfLines={1}
+                                style={{
+                                    color: t.textPrimary,
+                                    fontSize: 15,
+                                    fontWeight: '800',
+                                }}
+                            >
+                                {draggedWorkout.title}
+                            </Text>
+                            {hoveredTargetLabel ? (
+                                <Text
+                                    numberOfLines={1}
+                                    style={{
+                                        color: t.accent,
+                                        fontSize: 12,
+                                        fontWeight: '700',
+                                        marginTop: 2,
+                                    }}
+                                >
+                                    {translate('week.drag.moveTo', {
+                                        target: hoveredTargetLabel,
+                                    })}
+                                </Text>
+                            ) : null}
+                        </View>
+                    </View>
+                </Animated.View>
+            ) : null}
 
             <WorkoutFormModal
                 visible={isCreateModalVisible}

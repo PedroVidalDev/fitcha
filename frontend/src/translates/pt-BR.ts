@@ -379,6 +379,9 @@ export const ptBR = {
     'week.folder.deleteMessage':
         'Remover a pasta "{name}"? Os treinos dentro dela não serão apagados, apenas movidos para "Sem pasta".',
     'week.folder.workoutCount': '{count} treino{pluralSuffix}',
+    'week.drag.dropHere': 'Soltar aqui',
+    'week.drag.dropToUngrouped': 'Soltar aqui para mover para Sem pasta',
+    'week.drag.moveTo': 'Mover para: {target}',
     'week.newRoutineShort': 'Novo treino',
     'week.aiShort': 'Gerar com IA',
     'week.generated.title': 'Treino gerado',

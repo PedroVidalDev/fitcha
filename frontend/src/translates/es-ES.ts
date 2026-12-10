@@ -383,6 +383,9 @@ export const esES: TranslationDictionary = {
     'week.folder.deleteMessage':
         '¿Eliminar la carpeta "{name}"? Los entrenamientos dentro no se borrarán, solo pasarán a "Sin carpeta".',
     'week.folder.workoutCount': '{count} entrenamiento{pluralSuffix}',
+    'week.drag.dropHere': 'Soltar aquí',
+    'week.drag.dropToUngrouped': 'Soltar aquí para mover a Sin carpeta',
+    'week.drag.moveTo': 'Mover a: {target}',
     'week.newRoutineShort': 'Nueva rutina',
     'week.aiShort': 'Crear con IA',
     'week.generated.title': 'Entrenamiento generado',
