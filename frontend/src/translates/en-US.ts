@@ -215,7 +215,7 @@ export const enUS: TranslationDictionary = {
     'friendWorkouts.title': "{name}'s workouts",
     'friendWorkouts.navTitle': "Friend's workouts",
     'friendWorkouts.copyHint':
-        'Copied workouts will be saved into the "{name}" folder, preserving your friend\'s folder organization.',
+        "Copied workouts will be saved to your Workouts tab preserving {name}'s folder structure.",
     'friendWorkouts.copyAll': 'Copy all ({count})',
     'friendWorkouts.copyOne': 'Copy workout',
     'friendWorkouts.copying': 'Copying...',
@@ -225,9 +225,9 @@ export const enUS: TranslationDictionary = {
         '{name} has not created any workouts in the app yet.',
     'friendWorkouts.copiedTitle': 'Workouts copied!',
     'friendWorkouts.copiedMessageSingle':
-        'The workout was added to the "{folderName}" folder.',
+        'The workout from {name} was copied to your workouts.',
     'friendWorkouts.copiedMessageMultiple':
-        '{count} workouts were added to the "{folderName}" folder.',
+        '{count} workouts from {name} were copied to your workouts.',
     'friendWorkouts.goToWorkouts': 'Go to my workouts',
     'friendWorkouts.errors.load': "Could not load this friend's workouts.",
     'friendWorkouts.errors.copy': "Could not copy this friend's workouts.",

@@ -280,7 +280,7 @@ export default function FriendWorkoutsScreen() {
                         : 'friendWorkouts.copiedMessageMultiple',
                     {
                         count: copiedResult?.copiedCount ?? 0,
-                        folderName: copiedResult?.folder.name ?? friendName,
+                        name: friendName,
                     },
                 )}
                 confirmLabel={translate('friendWorkouts.goToWorkouts')}

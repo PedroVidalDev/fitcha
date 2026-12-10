@@ -217,7 +217,7 @@ export const esES: TranslationDictionary = {
     'friendWorkouts.title': 'Entrenamientos de {name}',
     'friendWorkouts.navTitle': 'Entrenamientos del amigo',
     'friendWorkouts.copyHint':
-        'Los entrenamientos copiados se guardarán en la carpeta "{name}", manteniendo la organización de carpetas del amigo.',
+        'Los entrenamientos copiados se guardarán en tu pestaña de Rutinas manteniendo la organización de carpetas de {name}.',
     'friendWorkouts.copyAll': 'Copiar todos ({count})',
     'friendWorkouts.copyOne': 'Copiar entrenamiento',
     'friendWorkouts.copying': 'Copiando...',
@@ -227,9 +227,9 @@ export const esES: TranslationDictionary = {
         '{name} aún no ha creado entrenamientos en la aplicación.',
     'friendWorkouts.copiedTitle': '¡Entrenamientos copiados!',
     'friendWorkouts.copiedMessageSingle':
-        'El entrenamiento se agregó a la carpeta "{folderName}".',
+        'El entrenamiento de {name} se copió a tus rutinas.',
     'friendWorkouts.copiedMessageMultiple':
-        'Se agregaron {count} entrenamientos a la carpeta "{folderName}".',
+        'Se copiaron {count} entrenamientos de {name} a tus rutinas.',
     'friendWorkouts.goToWorkouts': 'Ir a mis entrenamientos',
     'friendWorkouts.errors.load':
         'No fue posible cargar los entrenamientos de este amigo.',

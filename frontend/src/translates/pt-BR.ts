@@ -214,7 +214,7 @@ export const ptBR = {
     'friendWorkouts.title': 'Treinos de {name}',
     'friendWorkouts.navTitle': 'Treinos do amigo',
     'friendWorkouts.copyHint':
-        'Os treinos copiados serão salvos na pasta "{name}", mantendo a organização de pastas do amigo.',
+        'Os treinos copiados serão salvos na sua aba de Treinos mantendo a organização de pastas de {name}.',
     'friendWorkouts.copyAll': 'Copiar todos ({count})',
     'friendWorkouts.copyOne': 'Copiar treino',
     'friendWorkouts.copying': 'Copiando...',
@@ -224,9 +224,9 @@ export const ptBR = {
         '{name} ainda não criou treinos no aplicativo.',
     'friendWorkouts.copiedTitle': 'Treinos copiados!',
     'friendWorkouts.copiedMessageSingle':
-        'O treino foi adicionado à pasta "{folderName}".',
+        'O treino de {name} foi copiado para os seus treinos.',
     'friendWorkouts.copiedMessageMultiple':
-        '{count} treinos foram adicionados à pasta "{folderName}".',
+        '{count} treinos de {name} foram copiados para os seus treinos.',
     'friendWorkouts.goToWorkouts': 'Ir para meus treinos',
     'friendWorkouts.errors.load':
         'Não foi possível carregar os treinos deste amigo.',

@@ -131,7 +131,7 @@ func (s *FriendService) GetFriendWorkouts(userID uint, friendID uint) (FriendWor
 }
 
 func (s *FriendService) CopyFriendWorkouts(userID uint, friendID uint, requestedWorkoutIDs []uint) (CopyFriendWorkoutsResult, error) {
-	friendUser, _, err := s.requireFriendUser(userID, friendID)
+	_, _, err := s.requireFriendUser(userID, friendID)
 	if err != nil {
 		return CopyFriendWorkoutsResult{}, err
 	}
@@ -162,22 +162,12 @@ func (s *FriendService) CopyFriendWorkouts(userID uint, friendID uint, requested
 		friendMachineByID[machine.ID] = machine
 	}
 
-	folderName := strings.TrimSpace(friendUser.Name)
-	if folderName == "" {
-		folderName = fmt.Sprintf("Amigo #%d", friendUser.ID)
-	}
-
 	var result CopyFriendWorkoutsResult
 
 	err = s.db.Transaction(func(tx *gorm.DB) error {
 		workoutRepo := repositories.NewWorkoutRepository(tx)
 		folderRepo := repositories.NewWorkoutFolderRepository(tx)
 		userMachineRepo := repositories.NewUserMachineRepository(tx)
-
-		folder, err := findOrCreateFolderWithParent(folderRepo, userID, folderName, nil)
-		if err != nil {
-			return err
-		}
 
 		existingWorkoutsCount, err := workoutRepo.CountByUserID(userID)
 		if err != nil {
@@ -196,28 +186,33 @@ func (s *FriendService) CopyFriendWorkouts(userID uint, friendID uint, requested
 			}
 		}
 
-		subfoldersByKey := make(map[string]models.WorkoutFolder)
+		folderCache := newCopiedFolderCache()
+		var primaryFolder models.WorkoutFolder
 		createdWorkouts := make([]models.Workout, 0, len(selectedWorkouts))
 		for _, sourceWorkout := range selectedWorkouts {
-			targetFolderID := folder.ID
-			subfolderName := resolveFriendWorkoutFolderLabel(sourceWorkout.FolderID, friendFolderByID)
-			if subfolderName != "" {
-				key := strings.ToLower(subfolderName)
-				subfolder, exists := subfoldersByKey[key]
-				if !exists {
-					parentID := folder.ID
-					subfolder, err = findOrCreateFolderWithParent(folderRepo, userID, subfolderName, &parentID)
-					if err != nil {
-						return err
-					}
-					subfoldersByKey[key] = subfolder
+			targetFolder, err := resolveCopiedWorkoutTargetFolder(
+				folderRepo,
+				userID,
+				sourceWorkout.FolderID,
+				friendFolderByID,
+				folderCache,
+			)
+			if err != nil {
+				return err
+			}
+
+			var targetFolderID *uint
+			if targetFolder != nil {
+				id := targetFolder.ID
+				targetFolderID = &id
+				if primaryFolder.ID == 0 {
+					primaryFolder = *targetFolder
 				}
-				targetFolderID = subfolder.ID
 			}
 
 			createdWorkout, err := workoutRepo.Create(models.Workout{
 				UserID:      userID,
-				FolderID:    &targetFolderID,
+				FolderID:    targetFolderID,
 				Title:       sourceWorkout.Title,
 				Description: sourceWorkout.Description,
 				Position:    nextPosition,
@@ -268,7 +263,7 @@ func (s *FriendService) CopyFriendWorkouts(userID uint, friendID uint, requested
 		}
 
 		result = CopyFriendWorkoutsResult{
-			Folder:      folder,
+			Folder:      primaryFolder,
 			Workouts:    createdWorkouts,
 			CopiedCount: len(createdWorkouts),
 		}
@@ -390,6 +385,86 @@ func truncateFolderName(raw string) string {
 		return trimmed
 	}
 	return strings.TrimSpace(string(runes[:120]))
+}
+
+type copiedFolderCache struct {
+	byParentAndName map[string]models.WorkoutFolder
+}
+
+func newCopiedFolderCache() *copiedFolderCache {
+	return &copiedFolderCache{
+		byParentAndName: make(map[string]models.WorkoutFolder),
+	}
+}
+
+func (c *copiedFolderCache) getOrCreate(
+	folderRepo repositories.IWorkoutFolderRepository,
+	userID uint,
+	name string,
+	parentFolderID *uint,
+) (models.WorkoutFolder, error) {
+	normalized := truncateFolderName(name)
+	parentKey := uint(0)
+	if parentFolderID != nil {
+		parentKey = *parentFolderID
+	}
+	cacheKey := fmt.Sprintf("%d|%s", parentKey, strings.ToLower(normalized))
+	if cached, ok := c.byParentAndName[cacheKey]; ok {
+		return cached, nil
+	}
+
+	folder, err := findOrCreateFolderWithParent(folderRepo, userID, normalized, parentFolderID)
+	if err != nil {
+		return models.WorkoutFolder{}, err
+	}
+	c.byParentAndName[cacheKey] = folder
+	return folder, nil
+}
+
+func resolveCopiedWorkoutTargetFolder(
+	folderRepo repositories.IWorkoutFolderRepository,
+	userID uint,
+	sourceFolderID *uint,
+	friendFolderByID map[uint]models.WorkoutFolder,
+	cache *copiedFolderCache,
+) (*models.WorkoutFolder, error) {
+	if sourceFolderID == nil || *sourceFolderID == 0 {
+		return nil, nil
+	}
+
+	sourceFolder, ok := friendFolderByID[*sourceFolderID]
+	if !ok {
+		return nil, nil
+	}
+
+	sourceName := truncateFolderName(sourceFolder.Name)
+	if sourceName == "" {
+		return nil, nil
+	}
+
+	if sourceFolder.ParentFolderID != nil && *sourceFolder.ParentFolderID != sourceFolder.ID {
+		if parentSource, hasParent := friendFolderByID[*sourceFolder.ParentFolderID]; hasParent {
+			parentName := truncateFolderName(parentSource.Name)
+			if parentName != "" {
+				targetParent, err := cache.getOrCreate(folderRepo, userID, parentName, nil)
+				if err != nil {
+					return nil, err
+				}
+				parentID := targetParent.ID
+				targetChild, err := cache.getOrCreate(folderRepo, userID, sourceName, &parentID)
+				if err != nil {
+					return nil, err
+				}
+				return &targetChild, nil
+			}
+		}
+	}
+
+	targetRoot, err := cache.getOrCreate(folderRepo, userID, sourceName, nil)
+	if err != nil {
+		return nil, err
+	}
+	return &targetRoot, nil
 }
 
 func findOrCreateFolderWithParent(

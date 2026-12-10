@@ -97,3 +97,81 @@ func TestResolveFriendWorkoutFolderLabel(t *testing.T) {
 		}
 	})
 }
+
+type copyFolderStubRepo struct {
+	stubWorkoutFolderRepo
+	nextID  uint
+	created []models.WorkoutFolder
+}
+
+func (r *copyFolderStubRepo) FindByNameAndParentAndUserID(name string, parentFolderID *uint, userID uint) (models.WorkoutFolder, error) {
+	for _, folder := range r.created {
+		if folder.UserID == userID && sameOptionalUint(folder.ParentFolderID, parentFolderID) && folder.Name == name {
+			return folder, nil
+		}
+	}
+	return r.stubWorkoutFolderRepo.FindByNameAndParentAndUserID(name, parentFolderID, userID)
+}
+
+func (r *copyFolderStubRepo) Create(folder models.WorkoutFolder) (models.WorkoutFolder, error) {
+	r.nextID++
+	folder.ID = r.nextID
+	r.created = append(r.created, folder)
+	return folder, nil
+}
+
+func TestResolveCopiedWorkoutTargetFolder(t *testing.T) {
+	friendRootID := uint(10)
+	friendSubID := uint(20)
+
+	friendFolderByID := indexWorkoutFoldersByID([]models.WorkoutFolder{
+		{ID: friendRootID, Name: "Hipertrofia"},
+		{ID: friendSubID, ParentFolderID: &friendRootID, Name: "Push"},
+	})
+
+	repo := &copyFolderStubRepo{nextID: 100}
+	cache := newCopiedFolderCache()
+
+	t.Run("keeps ungrouped friend workout at root without creating folders", func(t *testing.T) {
+		target, err := resolveCopiedWorkoutTargetFolder(repo, 1, nil, friendFolderByID, cache)
+		if err != nil {
+			t.Fatalf("expected no error, got %v", err)
+		}
+		if target != nil {
+			t.Fatalf("expected nil target folder, got %+v", target)
+		}
+		if len(repo.created) != 0 {
+			t.Fatalf("expected 0 folders created, got %d", len(repo.created))
+		}
+	})
+
+	t.Run("replicates level 1 and level 2 folders directly at root preserving 2-level hierarchy", func(t *testing.T) {
+		targetSub, err := resolveCopiedWorkoutTargetFolder(repo, 1, &friendSubID, friendFolderByID, cache)
+		if err != nil {
+			t.Fatalf("expected no error, got %v", err)
+		}
+		if targetSub == nil || targetSub.Name != "Push" || targetSub.ParentFolderID == nil {
+			t.Fatalf("expected level 2 subfolder Push with parent, got %+v", targetSub)
+		}
+		if len(repo.created) != 2 {
+			t.Fatalf("expected 2 folders created (root + subfolder), got %d", len(repo.created))
+		}
+		if repo.created[0].Name != "Hipertrofia" || repo.created[0].ParentFolderID != nil {
+			t.Fatalf("expected first created folder to be root Hipertrofia, got %+v", repo.created[0])
+		}
+		if *targetSub.ParentFolderID != repo.created[0].ID {
+			t.Fatalf("expected Push parent to be Hipertrofia (%d), got %d", repo.created[0].ID, *targetSub.ParentFolderID)
+		}
+
+		targetRoot, err := resolveCopiedWorkoutTargetFolder(repo, 1, &friendRootID, friendFolderByID, cache)
+		if err != nil {
+			t.Fatalf("expected no error, got %v", err)
+		}
+		if targetRoot == nil || targetRoot.ID != repo.created[0].ID {
+			t.Fatalf("expected root Hipertrofia to be reused, got %+v", targetRoot)
+		}
+		if len(repo.created) != 2 {
+			t.Fatalf("expected no duplicate folder creation, got %d", len(repo.created))
+		}
+	})
+}
