@@ -9,6 +9,7 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: ${SERVER_PORT:-5432}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xmx256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1}
       ADMIN_DB_URL: ${ADMIN_DB_URL:?Set ADMIN_DB_URL in Dockhand stack variables}
       ADMIN_DB_USER: ${ADMIN_DB_USER:?Set ADMIN_DB_USER in Dockhand stack variables}
       ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD:?Set ADMIN_DB_PASSWORD in Dockhand stack variables}
