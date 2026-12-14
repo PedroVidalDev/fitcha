@@ -1,3 +1,5 @@
+name: fitcha-backend
+
 x-backend: &backend
   image: fitcha-backend:local
   restart: unless-stopped

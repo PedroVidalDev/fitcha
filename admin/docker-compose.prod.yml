@@ -7,12 +7,15 @@ services:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
-    env_file:
-      - .env
+    environment:
+      SERVER_PORT: ${SERVER_PORT:-5432}
+      ADMIN_DB_URL: ${ADMIN_DB_URL:?Set ADMIN_DB_URL in Dockhand stack variables}
+      ADMIN_DB_USER: ${ADMIN_DB_USER:?Set ADMIN_DB_USER in Dockhand stack variables}
+      ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD:?Set ADMIN_DB_PASSWORD in Dockhand stack variables}
     ports:
-      - "${SERVER_PORT:-8081}:${SERVER_PORT:-8081}"
+      - "${SERVER_PORT:-5432}:${SERVER_PORT:-5432}"
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$${SERVER_PORT:-8081}/login || exit 1"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$${SERVER_PORT:-5432}/login || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5

@@ -1,36 +1,34 @@
-
-# Stage 1: Builder (Compilation)
+# syntax=docker/dockerfile:1
 FROM golang:1.25-alpine AS builder
 
 WORKDIR /app
 
-# Copy dependency files first (for Docker cache optimization)
-COPY go.mod go.sum ./
-RUN go mod download
+ENV GOMAXPROCS=1
+ENV GOGC=25
+ENV GOMEMLIMIT=260MiB
 
-# Copy the rest of the source code
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+
 COPY . .
 
-# Compile the applications
-RUN CGO_ENABLED=0 GOOS=linux go build -o api ./cmd/api/main.go
-RUN CGO_ENABLED=0 GOOS=linux go build -o worker ./cmd/worker/main.go
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=linux go build -p 1 -gcflags="github.com/ugorji/go/codec=-N -l" -ldflags="-s -w" -o api ./cmd/api/main.go && \
+    CGO_ENABLED=0 GOOS=linux go build -p 1 -gcflags="github.com/ugorji/go/codec=-N -l" -ldflags="-s -w" -o worker ./cmd/worker/main.go
 
-# Stage 2: Runner (Lightweight final image)
 FROM alpine:3.22
 
 WORKDIR /app
 
 RUN addgroup -S fitcha && adduser -S -G fitcha -h /app fitcha
-RUN mkdir -p /app/uploads/machines && chown -R fitcha:fitcha /app/uploads
+RUN mkdir -p /app/uploads/machines /app/uploads/avatars && chown -R fitcha:fitcha /app/uploads
 
-# Copy only the binaries from the previous stage
 COPY --from=builder --chown=fitcha:fitcha /app/api .
 COPY --from=builder --chown=fitcha:fitcha /app/worker .
 
-# Expose the port (documentation only, actual port is set in docker-compose.yml)
 EXPOSE 8080
 
 USER fitcha
 
-# Command to run
 CMD ["./api"]
