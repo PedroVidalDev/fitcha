@@ -16,8 +16,11 @@ Fitcha é um app mobile para quem treina e quer acompanhar sua evolução de for
 - **Foto da máquina** — tire uma foto ou escolha da galeria para identificar visualmente cada equipamento
 - **Notificações** — receba lembretes automáticos nos dias de treino às 7h da manhã
 - **Wizard de treino com IA** — gere um plano de treino personalizado informando altura, peso, dias disponíveis, intensidade e objetivo
+- **Resumo de Progresso com IA** — gere um texto descritivo sobre como está indo seu progresso nos treinos
 - **Tema claro/escuro** — troca instantânea com preferência salva localmente
 - **Remoção com long press** — segure qualquer máquina para remover
+- **Amigos** — veja como andam os treinos dos seus amigos e como eles estão comparados a você
+- **Treine com amigos** — entre em uma party de treinos e acompanhe as séries dos seus amigos
 
 ## Fluxo do App
 
